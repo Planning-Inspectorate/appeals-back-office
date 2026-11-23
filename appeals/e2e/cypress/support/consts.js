@@ -117,6 +117,14 @@ export const PROOF_OF_EVIDENCE_STATUSES = [
 	'Completed'
 ];
 
+export const ELIGIBLE_COSTS = {
+	both: 'both costs',
+	appellantOnly: 'appellant only',
+	lpaOnly: 'lpa only',
+	noCosts: 'no costs',
+	noCostsNotWithdrawn: 'no costs not withdrawn'
+};
+
 export const validFileNameVariants = [
 	{
 		name: 'newFile',

@@ -9,7 +9,7 @@ import { FileDateAndRedactionStatusComponent } from '../page_objects/fileDateAnd
 import { ListCasesPage } from '../page_objects/listCasesPage';
 import { ProcedureTypePage } from '../page_objects/procedureTypePage';
 import { FileUploader } from '../page_objects/shared.js';
-import { HEADINGS } from './consts.js';
+import { ELIGIBLE_COSTS, HEADINGS } from './consts.js';
 import { FLOWS, STATUSES } from './flows';
 import { urlPaths } from './urlPaths.js';
 import { formatDateAndTime } from './utils/format.js';
@@ -63,16 +63,26 @@ export const happyPathHelper = {
 		cy.wait('@confirmValidDate');
 	},
 	reviewEnforcementAppellantCase(caseObj) {
+		cy.writeLog(`** Reviewing enforcement appellant case for case ID: ${caseObj.id}`);
 		let dueDate = new Date();
 
 		cy.visit(`${urlPaths.caseDetails}/${caseObj.id}`);
 		caseDetailsPage.clickReviewAppellantCase();
 		caseDetailsPage.selectRadioButtonByValue('Valid');
 		caseDetailsPage.clickButtonByText('Continue');
+
 		caseDetailsPage.selectRadioButtonByValue('Yes');
 		caseDetailsPage.clickButtonByText('Continue');
+
+		//Do you want to add any other information?
+		cy.waitForPage('/enforcement/other-information', 'Do you want to add any other information?');
+
 		caseDetailsPage.selectRadioButtonByValue('No');
 		caseDetailsPage.clickButtonByText('Continue');
+
+		/*caseDetailsPage.selectRadioButtonByValue('No');
+		caseDetailsPage.clickButtonByText('Continue');*/
+
 		dateTimeSection.enterValidDate(dueDate);
 		caseDetailsPage.clickButtonByText('Continue');
 		caseDetailsPage.clickButtonByText('Mark appeal as valid');
@@ -401,7 +411,12 @@ export const happyPathHelper = {
 		cy.addRepresentation(caseObj, 'interestedPartyComment', null).then((caseObj) => {
 			cy.reload();
 			caseDetailsPage.reviewIpComments(state);
-			cy.reload();
+			cy.waitForPage('/interested-party-comments', 'Interested party comments');
+
+			const message = state ? 'Comment accepted' : 'Comment rejected';
+			caseDetailsPage.validateBannerMessage('Success', message);
+
+			//cy.reload();
 		});
 	},
 
@@ -461,9 +476,30 @@ export const happyPathHelper = {
 		caseDetailsPage.validateBannerMessage('Success', 'Site visit set up');
 	},
 
-	issueDecision(decision, costs, appellantCostsBool = true, lpaCostsBool = true) {
-		caseDetailsPage.clickIssueDecision();
-		caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch(decision));
+	/*{
+		fileName = sampleFiles.document,
+		fileDate = new Date(),
+		redactionStatus = 'redacted',
+		cyaHeading = 'Check your answers',
+		cyaCTAText = 'Confirm',
+		cyaFileNameField = cyaSection.cyaSectionFields.file
+	} = {}*/
+
+	issueDecision({
+		decision = 'Allowed',
+		costs = 'both costs',
+		proceedToIssueDecision = true,
+		appellantCostsBool = true,
+		lpaCostsBool = true
+	} = {}) {
+		if (proceedToIssueDecision) {
+			caseDetailsPage.clickIssueDecision();
+			caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch(decision));
+			caseDetailsPage.clickButtonByText('Continue');
+		}
+
+		fileUploader.uploadFiles(sampleFiles.pdf);
+		caseDetailsPage.clickButtonByText('Continue');
 
 		const issueCosts = (bool) => {
 			if (bool) {
@@ -477,29 +513,25 @@ export const happyPathHelper = {
 			}
 		};
 
-		caseDetailsPage.clickButtonByText('Continue');
-		fileUploader.uploadFiles(sampleFiles.pdf);
-		caseDetailsPage.clickButtonByText('Continue');
-
 		//this is not for which costs are issued but which costs are eligible to be issued
-		const eligibleCosts = {
+		/*const eligibleCosts = {
 			both: 'both costs',
 			appellantOnly: 'appellant only',
 			lpaOnly: 'lpa only',
 			noCosts: 'no costs',
 			noCostsNotWithdrawn: 'no costs not withdrawn'
-		};
+		};*/
 
-		if (costs === eligibleCosts.both || costs === eligibleCosts.appellantOnly) {
+		if (costs === ELIGIBLE_COSTS.both || costs === ELIGIBLE_COSTS.appellantOnly) {
 			issueCosts(appellantCostsBool);
 		}
 
-		if (costs === eligibleCosts.both || costs === eligibleCosts.lpaOnly) {
+		if (costs === ELIGIBLE_COSTS.both || costs === ELIGIBLE_COSTS.lpaOnly) {
 			issueCosts(lpaCostsBool);
 		}
 
 		// if are not any costs and are not withdrawn then proceed through default flow
-		if (costs === eligibleCosts.noCostsNotWithdrawn) {
+		if (costs === ELIGIBLE_COSTS.noCostsNotWithdrawn) {
 			// appellant costs decision
 			cy.waitForPage(urlPaths.appellantCostDecision, HEADINGS.appellantCostDecision);
 			caseDetailsPage.selectRadioButtonByValue('No');

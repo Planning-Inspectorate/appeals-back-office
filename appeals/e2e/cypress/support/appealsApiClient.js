@@ -309,7 +309,7 @@ export const appealsApiClient = {
 				body: JSON.stringify(submission)
 			});
 
-			await assertResponseStatus(response, 'adding representation', url);
+			await assertResponseStatus(response, `adding ${type} representation`, url);
 
 			const responseBody = await response.json();
 
