@@ -1,7 +1,7 @@
 import { getSessionValuesForAppeal } from '#lib/edit-utilities.js';
 import logger from '#lib/logger.js';
 import { backLinkGenerator } from '#lib/middleware/save-back-url.js';
-import { preserveQueryString } from '#lib/url-utilities.js';
+import { addQueryParamsToUrl, preserveQueryString } from '#lib/url-utilities.js';
 import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 import { isChangeToPart2Flow } from '../change-procedure-type.utils.js';
 import { selectProcedurePage } from './change-procedure-selection.mapper.js';
@@ -27,16 +27,21 @@ const renderSelectProcedure = async (request, response) => {
 
 	const sessionValues = getSessionValuesForAppeal(request, 'changeProcedureType', appealId);
 
-	const cyaUrl = `/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${sessionValues.appealProcedure}/check-and-confirm`;
-	const backUrl = getBackLinkUrl(request, null, cyaUrl);
-
+	const isChangeToPart2 = isChangeToPart2Flow(request);
+	const cyaUrl = isChangeToPart2
+		? `/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/check-your-answers`
+		: `/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${sessionValues.appealProcedure}/check-and-confirm`;
+	const defaultUrl = isChangeToPart2
+		? `/appeals-service/appeal-details/${appealId}/appellant-case`
+		: undefined;
+	const backUrl = getBackLinkUrl(request, null, cyaUrl, defaultUrl);
 	const mappedPageContent = selectProcedurePage(
 		currentAppeal.appealReference,
 		currentAppeal,
 		backUrl,
 		sessionValues.appealProcedure,
 		errors ? errors['appealProcedure']?.msg : undefined,
-		isChangeToPart2Flow(request)
+		isChangeToPart2
 	);
 
 	return response.render('patterns/change-page.pattern.njk', {
@@ -64,6 +69,13 @@ export const postChangeSelectProcedure = async (request, response) => {
 		const sessionValues = getSessionValuesForAppeal(request, 'changeProcedureType', appealId);
 		const newProcedureType = sessionValues.appealProcedure;
 		const isChangeToPart2 = isChangeToPart2Flow(request);
+		const part2DueDateUrl = addQueryParamsToUrl(
+			preserveQueryString(
+				request,
+				`/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/incomplete/date`
+			),
+			{ backToProcedureSelection: 'true' }
+		);
 		if (newProcedureType !== sessionValues.selectedProcedureType) {
 			// Delete all dependent session values for the existing procedure type
 			delete sessionValues['dateKnown'];
@@ -83,37 +95,36 @@ export const postChangeSelectProcedure = async (request, response) => {
 		}
 
 		sessionValues.selectedProcedureType = newProcedureType;
-
 		switch (newProcedureType) {
 			case APPEAL_CASE_PROCEDURE.WRITTEN_PART_2:
 			case APPEAL_CASE_PROCEDURE.WRITTEN: {
 				return response.redirect(
-					preserveQueryString(
-						request,
-						isChangeToPart2
-							? `/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/incomplete/date`
-							: `/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/change-timetable`
-					)
+					isChangeToPart2
+						? part2DueDateUrl
+						: preserveQueryString(
+								request,
+								`/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/change-timetable`
+							)
 				);
 			}
 			case APPEAL_CASE_PROCEDURE.HEARING: {
 				return response.redirect(
-					preserveQueryString(
-						request,
-						isChangeToPart2
-							? `/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/incomplete/date`
-							: `/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/change-event-date-known`
-					)
+					isChangeToPart2
+						? part2DueDateUrl
+						: preserveQueryString(
+								request,
+								`/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/change-event-date-known`
+							)
 				);
 			}
 			case APPEAL_CASE_PROCEDURE.INQUIRY: {
 				return response.redirect(
-					preserveQueryString(
-						request,
-						isChangeToPart2
-							? `/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/incomplete/date`
-							: `/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/date`
-					)
+					isChangeToPart2
+						? part2DueDateUrl
+						: preserveQueryString(
+								request,
+								`/appeals-service/appeal-details/${appealId}/change-appeal-procedure-type/${newProcedureType}/date`
+							)
 				);
 			}
 		}
