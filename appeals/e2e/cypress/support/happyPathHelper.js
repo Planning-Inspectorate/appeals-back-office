@@ -120,7 +120,11 @@ export const happyPathHelper = {
 		happyPathHelper.viewCaseDetails(caseObj);
 		cy.visit(`${urlPaths.caseDetails}/${caseObj.id}`);
 		caseDetailsPage.clickReadyToStartCase();
-		procedureTypePage.verifyNoProcedureTypeSelected(false, true);
+		procedureTypePage.verifyNoProcedureTypeSelected(
+			procedureType !== 'written',
+			procedureType.toLowerCase() === 'part 1',
+			true
+		);
 		caseDetailsPage.selectRadioButtonByValue(procedureType);
 		caseDetailsPage.clickButtonByText('Continue');
 		caseDetailsPage.clickButtonByText('Start case');
@@ -715,20 +719,22 @@ export const happyPathHelper = {
 		caseDetailsPage.validateBannerMessage('Success', 'Linked appeal added');
 	},
 
-	changeAppealType(index) {
+	changeAppealType(appealType) {
 		caseDetailsPage.clickChangeAppealType();
-		basePage.chooseRadioBtnByIndex(index);
+		basePage.chooseRadioBtnByValue(basePage.exactMatch(appealType));
 		basePage.clickButtonByText('Continue');
+		cy.waitForPage('/resubmit', 'Does the appellant need to resubmit the appeal?');
 		basePage.selectRadioButtonByValue('No');
 		basePage.clickButtonByText('Continue');
 		basePage.clickButtonByText('Update appeal type');
 		caseDetailsPage.validateBannerMessage('Success', 'Appeal type updated');
 	},
 
-	changeAppealTypeResubmit(index) {
+	changeAppealTypeResubmit(appealType) {
 		caseDetailsPage.clickChangeAppealType();
-		basePage.chooseRadioBtnByIndex(index);
+		basePage.chooseRadioBtnByValue(basePage.exactMatch(appealType));
 		basePage.clickButtonByText('Continue');
+		cy.waitForPage('/resubmit', 'Does the appellant need to resubmit the appeal?');
 		basePage.selectRadioButtonByValue('Yes');
 		basePage.clickButtonByText('Continue');
 		basePage.clickButtonByText('Continue');

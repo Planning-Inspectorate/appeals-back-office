@@ -81,10 +81,7 @@ module "app_api" {
     FEATURE_FLAG_HEARING_POST_MVP                    = var.apps_config.featureFlags.featureFlagHearingPostMvp
     FEATURE_FLAG_ENFORCEMENT_LINKED                  = var.apps_config.featureFlags.featureFlagEnforcementLinked
     FEATURE_FLAG_INVALID_DECISION_LETTER             = var.apps_config.featureFlags.featureFlagInvalidDecisionLetter
-    FEATURE_FLAG_RULE_6_MVP                          = var.apps_config.featureFlags.featureFlagRule6Mvp
-    FEATURE_FLAG_RULE_6_POE                          = var.apps_config.featureFlags.featureFlagRule6PoE
     FEATURE_FLAG_RULE_6_COSTS                        = var.apps_config.featureFlags.featureFlagRule6Costs
-    FEATURE_FLAG_RULE_6_STATEMENT                    = var.apps_config.featureFlags.featureFlagRule6Statement
     FEATURE_FLAG_EXPEDITED_APPEALS                   = var.apps_config.featureFlags.featureFlagExpeditedAppeals
     FEATURE_FLAG_APPELLANT_STATEMENT                 = var.apps_config.featureFlags.featureFlagAppellantStatement
     FEATURE_FLAG_ENFORCEMENT_HEARING_LINKED          = var.apps_config.featureFlags.featureFlagEnforcementHearingLinked
@@ -98,7 +95,7 @@ module "app_api" {
     FEATURE_FLAG_SHARING_INQUIRY_DOCUMENTS           = var.apps_config.featureFlags.featureFlagSharingInquiryDocuments
     FEATURE_FLAG_SHARING_SUPPORTING_DOCUMENTS        = var.apps_config.featureFlags.featureFlagSharingSupportingDocuments
     FEATURE_FLAG_GENERIC_CASE                        = var.apps_config.featureFlags.featureFlagGenericCase
-
+    FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2           = var.apps_config.featureFlags.featureFlagChangeOfProcedurePart2
 
     # service bus topics
     SB_TOPIC_NAME_APPEAL_HAS            = var.sb_topic_names.events.appeal_has

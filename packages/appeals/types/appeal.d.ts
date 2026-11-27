@@ -1,3 +1,8 @@
+export interface CostsAppliedFor {
+	appellantCostsAppliedFor: boolean;
+	lpaCostsAppliedFor: boolean;
+}
+
 export interface CostsDecision {
 	awaitingAppellantCostsDecision: boolean;
 	awaitingLpaCostsDecision: boolean;
@@ -166,10 +171,7 @@ export interface Pagination {
 }
 
 export type BankHolidayFeedDivisions =
-	| 'england-and-wales'
-	| 'northern-ireland'
-	| 'scotland'
-	| 'united-kingdom';
+	'england-and-wales' | 'northern-ireland' | 'scotland' | 'united-kingdom';
 
 interface BankHolidayFeedEvent {
 	title: string;

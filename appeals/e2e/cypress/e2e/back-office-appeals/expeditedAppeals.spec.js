@@ -38,10 +38,32 @@ describe('Expedited (part1)) appeals', () => {
 
 	const expectedProcedureTypesNonExpedited = [
 		...baseProcedureTypesItems,
-		{ name: 'written', visible: true },
+		{ name: 'written', visible: false },
 		{ name: 'writtenPart1', visible: false },
-		{ name: 'writtenPart2', visible: false }
+		{ name: 'writtenPart2', visible: true }
 	];
+
+	const timeTableRows = [
+		'Valid date',
+		'Start date',
+		'LPA questionnaire due',
+		'LPA statement due',
+		'Interested party comments due',
+		'Statement of common ground due',
+		'Planning obligation due'
+	];
+
+	const expiditedHiddenRows = [
+		'Final comments due',
+		'Interested party comments due',
+		'Statement of common ground due',
+		'Planning obligation due',
+		'LPA statement due'
+	];
+
+	const visibleTimeTableRowsExpedited = timeTableRows.filter(
+		(item) => !expiditedHiddenRows.includes(item)
+	);
 
 	afterEach(() => {
 		cy.deleteAppeals(appeal);
@@ -129,13 +151,16 @@ describe('Expedited (part1)) appeals', () => {
 					{
 						...DEFAULT_OVERVIEW_DETAILS,
 						relatedAppeals: 'No',
-						appealProcedure: 'Written representations (Part 1)'
+						appealProcedure: 'Written representations (part 1)'
 					},
 					false
 				);
 
 				// check for expected validation banner on the case details page
 				caseDetailsPage.validateBannerMessage(BANNER_TYPES.success, SUCCESS_MESSAGES.appealStarted);
+
+				//check that the timetable is displayed correctly, with the expected rows visible and hidden
+				caseDetailsPage.verifyTimeTableRows(visibleTimeTableRowsExpedited);
 
 				// Verify Case History
 				caseDetailsPage.clickViewCaseHistory();
@@ -320,13 +345,14 @@ describe('Expedited (part1)) appeals', () => {
 					{
 						...DEFAULT_OVERVIEW_DETAILS,
 						relatedAppeals: 'No',
-						appealProcedure: 'Written representations (Part 1)'
+						appealProcedure: 'Written representations (part 1)'
 					},
 					false
 				);
 
 				// check for expected validation banner on the case details page
 				caseDetailsPage.validateBannerMessage(BANNER_TYPES.success, SUCCESS_MESSAGES.appealStarted);
+				caseDetailsPage.verifyTimeTableRows(visibleTimeTableRowsExpedited);
 
 				// verify case history
 				caseDetailsPage.clickViewCaseHistory();
@@ -516,13 +542,14 @@ describe('Expedited (part1)) appeals', () => {
 					{
 						...DEFAULT_OVERVIEW_DETAILS,
 						relatedAppeals: 'No',
-						appealProcedure: 'Written representations (Part 1)'
+						appealProcedure: 'Written representations (part 1)'
 					},
 					false
 				);
 
 				// check for expected validation banner on the case details page
 				caseDetailsPage.validateBannerMessage(BANNER_TYPES.success, SUCCESS_MESSAGES.appealStarted);
+				caseDetailsPage.verifyTimeTableRows(visibleTimeTableRowsExpedited);
 
 				// verify case history
 				caseDetailsPage.clickViewCaseHistory();

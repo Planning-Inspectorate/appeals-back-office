@@ -15,7 +15,6 @@ import {
 	ERROR_NO_RECIPIENT_EMAIL,
 	ERROR_NOT_FOUND
 } from '@pins/appeals/constants/support.js';
-import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	recalculateDateIfNotBusinessDay,
 	setTimeInTimeZone
@@ -34,7 +33,7 @@ import { APPEAL_CASE_STATUS, APPEAL_CASE_TYPE } from '@planning-inspectorate/dat
 /** @typedef {import('express').NextFunction} NextFunction */
 
 /**
- * @typedef {{appealId: number,lpaQuestionnaireDueDate: string | Date,lpaStatementDueDate: string | Date,planningObligationDueDate: string | Date | undefined,statementOfCommonGroundDueDate: string | Date,ipCommentsDueDate: string | Date,proofOfEvidenceAndWitnessesDueDate: string | Date, caseManagementConferenceDueDate: string | Date}} TimetableData
+ * @typedef {{appealId: number,lpaQuestionnaireDueDate: string | Date,lpaStatementDueDate: string | Date,planningObligationDueDate: string | Date | undefined,finalCommentsDueDate: string | Date | undefined,statementOfCommonGroundDueDate: string | Date,ipCommentsDueDate: string | Date,proofOfEvidenceAndWitnessesDueDate: string | Date, caseManagementConferenceDueDate: string | Date}} TimetableData
  */
 
 /**
@@ -162,12 +161,6 @@ const sendInquiryNotifications = async (
 	appeal,
 	personalisation = {}
 ) => {
-	const isGeneric =
-		isGenericAppealType(appeal.appealType?.type) || isGenericAppealType(appeal.appealType?.key);
-	if (isGeneric) {
-		return;
-	}
-
 	const appellantEmail = appeal.agent?.email ?? appeal.appellant?.email;
 	const lpaEmail = appeal.lpa?.email;
 	if (!appellantEmail || !lpaEmail) {
@@ -283,6 +276,7 @@ const createInquiry = async (
 					lpaQuestionnaireDueDate: createInquiryData.lpaQuestionnaireDueDate,
 					lpaStatementDueDate: createInquiryData.statementDueDate,
 					planningObligationDueDate: createInquiryData.planningObligationDueDate,
+					finalCommentsDueDate: createInquiryData.finalCommentsDueDate,
 					statementOfCommonGroundDueDate: createInquiryData.statementOfCommonGroundDueDate,
 					ipCommentsDueDate: createInquiryData.ipCommentsDueDate,
 					proofOfEvidenceAndWitnessesDueDate: createInquiryData.proofOfEvidenceAndWitnessesDueDate,

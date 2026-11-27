@@ -62,19 +62,14 @@ variable "apps_config" {
       featureFlagLinkedAppealsUnlink              = bool
       featureFlagSimplifyTeamAssignment           = bool
       featureFlagPdfDownload                      = bool
-      featureFlagCancelCase                       = bool
       featureFlagChangeProcedureType              = bool
       featureFlagHearingPostMvp                   = bool
-      featureFlagAutoAssignTeam                   = bool
       featureFlagEnforcementLinked                = bool
       featureFlagEnforcementLeadCanStart          = bool
       featureFlagEnforcementCancel                = bool
       featureFlagInvalidDecisionLetter            = bool
-      featureFlagRule6Mvp                         = bool
-      featureFlagRule6PoE                         = bool
       featureFlagExpeditedAppeals                 = bool
       featureFlagAppellantStatement               = bool
-      featureFlagRule6Statement                   = bool
       featureFlagRule6Costs                       = bool
       featureFlagS20Inquiry                       = bool
       featureFlagEnforcementNoticeHearing         = bool
@@ -96,6 +91,8 @@ variable "apps_config" {
       featureFlagSharingSupportingDocuments       = bool
       featureFlagShareMultipleDocs                = bool
       featureFlagGenericCase                      = bool
+      featureFlagShareMultipleCostDocs            = bool
+      featureFlagChangeOfProcedurePart2           = bool
     })
 
     analytics = object({

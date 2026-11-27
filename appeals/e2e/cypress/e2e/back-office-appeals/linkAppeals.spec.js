@@ -183,7 +183,7 @@ describe('Hidden elements', () => {
 				caseDetailsPage.verifyLinkExists('Cancel appeal', true);
 				happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written', true);
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2', true);
 				caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 				caseDetailsPage.verifyLinkExists('Cancel appeal', false);
 
@@ -212,7 +212,7 @@ describe('Hidden elements', () => {
 					happyPathHelper.viewCaseDetails(leadCaseObj);
 					happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
 					happyPathHelper.reviewAppellantCase(leadCaseObj);
-					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written', true);
+					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2', true);
 					caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 					caseDetailsPage.verifyActionExists('Appeal procedure', false);
 
@@ -246,7 +246,7 @@ describe.skip('Net residences', () => {
 				happyPathHelper.viewCaseDetails(leadCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
 				happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 
 				//child appeal
 				happyPathHelper.viewCaseDetails(childCaseObj);
@@ -282,7 +282,7 @@ describe.skip('Net residences', () => {
 				happyPathHelper.viewCaseDetails(leadCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
 				happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 				happyPathHelper.reviewS78Lpaq(leadCaseObj);
 
 				//child appeal
@@ -324,7 +324,7 @@ describe.skip('Net residences', () => {
 				happyPathHelper.viewCaseDetails(leadCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
 				happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 				happyPathHelper.reviewS78Lpaq(leadCaseObj);
 
 				//child appeal
@@ -370,7 +370,7 @@ describe('Timetable', () => {
 					happyPathHelper.viewCaseDetails(leadCaseObj);
 					happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
 					happyPathHelper.reviewAppellantCase(leadCaseObj);
-					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written', true);
+					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2', true);
 
 					//update statements due date
 					caseDetailsPage.appeal;
@@ -410,7 +410,7 @@ describe('Timetable', () => {
 				happyPathHelper.viewCaseDetails(leadCaseObj);
 				happyPathHelper.addLinkedAppeal(leadCaseObj, childCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 
 				//update statements due date
 				caseDetailsPage.appeal;
@@ -463,7 +463,7 @@ describe('Site visit', () => {
 				caseDetailsPage.checkStatusOfCase('Lead', 1);
 
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written', true);
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2', true);
 				caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 
 				//review child LPAQs
@@ -596,7 +596,7 @@ describe('Issue Decision', () => {
 					caseDetailsPage.checkStatusOfCase('Lead', 1);
 
 					happyPathHelper.reviewAppellantCase(leadCaseObj);
-					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written', true);
+					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2', true);
 					caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 
 					//review child LPAQs
@@ -704,7 +704,7 @@ describe('Issue Decision', () => {
 					caseDetailsPage.checkStatusOfCase('Lead', 1);
 
 					happyPathHelper.reviewAppellantCase(leadCaseObj);
-					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 					caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 
 					//review child LPAQs
@@ -818,7 +818,7 @@ describe('Issue Decision', () => {
 					caseDetailsPage.checkStatusOfCase('Lead', 1);
 
 					happyPathHelper.reviewAppellantCase(leadCaseObj);
-					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+					happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 					caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 
 					//review child LPAQs
@@ -1005,7 +1005,7 @@ describe('Unhappy path', () => {
 				cy.assignCaseOfficerViaApi(leadCaseObj);
 				happyPathHelper.viewCaseDetails(leadCaseObj);
 				happyPathHelper.reviewAppellantCase(leadCaseObj);
-				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(leadCaseObj, 'part 2');
 				caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 				happyPathHelper.reviewS78Lpaq(leadCaseObj);
 				caseDetailsPage.checkStatusOfCase('Statements', 0);
@@ -1025,7 +1025,7 @@ describe('Unhappy path', () => {
 				cy.assignCaseOfficerViaApi(childCaseObj);
 				happyPathHelper.viewCaseDetails(childCaseObj);
 				happyPathHelper.reviewAppellantCase(childCaseObj);
-				happyPathHelper.startCaseWithProcedureType(childCaseObj, 'written');
+				happyPathHelper.startCaseWithProcedureType(childCaseObj, 'part 2');
 				caseDetailsPage.checkStatusOfCase('LPA questionnaire', 0);
 				happyPathHelper.reviewS78Lpaq(childCaseObj);
 				caseDetailsPage.checkStatusOfCase('Statements', 0);

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import config from '#config/config.js';
 import notify from '#notify/notify-send.js';
-import { jest } from '@jest/globals';
+import { beforeEach, jest } from '@jest/globals';
 import { NODE_ENV_PRODUCTION } from '@pins/appeals/constants/support.js';
 
 const mockValidateBlob = jest.fn().mockResolvedValue(true);
@@ -21,6 +21,10 @@ const mockAppealDecision = jest.fn().mockResolvedValue({});
 const mockAppealDecisionUpdate = jest.fn().mockResolvedValue({});
 const mockAppealDecisionDeleteMany = jest.fn().mockResolvedValue({});
 const mockAppealFindUnique = jest.fn().mockResolvedValue({});
+const mockCaseFilePackageCreate = jest.fn();
+const mockCaseFilePackageFindFirst = jest.fn();
+const mockCaseFilePackageUpdate = jest.fn();
+const mockCaseFilePackageUpdateMany = jest.fn();
 const mockAppealCreate = jest.fn().mockResolvedValue({});
 const mockAppealDeleteMany = jest.fn().mockResolvedValue({});
 const mockAppealNotificationDeleteMany = jest.fn().mockResolvedValue({});
@@ -245,14 +249,27 @@ const mockEnforcementNoticeAppealOutcomeUpsert = jest.fn().mockResolvedValue({})
 
 const mockNotifySend = jest.fn().mockImplementation(async (params) => {
 	const { doNotMockNotifySend = false, ...options } = params || {};
-	if (doNotMockNotifySend) {
+	if (doNotMockNotifySend || mockNotifySend.useRealNotifySend) {
 		return notify.notifySend(options);
 	} else {
-		return Promise.resolve();
+		return Promise.resolve(true);
 	}
+});
+mockNotifySend.useRealNotifySend = false;
+
+beforeEach(() => {
+	mockNotifySend.useRealNotifySend = false;
 });
 
 class MockPrismaClient {
+	get caseFilePackage() {
+		return {
+			create: mockCaseFilePackageCreate,
+			findFirst: mockCaseFilePackageFindFirst,
+			update: mockCaseFilePackageUpdate,
+			updateMany: mockCaseFilePackageUpdateMany
+		};
+	}
 	get representation() {
 		return {
 			update: mockRepUpdateById,
@@ -888,7 +905,12 @@ jest.unstable_mockModule('@pins/blob-storage-client', () => ({
 	BlobStorageClient: { fromUrl: jest.fn().mockReturnValue({ copyFile: mockBlobStorageCopyFile }) }
 }));
 
-jest.unstable_mockModule('@azure/storage-blob', () => ({ BlobServiceClient: jest.fn() }));
+jest.unstable_mockModule('@azure/storage-blob', () => ({
+	BlobServiceClient: jest.fn(),
+	BlobSASPermissions: { parse: jest.fn().mockReturnValue('r') },
+	SASProtocol: { Https: 'https' },
+	generateBlobSASQueryParameters: jest.fn().mockReturnValue({ toString: () => 'signed-token' })
+}));
 
 jest.unstable_mockModule('rhea', () => ({
 	default: { generate_uuid: jest.fn().mockReturnValue('mock-uuid') }

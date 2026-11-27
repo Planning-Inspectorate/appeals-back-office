@@ -59,6 +59,7 @@ model Appeal {
   inspectorDecision              InspectorDecision?
   folders                        Folder[]
   documents                      Document[]
+  caseFilePackages               CaseFilePackage[]
   auditTrail                     AuditTrail[]
   parentAppeals                  AppealRelationship[]            @relation("childAppeal")
   childAppeals                   AppealRelationship[]            @relation("parentAppeal")
@@ -75,6 +76,7 @@ model Appeal {
   appealRule6Parties             AppealRule6Party[]              @relation("appealRule6Parties")
   appealGrounds                  AppealGround[]                  @relation("appealGrounds")
   enforcementNoticeAppealOutcome EnforcementNoticeAppealOutcome?
+  suppressNotifications          Boolean?
 
   @@index([addressId])
   @@index([appealTypeId])
@@ -88,6 +90,23 @@ model Appeal {
   @@index([currentStatus])
   @@index([currentStatus, caseOfficerUserId])
   @@index([currentStatus, inspectorUserId])
+}
+
+model CaseFilePackage {
+  id                  String    @id @default(uuid())
+  appealId            Int
+  appeal              Appeal    @relation(fields: [appealId], references: [id])
+  requestedBy         String
+  status              String    @default("queued") // queued, processing, ready, failed
+  active              Boolean   @default(true) // true means no new package can be queued as one is queued or processing already
+  requestedAt         DateTime  @default(now())
+  processingStartedAt DateTime?
+  completedAt         DateTime?
+  blobPath            String?
+  sizeBytes           BigInt?
+  error               String?   @db.NVarChar(Max)
+
+  @@index([appealId, requestedAt])
 }
 
 /// AppealRelationship model
@@ -116,13 +135,14 @@ model AppealRelationship {
 /// AppealType model
 /// Lookup table for types of appeals processes, and appeal types such as D (Householder) and W (S78).
 model AppealType {
-  id               Int      @id @default(autoincrement())
-  type             String   @unique
-  changeAppealType String?
-  key              String   @unique
-  processCode      String?
-  enabled          Boolean?
-  Appeal           Appeal[]
+  id                    Int      @id @default(autoincrement())
+  type                  String   @unique
+  changeAppealType      String?
+  key                   String   @unique
+  processCode           String?
+  enabled               Boolean?
+  suppressNotifications Boolean  @default(false)
+  Appeal                Appeal[]
 }
 
 /// AppealTimetable model

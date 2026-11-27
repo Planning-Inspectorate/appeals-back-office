@@ -457,53 +457,86 @@ describe('/appeals/:appealId/documents', () => {
 		jest.clearAllMocks();
 	});
 
+	const documentGuids = [
+		'987e66e0-1db4-404b-8213-8082919159e9',
+		'8b107895-b8c9-467f-aad0-c09daafeaaad'
+	];
+
+	const postDocuments = async (versionOverrides = [{}, {}]) => {
+		databaseConnector.appeal.findUnique.mockResolvedValue(householdAppeal);
+		databaseConnector.documentRedactionStatus.findMany.mockResolvedValue(documentRedactionStatuses);
+		databaseConnector.user.upsert.mockResolvedValue({ id: 1, azureAdUserId });
+		databaseConnector.$transaction = jest.fn().mockImplementation((callback) =>
+			callback({
+				document: {
+					createMany: jest.fn().mockResolvedValue({ count: 2 }),
+					updateMany: jest.fn().mockResolvedValue({ count: 2 })
+				},
+				documentVersion: {
+					createMany: jest.fn().mockResolvedValue({ count: 2 }),
+					findMany: jest.fn().mockResolvedValue(
+						versionOverrides.map((overrides, index) => ({
+							...documentVersionRetrieved,
+							documentGuid: documentGuids[index],
+							...overrides
+						}))
+					)
+				},
+				documentVersionAvScan: { findMany: jest.fn().mockResolvedValue([]) }
+			})
+		);
+
+		return request
+			.post(`/appeals/${householdAppeal.id}/documents`)
+			.send({
+				...requestBody,
+				blobStorageHost: 'blobStorageHost',
+				blobStorageContainer: 'blobStorageContainer'
+			})
+			.set('azureAdUserId', azureAdUserId);
+	};
+
 	describe('POST', () => {
 		test('creates multiple documents', async () => {
-			databaseConnector.appeal.findUnique.mockResolvedValue(householdAppeal);
-			databaseConnector.documentRedactionStatus.findMany.mockResolvedValue(
-				documentRedactionStatuses
-			);
-			databaseConnector.user.upsert.mockResolvedValue({
-				id: 1,
-				azureAdUserId
-			});
-			databaseConnector.$transaction = jest.fn().mockImplementation((callback) =>
-				callback({
-					document: {
-						createMany: jest.fn().mockResolvedValue({ count: 2 }),
-						updateMany: jest.fn().mockResolvedValue({ count: 2 })
-					},
-					documentVersion: {
-						createMany: jest.fn().mockResolvedValue({ count: 2 }),
-						findMany: jest.fn().mockResolvedValue([
-							{
-								...documentVersionRetrieved,
-								documentGuid: '987e66e0-1db4-404b-8213-8082919159e9'
-							},
-							{
-								...documentVersionRetrieved,
-								documentGuid: '8b107895-b8c9-467f-aad0-c09daafeaaad'
-							}
-						])
-					},
-					documentVersionAvScan: {
-						findMany: jest.fn().mockResolvedValue([])
-					}
-				})
-			);
-
-			const response = await request
-				.post(`/appeals/${householdAppeal.id}/documents`)
-				.send({
-					...requestBody,
-					blobStorageHost: 'blobStorageHost',
-					blobStorageContainer: 'blobStorageContainer'
-				})
-				.set('azureAdUserId', azureAdUserId);
+			const response = await postDocuments();
 
 			expect(databaseConnector.$transaction).toHaveBeenCalledTimes(1);
 			expect(databaseConnector.auditTrail.create).toHaveBeenCalledTimes(2);
 			expect(response.status).toEqual(201);
+		});
+
+		const expectedAuditTrailDetails = {
+			[APPEAL_DOCUMENT_TYPE.HEARING_PROCESS]: 'Hearing documents uploaded',
+			[APPEAL_DOCUMENT_TYPE.GENERAL_SUPPORTING]: 'Supporting documents uploaded',
+			[APPEAL_DOCUMENT_TYPE.INQUIRY_CORE]: 'Inquiry documents uploaded',
+			[APPEAL_DOCUMENT_TYPE.INQUIRY_POST_EVENT]: 'Inquiry event documents uploaded'
+		};
+
+		Object.entries(expectedAuditTrailDetails).forEach(([documentType, details]) => {
+			test(`logs a single case history entry of "${details}" for: ${documentType}`, async () => {
+				const response = await postDocuments([{ documentType }, { documentType }]);
+
+				expect(response.status).toEqual(201);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledTimes(1);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
+					data: expect.objectContaining({ appealId: householdAppeal.id, details })
+				});
+			});
+		});
+
+		test('does not log per-document audit trails when uploading multiple documents', async () => {
+			const documentType = APPEAL_DOCUMENT_TYPE.HEARING_PROCESS;
+			const response = await postDocuments([
+				{ documentType, redactionStatus: { key: 'no redaction required' } },
+				{ documentType, redactionStatus: { key: 'redacted' } }
+			]);
+
+			expect(response.status).toEqual(201);
+			expect(databaseConnector.auditTrail.create).toHaveBeenCalledTimes(1);
+			expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
+				data: expect.objectContaining({ details: 'Hearing documents uploaded' })
+			});
+			expect(databaseConnector.documentVersionAudit.create).not.toHaveBeenCalled();
 		});
 	});
 
@@ -575,7 +608,8 @@ describe('/appeals/:appealId/documents', () => {
 				latestDocumentVersion: {
 					...documentCreated.latestDocumentVersion,
 					published: false,
-					redactionStatusId: 1
+					redactionStatusId: 1,
+					originalFilename: 'example.pdf'
 				}
 			});
 			databaseConnector.documentRedactionStatus.findMany.mockResolvedValue(
@@ -646,30 +680,30 @@ describe('/appeals/:appealId/documents', () => {
 				id: '987e66e0-1db4-404b-8213-8082919159e9',
 				isShared: true,
 				receivedDate: new Date().toISOString(),
+				latestDocumentVersion: { originalFilename: 'example.pdf' },
 				redactionStatus
 			},
 			{
 				id: '8b107895-b8c9-467f-aad0-c09daafeaaad',
 				isShared: true,
 				receivedDate: new Date().toISOString(),
+				latestDocumentVersion: { originalFilename: 'secondExample.pdf' },
 				redactionStatus
 			}
 		];
 
-		const expectedAuditTrailDetails = {
-			'supporting-document': 'Supporting documents uploaded',
-			'hearing-document': 'Hearing documents uploaded',
-			'inquiry-document': 'Inquiry documents uploaded',
-			'inquiry-event-document': 'Inquiry event documents uploaded',
-			'costs-application': 'Costs application uploaded',
-			'costs-correspondence': 'Costs correspondence uploaded',
-			'costs-withdrawal': 'Costs withdrawal uploaded'
-		};
+		const sharingDocumentTypes = [
+			'supporting-document',
+			'hearing-document',
+			'inquiry-document',
+			'inquiry-event-document',
+			'costs-application',
+			'costs-correspondence',
+			'costs-withdrawal'
+		];
 
-		Object.entries(expectedAuditTrailDetails).forEach(([type, details]) => {
-			test(`logs a single case history entry of "${details}" for: ${type}`, async () => {
-				databaseConnector.auditTrail.create.mockResolvedValueOnce({ id: 1 });
-
+		sharingDocumentTypes.forEach((type) => {
+			test(`does not log a case history entry when sharing multiple documents for: ${type}`, async () => {
 				const response = await request
 					.patch(`/appeals/${householdAppeal.id}/documents`)
 					.send({
@@ -681,32 +715,8 @@ describe('/appeals/:appealId/documents', () => {
 					.set('azureAdUserId', azureAdUserId);
 
 				expect(response.status).toEqual(200);
-				expect(databaseConnector.auditTrail.create).toHaveBeenCalledTimes(1);
-				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
-					data: expect.objectContaining({
-						appealId: householdAppeal.id,
-						details
-					})
-				});
-				expect(databaseConnector.documentVersionAudit.create).not.toHaveBeenCalled();
-			});
-		});
-
-		test('does not log per-document redaction audit trails when sharing multiple documents', async () => {
-			const response = await request
-				.patch(`/appeals/${householdAppeal.id}/documents`)
-				.send({
-					documents: sharedDocumentsToSend(2),
-					sharingDocumentType: 'hearing-document',
-					shareMultipleDocuments: true,
-					costsCategory: ''
-				})
-				.set('azureAdUserId', azureAdUserId);
-
-			expect(response.status).toEqual(200);
-			expect(databaseConnector.auditTrail.create).toHaveBeenCalledTimes(1);
-			expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
-				data: expect.objectContaining({ details: 'Hearing documents uploaded' })
+				expect(notifySend).toHaveBeenCalled();
+				expect(databaseConnector.auditTrail.create).not.toHaveBeenCalled();
 			});
 		});
 
@@ -734,6 +744,52 @@ describe('/appeals/:appealId/documents', () => {
 			expect(notifySend).not.toHaveBeenCalled();
 			expect(databaseConnector.auditTrail.create).not.toHaveBeenCalled();
 		});
+		test(
+			'only shares documents with correct redaction status when sharing multiple documents and' +
+				' correct case history entry and notify',
+			async () => {
+				databaseConnector.auditTrail.create.mockResolvedValueOnce({ id: 1 });
+				const documentsToSend = sharedDocumentsToSend(3);
+				documentsToSend[1].redactionStatus = 2;
+
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}/documents`)
+					.send({
+						documents: [...documentsToSend],
+						sharingDocumentType: 'hearing-document',
+						shareMultipleDocuments: false,
+						costsCategory: ''
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(notifySend).toHaveBeenCalledTimes(2);
+				expect(notifySend).toHaveBeenNthCalledWith(
+					1,
+					expect.objectContaining({
+						templateName: 'document-received',
+						personalisation: expect.objectContaining({
+							sharing_multiple_documents: false,
+							document_type: 'hearing-documents',
+							dashboard_link: 'appeals',
+							document_name: 'example.pdf'
+						})
+					})
+				);
+				expect(notifySend).toHaveBeenNthCalledWith(
+					2,
+					expect.objectContaining({
+						templateName: 'document-received',
+						personalisation: expect.objectContaining({
+							sharing_multiple_documents: false,
+							document_type: 'hearing-documents',
+							dashboard_link: 'manage-appeals'
+						})
+					})
+				);
+				expect(mockBroadcasters.broadcastDocument).toHaveBeenCalledTimes(2);
+			}
+		);
 	});
 });
 
@@ -1255,6 +1311,79 @@ describe('appeals documents', () => {
 			});
 
 			expect(mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(appealId);
+		});
+	});
+
+	describe('updates costs applied for variables', () => {
+		const moreApplicationsCheckCostsAppliedForDBReturn = [
+			{ path: 'costs/appellantCostsApplication', _count: { documents: 2 } },
+			{ path: 'costs/appellantCostsDecisionLetter', _count: { documents: 0 } },
+			{ path: 'costs/appellantCostsWithdrawal', _count: { documents: 1 } },
+			{ path: 'costs/lpaCostsApplication', _count: { documents: 1 } },
+			{ path: 'costs/lpaCostsDecisionLetter', _count: { documents: 0 } },
+			{ path: 'costs/lpaCostsWithdrawal', _count: { documents: 0 } }
+		];
+
+		beforeEach(() => {
+			jest.clearAllMocks();
+			jest.resetAllMocks();
+			databaseConnector.appellantCase.update = jest.fn().mockResolvedValue({});
+			databaseConnector.lPAQuestionnaire.updateMany.mockResolvedValue({ count: 1 });
+			databaseConnector.folder.findMany.mockResolvedValue(
+				moreApplicationsCheckCostsAppliedForDBReturn
+			);
+		});
+
+		test.each([
+			[APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_APPLICATION],
+			[APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_WITHDRAWAL]
+		])('updates appellant costs booleans correctly for %s', async (documentType) => {
+			const documentTypes = [documentType];
+			const appealId = 1;
+			const appellantCaseId = 1;
+
+			await controller.updateCostsAppliedForBooleans(documentTypes, appealId, appellantCaseId);
+
+			expect(databaseConnector.appellantCase.update).toHaveBeenCalledWith({
+				data: {
+					appellantCostsAppliedFor: true
+				},
+				where: { id: appellantCaseId }
+			});
+
+			expect(mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(appealId);
+		});
+
+		test.each([
+			[APPEAL_DOCUMENT_TYPE.LPA_COSTS_APPLICATION],
+			[APPEAL_DOCUMENT_TYPE.LPA_COSTS_WITHDRAWAL]
+		])('updates appellant costs booleans for %s', async (documentType) => {
+			const documentTypes = [documentType];
+			const appealId = 1;
+			const appellantCaseId = 1;
+
+			await controller.updateCostsAppliedForBooleans(documentTypes, appealId, appellantCaseId);
+
+			expect(databaseConnector.lPAQuestionnaire.updateMany).toHaveBeenCalledWith({
+				data: {
+					lpaCostsAppliedFor: true
+				},
+				where: { appealId }
+			});
+
+			expect(mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(appealId);
+		});
+
+		test('does not update costs booleans if no costs documents uploaded', async () => {
+			const documentTypes = [APPEAL_DOCUMENT_TYPE.APPELLANT_CASE_CORRESPONDENCE];
+			const appealId = 1;
+			const appellantCaseId = 1;
+
+			await controller.updateCostsAppliedForBooleans(documentTypes, appealId, appellantCaseId);
+
+			expect(databaseConnector.lPAQuestionnaire.updateMany).not.toHaveBeenCalled();
+
+			expect(databaseConnector.appellantCase.update).not.toHaveBeenCalled();
 		});
 	});
 });

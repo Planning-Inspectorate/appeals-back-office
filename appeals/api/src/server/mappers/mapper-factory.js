@@ -3,6 +3,7 @@ import mergeMaps from '#utils/merge-maps.js';
 import { FEATURE_FLAG_NAMES } from '@pins/appeals/constants/common.js';
 import {
 	beforeExpeditedOriginalApplicationCutOff,
+	isGenericAppealType,
 	isS78ExpeditedAppealType
 } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
@@ -129,6 +130,11 @@ function createIntegrationMap(mappingRequest) {
 	const { appeal } = mappingRequest;
 
 	const caseData = createMap(integrationMappers.integrationSharedMappers, mappingRequest);
+
+	if (isGenericAppealType(appeal.appealType?.key)) {
+		const groupC = createMap(integrationMappers.integrationGroupCMappers, mappingRequest);
+		return mergeMaps(caseData, groupC);
+	}
 
 	switch (appeal.appealType?.key) {
 		//TODO: validate with Data Model
@@ -402,6 +408,15 @@ function createFoldersLayout(folders, context) {
 		}
 		default: {
 			const appealFolders = {
+				appellantCaseFolder: folders.find(
+					(f) =>
+						f.path === `${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.APPELLANT_CASE}`
+				),
+				lpaQuestionnaireFolder: folders.find(
+					(f) =>
+						f.path ===
+						`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.LPA_QUESTIONNAIRE}`
+				),
 				environmentalAssessment: folders.find(
 					(f) =>
 						f.path ===

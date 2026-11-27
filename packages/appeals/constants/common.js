@@ -1,3 +1,5 @@
+import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+
 export const ODW_SYSTEM_ID = 'back-office-appeals';
 export const APPEAL_START_RANGE = 6000000;
 
@@ -37,7 +39,9 @@ export const FEATURE_FLAG_NAMES = Object.freeze({
 	SHARING_INQUIRY_EVENT_DOCUMENTS: 'featureFlagSharingInquiryEventDocuments',
 	SHARING_HEARING_DOCUMENTS: 'featureFlagSharingHearingDocuments',
 	SHARE_MULTIPLE_DOCS: 'featureFlagShareMultipleDocs',
-	GENERIC_CASE: 'featureFlagGenericCase'
+	GENERIC_CASE: 'featureFlagGenericCase',
+	SHARE_MULTIPLE_COST_DOCS: 'featureFlagShareMultipleCostDocs',
+	CHANGE_OF_PROCEDURE_PART2: 'featureFlagChangeOfProcedurePart2'
 });
 
 export const APPEAL_TYPE = Object.freeze({
@@ -45,10 +49,10 @@ export const APPEAL_TYPE = Object.freeze({
 	S78: 'Planning appeal',
 	ENFORCEMENT_NOTICE: 'Enforcement notice appeal',
 	ENFORCEMENT_LISTED_BUILDING: 'Enforcement listed building and conservation area appeal',
-	DISCONTINUANCE_NOTICE: 'Discontinuance notice appeal',
+	DISCONTINUANCE_NOTICE: 'Discontinuance notice',
 	ADVERTISEMENT: 'Advertisement',
 	COMMUNITY_INFRASTRUCTURE_LEVY: 'Community infrastructure levy',
-	PLANNING_OBLIGATION: 'Planning obligation appeal',
+	PLANNING_OBLIGATION: 'Section 106 agreement',
 	AFFORDABLE_HOUSING_OBLIGATION: 'Affordable housing obligation appeal',
 	CALL_IN_APPLICATION: 'Call-in application',
 	LAWFUL_DEVELOPMENT_CERTIFICATE: 'Lawful development certificate appeal',
@@ -71,7 +75,7 @@ export const APPEAL_TYPE_CHANGE_APPEALS = Object.freeze({
 	DISCONTINUANCE_NOTICE: 'Discontinuance notice',
 	ADVERTISEMENT: 'Advertisement',
 	COMMUNITY_INFRASTRUCTURE_LEVY: 'Community infrastructure levy',
-	PLANNING_OBLIGATION: 'Planning obligation',
+	PLANNING_OBLIGATION: 'Section 106 agreement',
 	AFFORDABLE_HOUSING_OBLIGATION: 'Affordable housing obligation',
 	CALL_IN_APPLICATION: 'Call-in application',
 	LAWFUL_DEVELOPMENT_CERTIFICATE: 'Lawful development certificate',
@@ -86,14 +90,14 @@ export const APPEAL_TYPE_CHANGE_APPEALS = Object.freeze({
 });
 
 export const GENERIC_APPEAL_TYPES = Object.freeze({
-	TREE_PRESERVATION_ORDER: 'Tree preservation order',
-	TREE_REPLACEMENT_NOTICE: 'Tree replacement notice',
-	HIGH_HEDGES: 'High hedges appeal',
-	HEDGEROWS: 'Hedgerows appeal',
-	DISCONTINUANCE_NOTICE: 'Discontinuance notice',
-	COMMUNITY_INFRASTRUCTURE_LEVY: 'Community infrastructure levy',
-	SECTION_106_AGREEMENT: 'Section 106 agreement',
-	ENVIRONMENTAL: 'Environmental appeal'
+	[APPEAL_CASE_TYPE.TPO]: 'Tree preservation order',
+	[APPEAL_CASE_TYPE.TRN]: 'Tree replacement notice',
+	[APPEAL_CASE_TYPE.HH]: 'High hedges appeal',
+	[APPEAL_CASE_TYPE.HR]: 'Hedgerows appeal',
+	[APPEAL_CASE_TYPE.G]: 'Discontinuance notice',
+	[APPEAL_CASE_TYPE.L]: 'Community infrastructure levy',
+	[APPEAL_CASE_TYPE.Q]: 'Section 106 agreement',
+	[APPEAL_CASE_TYPE.ENV]: 'Environmental appeal'
 });
 
 /** @type {Object<string, string>} */
@@ -117,6 +121,14 @@ export const PROCEDURE_TYPE_NAME = Object.freeze({
 	WRITTEN_PART_2: 'Written Part 2',
 	WRITTEN_PART_1: 'Part 1',
 	WRITTEN: 'Written',
+	HEARING: 'Hearing',
+	INQUIRY: 'Inquiry'
+});
+
+export const PROCEDURE_TYPE_LABEL = Object.freeze({
+	WRITTEN_PART_2: 'Written representations (part 2)',
+	WRITTEN_PART_1: 'Written representations (part 1)',
+	WRITTEN: 'Written representations',
 	HEARING: 'Hearing',
 	INQUIRY: 'Inquiry'
 });

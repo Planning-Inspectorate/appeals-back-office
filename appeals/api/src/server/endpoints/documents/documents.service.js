@@ -140,6 +140,38 @@ export const getCostDocumentCounts = async (appealId) => {
 };
 
 /**
+ * @param {string[]} documentTypes
+ * @return {boolean}
+ */
+export function documentTypesIncludeAppellantCostsApplicationOrWithdrawal(documentTypes) {
+	const appellantApplicationAndWithdrawalDocumentTypes = [
+		APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_APPLICATION,
+		APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_WITHDRAWAL
+	];
+
+	return documentTypes.some((documentType) =>
+		// @ts-ignore
+		appellantApplicationAndWithdrawalDocumentTypes.includes(documentType)
+	);
+}
+
+/**
+ * @param {string[]} documentTypes
+ * @return {boolean}
+ */
+export function documentTypesIncludeLPACostsApplicationOrWithdrawal(documentTypes) {
+	const lpaApplicationAndWithdrawalDocumentTypes = [
+		APPEAL_DOCUMENT_TYPE.LPA_COSTS_APPLICATION,
+		APPEAL_DOCUMENT_TYPE.LPA_COSTS_WITHDRAWAL
+	];
+
+	return documentTypes.some((documentType) =>
+		// @ts-ignore
+		lpaApplicationAndWithdrawalDocumentTypes.includes(documentType)
+	);
+}
+
+/**
  * @param {number} appealId
  * @returns {Promise<Folder[]>}
  */
@@ -180,6 +212,7 @@ export const getFoldersForStage = (path) => {
 	switch (stage) {
 		case APPEAL_CASE_STAGE.APPELLANT_CASE:
 			folders = [
+				`${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.APPELLANT_CASE}`,
 				`${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.APPELLANT_STATEMENT}`,
 				`${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.ORIGINAL_APPLICATION_FORM}`,
 				`${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.APPLICATION_DECISION_LETTER}`,
@@ -212,6 +245,7 @@ export const getFoldersForStage = (path) => {
 			break;
 		case APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE:
 			folders = [
+				`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.LPA_QUESTIONNAIRE}`,
 				`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.WHO_NOTIFIED}`,
 				`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.WHO_NOTIFIED_SITE_NOTICE}`,
 				`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.WHO_NOTIFIED_LETTER_TO_NEIGHBOURS}`,

@@ -175,6 +175,7 @@ interface UpdateAppealRequest {
 	procedureTypeId?: number | null;
 	hearingStartTime?: string;
 	hearingEstimatedDays?: number;
+	suppressNotifications?: boolean | null;
 }
 
 interface SingleAppellantCaseResponse {
@@ -1416,6 +1417,7 @@ type CreateInquiry = {
 	proofOfEvidenceAndWitnessesDueDate: Date | string;
 	caseManagementConferenceDueDate: Date | string;
 	planningObligationDueDate: Date | string | undefined;
+	finalCommentsDueDate: Date | string | undefined;
 	isStartCase: boolean;
 };
 
@@ -1495,10 +1497,7 @@ type ServiceUserResponse = {
 type AssignedUser = 'caseOfficer' | 'inspector';
 
 type BankHolidayFeedDivisions =
-	| 'england-and-wales'
-	| 'northern-ireland'
-	| 'scotland'
-	| 'united-kingdom';
+	'england-and-wales' | 'northern-ireland' | 'scotland' | 'united-kingdom';
 
 export {
 	AppealRelationshipRequest,
