@@ -12,6 +12,7 @@ import {
 import logger from '#lib/logger.js';
 import { objectContainsAllKeys } from '#lib/object-utilities.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
+import { getBackLinkUrlFromQuery } from '#lib/url-utilities.js';
 import { getNotValidReasonsTextFromRequestBody } from '#lib/validation-outcome-reasons-formatter.js';
 import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { isAnyEnforcementAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
@@ -163,8 +164,13 @@ const renderUpdateDueDate = async (request, response) => {
 		dueDateMonth = request.body['due-date-month'];
 		dueDateYear = request.body['due-date-year'];
 	}
+	const queryBackLink = getBackLinkUrlFromQuery(request);
+	let backLinkUrl =
+		request.query.backToProcedureSelection === 'true' && isChangeToPart2Flow(request)
+			? `/appeals-service/appeal-details/${currentAppeal.appealId}/appellant-case/change-to-part-2/change-selected-procedure-type`
+			: (queryBackLink ??
+				`/appeals-service/appeal-details/${currentAppeal.appealId}/appellant-case/incomplete/`);
 
-	let backLinkUrl = `/appeals-service/appeal-details/${currentAppeal.appealId}/appellant-case/incomplete/`;
 	if (isAnyEnforcementAppealType(currentAppeal.appealType)) {
 		if (
 			request.session.webAppellantCaseReviewOutcome?.missingDocuments &&
@@ -184,7 +190,8 @@ const renderUpdateDueDate = async (request, response) => {
 		dueDateDay,
 		dueDateMonth,
 		dueDateYear,
-		!!errors
+		!!errors,
+		isChangeToPart2Flow(request)
 	);
 
 	return response.status(200).render('appeals/appeal/update-date.njk', {
@@ -317,7 +324,6 @@ export const postUpdateDueDate = async (request, response) => {
 	) {
 		return response.status(500).render('app/500.njk');
 	}
-
 	const {
 		body,
 		currentAppeal: { appealId, appealType }
@@ -343,12 +349,19 @@ export const postUpdateDueDate = async (request, response) => {
 		) {
 			return response.status(500).render('app/500.njk');
 		}
-
-		request.session.webAppellantCaseReviewOutcome.updatedDueDate = {
-			day: updatedDueDateDay,
-			month: updatedDueDateMonth,
-			year: updatedDueDateYear
-		};
+		if (isChangeToPart2Flow(request)) {
+			request.session.updatedDueDate = {
+				day: updatedDueDateDay,
+				month: updatedDueDateMonth,
+				year: updatedDueDateYear
+			};
+		} else {
+			request.session.webAppellantCaseReviewOutcome.updatedDueDate = {
+				day: updatedDueDateDay,
+				month: updatedDueDateMonth,
+				year: updatedDueDateYear
+			};
+		}
 
 		if (isAnyEnforcementAppealType(appealType)) {
 			return response.redirect(
@@ -356,6 +369,11 @@ export const postUpdateDueDate = async (request, response) => {
 			);
 		}
 
+		if (isChangeToPart2Flow(request)) {
+			return response.redirect(
+				`/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/check-your-answers`
+			);
+		}
 		return response.redirect(
 			`/appeals-service/appeal-details/${appealId}/appellant-case/check-your-answers`
 		);

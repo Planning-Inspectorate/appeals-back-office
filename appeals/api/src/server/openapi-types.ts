@@ -3568,6 +3568,11 @@ export interface ChangeProcedureTypeRequest {
 	 */
 	appealProcedure?: string;
 	/**
+	 * Indicates whether this is a change to Part 2
+	 * @example true
+	 */
+	isChangeToPart2?: boolean;
+	/**
 	 * Existing appeal procedure type
 	 * @example "hearing"
 	 */
@@ -3636,6 +3641,20 @@ export interface ChangeProcedureTypeRequest {
 		/** @example "Woodton" */
 		town?: string;
 	};
+}
+
+export interface AppealProcedureChangeToPart2Request {
+	/**
+	 * The proposed appeal procedure type
+	 * @example "writtenPart2"
+	 */
+	appealProcedure: 'hearing' | 'inquiry' | 'writtenPart2';
+	/**
+	 * The proposed due date in UTC
+	 * @format date-time
+	 * @example "2026-12-15T17:00:00.000Z"
+	 */
+	appealDueDate: string;
 }
 
 export interface CreateInquiryRequest {
