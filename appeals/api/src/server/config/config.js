@@ -108,7 +108,10 @@ const { value, error } = schema.validate({
 			environment.FEATURE_FLAG_SHARING_SUPPORTING_DOCUMENTS &&
 			environment.FEATURE_FLAG_SHARING_SUPPORTING_DOCUMENTS === 'true',
 		featureFlagGenericCase:
-			environment.FEATURE_FLAG_GENERIC_CASE && environment.FEATURE_FLAG_GENERIC_CASE === 'true'
+			environment.FEATURE_FLAG_GENERIC_CASE && environment.FEATURE_FLAG_GENERIC_CASE === 'true',
+		featureFlagChangeOfProcedurePart2:
+			environment.FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2 &&
+			environment.FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2 === 'true'
 	},
 	serviceBusEnabled: environment.SERVICE_BUS_ENABLED && environment.SERVICE_BUS_ENABLED === 'true',
 	enableTestEndpoints:

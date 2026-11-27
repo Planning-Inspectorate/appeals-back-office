@@ -1,0 +1,190 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`appellant-case-change-to-part-2 GET /appellant-case/change-to-part-2/check-your-answers renders the selected hearing procedure, updated due date, and notification previews  1`] = `
+"<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
+            <h1 class="govuk-heading-l">Check your answers before confirming your review</h1>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Review outcome</dt>
+                    <dd class="govuk-summary-list__value">Change to part 2</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change review outcome</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Suggested procedure</dt>
+                    <dd class="govuk-summary-list__value">Hearing</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change procedure type</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Updated due date</dt>
+                    <dd class="govuk-summary-list__value">15 December 2999</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> updated due date</span></a>
+                    </dd>
+                </div>
+            </dl>
+            <div class="govuk-inset-text">Confirming this will ask the appellant for the additional documents we
+                need to follow to a part 2 procedure. It will also notify the local planning
+                authority.</div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-appellant">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to appellant</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>Appellant email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-lpa">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to LPA</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>LPA email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <form method="post" novalidate="novalidate">
+                        <button type="submit" class="govuk-button" data-module="govuk-button">Confirm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>"
+`;
+
+exports[`appellant-case-change-to-part-2 GET /appellant-case/change-to-part-2/check-your-answers renders the selected inquiry procedure, updated due date, and notification previews  1`] = `
+"<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
+            <h1 class="govuk-heading-l">Check your answers before confirming your review</h1>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Review outcome</dt>
+                    <dd class="govuk-summary-list__value">Change to part 2</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change review outcome</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Suggested procedure</dt>
+                    <dd class="govuk-summary-list__value">Inquiry</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change procedure type</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Updated due date</dt>
+                    <dd class="govuk-summary-list__value">15 December 2999</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> updated due date</span></a>
+                    </dd>
+                </div>
+            </dl>
+            <div class="govuk-inset-text">Confirming this will ask the appellant for the additional documents we
+                need to follow to a part 2 procedure. It will also notify the local planning
+                authority.</div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-appellant">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to appellant</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>Appellant email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-lpa">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to LPA</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>LPA email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <form method="post" novalidate="novalidate">
+                        <button type="submit" class="govuk-button" data-module="govuk-button">Confirm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>"
+`;
+
+exports[`appellant-case-change-to-part-2 GET /appellant-case/change-to-part-2/check-your-answers renders the selected written representations (part 2) procedure, updated due date, and notification previews  1`] = `
+"<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
+            <h1 class="govuk-heading-l">Check your answers before confirming your review</h1>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Review outcome</dt>
+                    <dd class="govuk-summary-list__value">Change to part 2</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change review outcome</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Suggested procedure</dt>
+                    <dd class="govuk-summary-list__value">Written representations (part 2)</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> Change procedure type</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Updated due date</dt>
+                    <dd class="govuk-summary-list__value">15 December 2999</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date?backUrl=/appeals-service/appeal-details/1/appellant-case/change-to-part-2/check-your-answers">Change<span class="govuk-visually-hidden"> updated due date</span></a>
+                    </dd>
+                </div>
+            </dl>
+            <div class="govuk-inset-text">Confirming this will ask the appellant for the additional documents we
+                need to follow to a part 2 procedure. It will also notify the local planning
+                authority.</div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-appellant">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to appellant</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>Appellant email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <details class="govuk-details" data-cy="preview-email-to-lpa">
+                        <summary class="govuk-details__summary"><span class="govuk-details__summary-text"> Preview email to LPA</span>
+                        </summary>
+                        <div class="govuk-details__text">
+                            <p>LPA email preview</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <form method="post" novalidate="novalidate">
+                        <button type="submit" class="govuk-button" data-module="govuk-button">Confirm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>"
+`;

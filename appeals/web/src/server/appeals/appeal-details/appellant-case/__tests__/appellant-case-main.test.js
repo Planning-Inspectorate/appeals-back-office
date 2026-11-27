@@ -1280,6 +1280,7 @@ describe('appellant-case-main', () => {
 				.reply(200, {
 					...appellantCaseDataNotValidatedNoEnforcementNotice,
 					...mappedAppealData,
+					appealId: 2,
 					typeOfPlanningApplication: APPEAL_TYPE_OF_PLANNING_APPLICATION.FULL_APPEAL,
 					applicationDate: '2026-04-02',
 					applicationDecision: APPEAL_APPLICATION_DECISION.GRANTED
@@ -1287,14 +1288,25 @@ describe('appellant-case-main', () => {
 			nock('http://test/')
 				.get('/appeals/2?include=appealType,appellantCase')
 				.reply(200, { ...appealDataFullPlanning, appealId: 2 });
-			await request.get(`${baseUrl}/2${appellantCasePagePath}`);
-
-			const response = await request.get(
-				`${baseUrl}/2${appellantCasePagePath}/change-to-part-2/change-selected-procedure-type`
+			const appellantCaseResponse = await request.get(`${baseUrl}/2${appellantCasePagePath}`);
+			const appellantCaseHtml = parseHtml(appellantCaseResponse.text, { skipPrettyPrint: true });
+			const expectedBackUrl = `${baseUrl}/2${appellantCasePagePath}`;
+			expect(appellantCaseHtml.innerHTML).toContain(
+				`${appellantCasePagePath}/change-to-part-2/change-selected-procedure-type?backUrl=${expectedBackUrl}`
 			);
 
-			const unprettifiedElement = parseHtml(response.text, { skipPrettyPrint: true });
+			const response = await request.get(
+				`${baseUrl}/2${appellantCasePagePath}/change-to-part-2/change-selected-procedure-type?backUrl=${expectedBackUrl}`
+			);
 
+			const unprettifiedElement = parseHtml(response.text, {
+				rootElement: 'body',
+				skipPrettyPrint: true
+			});
+
+			expect(unprettifiedElement.innerHTML).toContain(
+				`href="${expectedBackUrl}" class="govuk-back-link">Back</a>`
+			);
 			expect(unprettifiedElement.innerHTML).toContain(
 				'<span class="govuk-caption-l">Appeal 351062 - change to part 2</span>'
 			);

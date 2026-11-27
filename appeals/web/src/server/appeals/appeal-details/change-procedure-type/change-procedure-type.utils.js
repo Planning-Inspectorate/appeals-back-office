@@ -143,5 +143,8 @@ export const getAvailableProcedureTypesForAppealType = (appealOrAppealType) => {
  */
 export const isChangeToPart2Flow = (request) => {
 	const baseUrl = request.baseUrl ?? '';
-	return /^\/.*\/appellant-case\/change-to-part-2(?:\/|$)/.test(baseUrl);
+	return (
+		/^\/.*\/appellant-case\/change-to-part-2(?:\/|$)/.test(baseUrl) &&
+		featureFlags.isFeatureActive(FEATURE_FLAG_NAMES.CHANGE_OF_PROCEDURE_PART2)
+	);
 };

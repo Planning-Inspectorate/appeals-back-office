@@ -1971,6 +1971,11 @@ export const spec = {
 					description: 'Appeal procedure type',
 					example: 'hearing'
 				},
+				isChangeToPart2: {
+					type: 'boolean',
+					description: 'Indicates whether this is a change to Part 2',
+					example: true
+				},
 				existingAppealProcedure: {
 					type: 'string',
 					description: 'Existing appeal procedure type',
@@ -2057,6 +2062,24 @@ export const spec = {
 							example: 'Woodton'
 						}
 					}
+				}
+			}
+		},
+		AppealProcedureChangeToPart2Request: {
+			type: 'object',
+			required: ['appealProcedure', 'appealDueDate'],
+			properties: {
+				appealProcedure: {
+					type: 'string',
+					enum: ['hearing', 'inquiry', 'writtenPart2'],
+					description: 'The proposed appeal procedure type',
+					example: 'writtenPart2'
+				},
+				appealDueDate: {
+					type: 'string',
+					format: 'date-time',
+					description: 'The proposed due date in UTC',
+					example: '2026-12-15T17:00:00.000Z'
 				}
 			}
 		},

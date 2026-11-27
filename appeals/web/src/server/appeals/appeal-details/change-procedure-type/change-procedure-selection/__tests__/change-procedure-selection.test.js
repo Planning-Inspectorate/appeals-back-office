@@ -456,7 +456,73 @@ describe('Change procedure type', () => {
 
 		expect(response.statusCode).toBe(302);
 		expect(response.text).toBe(
-			'Found. Redirecting to /appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date'
+			'Found. Redirecting to /appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date?backToProcedureSelection=true'
+		);
+	});
+
+	it('should render a backlink to the appellant case when Part 2 has no saved backlink', async () => {
+		nock('http://test/')
+			.get('/appeals/1?include=appealType,appellantCase')
+			.reply(200, {
+				...appealDataWithoutStartDate,
+				appealType: APPEAL_TYPE.S78,
+				procedureType: 'written'
+			});
+
+		const response = await request.get(
+			'/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type'
+		);
+
+		expect(response.statusCode).toBe(200);
+		const html = parseHtml(response.text, { rootElement: 'body', skipPrettyPrint: true }).innerHTML;
+		expect(html).toContain(
+			'href="/appeals-service/appeal-details/1/appellant-case" class="govuk-back-link">Back</a>'
+		);
+	});
+
+	it('should preserve the Part 2 backlink when redirecting to the due date page', async () => {
+		nock('http://test/')
+			.get('/appeals/1?include=appealType,appellantCase')
+			.reply(200, {
+				...appealDataWithoutStartDate,
+				appealType: APPEAL_TYPE.S78,
+				procedureType: 'written'
+			})
+			.persist();
+		nock('http://test/').get('/appeals/1/appellant-cases/0').reply(200, {});
+
+		const response = await request
+			.post(
+				'/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type?backUrl=/appeals-service/appeal-details/1/appellant-case'
+			)
+			.send({ appealProcedure: 'writtenPart2' });
+
+		expect(response.statusCode).toBe(302);
+		expect(response.text).toBe(
+			'Found. Redirecting to /appeals-service/appeal-details/1/appellant-case/change-to-part-2/incomplete/date?backUrl=%2Fappeals-service%2Fappeal-details%2F1%2Fappellant-case&backToProcedureSelection=true'
+		);
+
+		const dueDatePageResponse = await request.get(response.headers.location);
+
+		expect(dueDatePageResponse.statusCode).toBe(200);
+		const dueDatePageHtml = parseHtml(dueDatePageResponse.text, {
+			rootElement: 'body',
+			skipPrettyPrint: true
+		}).innerHTML;
+		expect(dueDatePageHtml).toContain('Update appeal due date</h1>');
+		expect(dueDatePageHtml).toContain(
+			'href="/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type" class="govuk-back-link">Back</a>'
+		);
+
+		const selectionPageResponse = await request.get(
+			'/appeals-service/appeal-details/1/appellant-case/change-to-part-2/change-selected-procedure-type'
+		);
+		const selectionPageHtml = parseHtml(selectionPageResponse.text, {
+			rootElement: 'body',
+			skipPrettyPrint: true
+		}).innerHTML;
+		expect(selectionPageHtml).toContain(
+			'href="/appeals-service/appeal-details/1/appellant-case" class="govuk-back-link">Back</a>'
 		);
 	});
 });
