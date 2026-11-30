@@ -10,6 +10,7 @@ import {
 import {
 	targetStateOnChangeProcedure,
 	targetStateOnEventCancelled,
+	targetStateOnFinalCommentsComplete,
 	targetStateOnLpaqComplete,
 	targetStateOnStatementsComplete
 } from '@pins/appeals/utils/business-rules.js';
@@ -191,16 +192,14 @@ const createStateMachine = (
 			},
 			[APPEAL_CASE_STATUS.FINAL_COMMENTS]: {
 				on: {
-					[VALIDATION_OUTCOME_COMPLETE]: [
-						{
-							target: APPEAL_CASE_STATUS.ISSUE_DETERMINATION,
-							cond: isEventElapsedAndValid
-						},
-						{
-							target: APPEAL_CASE_STATUS.EVENT,
-							cond: isAppealTypeAndProcedureTypeValid
-						}
-					],
+					[VALIDATION_OUTCOME_COMPLETE]: {
+						target: targetStateOnFinalCommentsComplete(
+							isLdcOrDiscontinuanceOrEnforcementCaseType,
+							normalisedProcedureType,
+							eventElapsed
+						),
+						cond: isAppealTypeAndProcedureTypeValid
+					},
 					[APPEAL_CASE_STATUS.CLOSED]: {
 						target: APPEAL_CASE_STATUS.CLOSED,
 						cond: isAppealTypeAndProcedureTypeValid

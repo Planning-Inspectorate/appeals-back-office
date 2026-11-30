@@ -162,6 +162,29 @@ export const targetStateOnStatementsComplete = (
 };
 
 /**
+ * Determines the next state after final comments are complete based on the appeal type and the procedure type.
+ * Note that this is used in the state machine and so this may not be the final state it ends up in, but the next state after final comments are complete.
+ * @param {boolean} isLdcOrDiscontinuanceOrEnforcementCaseType
+ * @param {ProcedureType} normalisedProcedureType
+ * @param {boolean} [eventElapsed]
+ * @returns {CaseStatus}
+ */
+export const targetStateOnFinalCommentsComplete = (
+	isLdcOrDiscontinuanceOrEnforcementCaseType,
+	normalisedProcedureType,
+	eventElapsed = false
+) => {
+	return isLdcOrDiscontinuanceOrEnforcementCaseType &&
+		normalisedProcedureType === APPEAL_CASE_PROCEDURE.INQUIRY
+		? //@ts-ignore
+			APPEAL_CASE_STATUS.EVIDENCE
+		: //@ts-ignore
+			eventElapsed
+			? APPEAL_CASE_STATUS.ISSUE_DETERMINATION
+			: APPEAL_CASE_STATUS.EVENT;
+};
+
+/**
  * Uses appeal information to determine the next status on statements complete
  * @param {string} appealType
  * @param {string} procedureType

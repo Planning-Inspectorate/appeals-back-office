@@ -11,6 +11,7 @@ import {
 	displayPlanningObligation,
 	sendSiteVisitScheduleUnaccompaniedNotify,
 	targetStateOnChangeProcedure,
+	targetStateOnFinalCommentsComplete,
 	targetStateOnLpaqComplete,
 	targetStateOnStatementsComplete
 } from '../business-rules.js';
@@ -226,6 +227,80 @@ describe('targetStateOnStatementsComplete', () => {
 				APPEAL_CASE_STATUS.EVIDENCE
 			);
 		});
+	});
+});
+
+describe('targetStateOnFinalCommentsComplete', () => {
+	describe('isLdcOrDiscontinuanceOrEnforcementCaseType is true', () => {
+		it('the target state should be EVIDENCE when the procedureType is inquiry regardless of eventElapsed status', () => {
+			expect(targetStateOnFinalCommentsComplete(true, APPEAL_CASE_PROCEDURE.INQUIRY, false)).toBe(
+				APPEAL_CASE_STATUS.EVIDENCE
+			);
+
+			expect(targetStateOnFinalCommentsComplete(true, APPEAL_CASE_PROCEDURE.INQUIRY, true)).toBe(
+				APPEAL_CASE_STATUS.EVIDENCE
+			);
+		});
+
+		it.each([
+			APPEAL_CASE_PROCEDURE.WRITTEN,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_1,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+			APPEAL_CASE_PROCEDURE.HEARING
+		])(
+			'the target state should be EVENT when the procedureType is %s and eventElapsed is false',
+			(procedure) => {
+				expect(targetStateOnFinalCommentsComplete(true, procedure, false)).toBe(
+					APPEAL_CASE_STATUS.EVENT
+				);
+			}
+		);
+
+		it.each([
+			APPEAL_CASE_PROCEDURE.WRITTEN,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_1,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+			APPEAL_CASE_PROCEDURE.HEARING
+		])(
+			'the target state should be ISSUE_DETERMINATION when the procedureType is %s and eventElapsed is true',
+			(procedure) => {
+				expect(targetStateOnFinalCommentsComplete(true, procedure, true)).toBe(
+					APPEAL_CASE_STATUS.ISSUE_DETERMINATION
+				);
+			}
+		);
+	});
+
+	describe('isLdcOrDiscontinuanceOrEnforcementCaseType is false', () => {
+		it.each([
+			APPEAL_CASE_PROCEDURE.WRITTEN,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_1,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+			APPEAL_CASE_PROCEDURE.HEARING,
+			APPEAL_CASE_PROCEDURE.INQUIRY
+		])(
+			'the target state should be EVENT when the procedureType is %s and eventElapsed is false',
+			(procedure) => {
+				expect(targetStateOnFinalCommentsComplete(false, procedure, false)).toBe(
+					APPEAL_CASE_STATUS.EVENT
+				);
+			}
+		);
+
+		it.each([
+			APPEAL_CASE_PROCEDURE.WRITTEN,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_1,
+			APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+			APPEAL_CASE_PROCEDURE.HEARING,
+			APPEAL_CASE_PROCEDURE.INQUIRY
+		])(
+			'the target state should be ISSUE_DETERMINATION when the procedureType is %s and eventElapsed is true',
+			(procedure) => {
+				expect(targetStateOnFinalCommentsComplete(false, procedure, true)).toBe(
+					APPEAL_CASE_STATUS.ISSUE_DETERMINATION
+				);
+			}
+		);
 	});
 });
 

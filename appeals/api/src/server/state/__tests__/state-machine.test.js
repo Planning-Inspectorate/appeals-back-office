@@ -454,13 +454,32 @@ describe('State Machine Transitions', () => {
 				APPEAL_CASE_STATUS.WITHDRAWN
 			]
 		])(
-			'correctly transitions from %s state on %s event to %s state for FPA - hearing and inquiry ldcEnfDisc',
-			(initial, event, expectedFPAHearingInquiry) => {
+			'correctly transitions from %s state on %s event to %s state for FPA - hearing ldcEnfDisc, event not elapsed',
+			(initial, event, expectedFPAHearing) => {
 				expect(nextStateFPA(initial, event, APPEAL_CASE_PROCEDURE.HEARING, false, true)).toBe(
-					expectedFPAHearingInquiry
+					expectedFPAHearing
 				);
+			}
+		);
+
+		test.each([
+			[APPEAL_CASE_STATUS.FINAL_COMMENTS, VALIDATION_OUTCOME_COMPLETE, APPEAL_CASE_STATUS.EVIDENCE],
+			[APPEAL_CASE_STATUS.FINAL_COMMENTS, APPEAL_CASE_STATUS.CLOSED, APPEAL_CASE_STATUS.CLOSED],
+			[
+				APPEAL_CASE_STATUS.FINAL_COMMENTS,
+				APPEAL_CASE_STATUS.AWAITING_TRANSFER,
+				APPEAL_CASE_STATUS.AWAITING_TRANSFER
+			],
+			[
+				APPEAL_CASE_STATUS.FINAL_COMMENTS,
+				APPEAL_CASE_STATUS.WITHDRAWN,
+				APPEAL_CASE_STATUS.WITHDRAWN
+			]
+		])(
+			'correctly transitions from %s state on %s event to %s state for FPA - inquiry ldcEnfDisc, event not elapsed',
+			(initial, event, expectedFPAInquiry) => {
 				expect(nextStateFPA(initial, event, APPEAL_CASE_PROCEDURE.INQUIRY, false, true)).toBe(
-					expectedFPAHearingInquiry
+					expectedFPAInquiry
 				);
 			}
 		);
@@ -476,20 +495,16 @@ describe('State Machine Transitions', () => {
 			expect(nextStateFPA(initialState, event, procedure, siteVisitElapsed)).toBe(expectedState);
 		});
 
-		test('should transition to EVENT if event has NOT elapsed - hearing and inquiry ldcEnfDisc', () => {
+		test('should transition to EVENT if event has NOT elapsed - hearing ldcEnfDisc', () => {
 			const initialState = APPEAL_CASE_STATUS.FINAL_COMMENTS;
 			const event = VALIDATION_OUTCOME_COMPLETE;
 			const hearing = APPEAL_CASE_PROCEDURE.HEARING;
-			const inquiry = APPEAL_CASE_PROCEDURE.INQUIRY;
 			const eventElapsed = false;
 			const isLdcEnfDisc = true;
 
 			const expectedState = APPEAL_CASE_STATUS.EVENT;
 
 			expect(nextStateFPA(initialState, event, hearing, eventElapsed, isLdcEnfDisc)).toBe(
-				expectedState
-			);
-			expect(nextStateFPA(initialState, event, inquiry, eventElapsed, isLdcEnfDisc)).toBe(
 				expectedState
 			);
 		});
@@ -505,11 +520,10 @@ describe('State Machine Transitions', () => {
 			expect(nextStateFPA(initialState, event, procedure, siteVisitElapsed)).toBe(expectedState);
 		});
 
-		test('should transition to ISSUE_DETERMINATION if event HAS elapsed - hearing and inquiry ldcEnfDisc', () => {
+		test('should transition to ISSUE_DETERMINATION if event HAS elapsed - hearing ldcEnfDisc', () => {
 			const initialState = APPEAL_CASE_STATUS.FINAL_COMMENTS;
 			const event = VALIDATION_OUTCOME_COMPLETE;
 			const hearing = APPEAL_CASE_PROCEDURE.HEARING;
-			const inquiry = APPEAL_CASE_PROCEDURE.INQUIRY;
 			const eventElapsed = true;
 			const isLdcEnfDisc = true;
 
@@ -518,6 +532,17 @@ describe('State Machine Transitions', () => {
 			expect(nextStateFPA(initialState, event, hearing, eventElapsed, isLdcEnfDisc)).toBe(
 				expectedState
 			);
+		});
+
+		test('should transition to EVIDENCE if event HAS elapsed - inquiry ldcEnfDisc', () => {
+			const initialState = APPEAL_CASE_STATUS.FINAL_COMMENTS;
+			const event = VALIDATION_OUTCOME_COMPLETE;
+			const inquiry = APPEAL_CASE_PROCEDURE.INQUIRY;
+			const eventElapsed = true;
+			const isLdcEnfDisc = true;
+
+			const expectedState = APPEAL_CASE_STATUS.EVIDENCE;
+
 			expect(nextStateFPA(initialState, event, inquiry, eventElapsed, isLdcEnfDisc)).toBe(
 				expectedState
 			);
