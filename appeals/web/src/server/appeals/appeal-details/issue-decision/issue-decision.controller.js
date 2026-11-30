@@ -691,11 +691,13 @@ export const postCheckDecision = async (request, response) => {
 	}
 
 	if (decisions.length) {
-		const decisionDocuments = decisions
-			.filter((decision) => !decision.isChildAppeal && decision.files)
-			.map(async (decision) => await postDecisionDocument({ apiClient, decision }));
+		const uploadedDocuments = [];
+		for (const decision of decisions.filter(
+			(decision) => !decision.isChildAppeal && decision.files
+		)) {
+			uploadedDocuments.push(await postDecisionDocument({ apiClient, decision }));
+		}
 
-		const uploadedDocuments = await Promise.all(decisionDocuments);
 		const flattenedUploadedDocuments = uploadedDocuments.flat();
 
 		const decisionsToPost = decisions.map((decision) => {
