@@ -86,66 +86,69 @@ export const postInspectorDecision = async (req, res) => {
 
 	const azureAdUserId = req.get('azureAdUserId') || '';
 
-	const results = await Promise.all(
-		decisions.map(
-			/** @param {Decision} decision **/ async (decision) => {
-				const {
-					decisionType,
-					documentDate,
-					documentGuid,
-					outcome,
-					invalidReason: invalidDecisionReason,
-					appealId: decisionAppealId,
-					isChildAppeal
-				} = decision;
-				switch (decisionType) {
-					case DECISION_TYPE_INSPECTOR: {
-						if (isChildAppeal) {
-							// TODO: performance
-							// is returning all data, return only needed data
-							const childAppeal = await appealRepository.deprecatedGetAppealById(
-								Number(decisionAppealId),
-								{
-									omitDocuments: true,
-									omitRepresentations: true
-								}
-							);
-
-							if (childAppeal) {
-								return publishChildDecision(childAppeal, outcome, documentDate, azureAdUserId);
-							}
+	/** @param {Decision} decision **/
+	const publish = async (decision) => {
+		const {
+			decisionType,
+			documentDate,
+			documentGuid,
+			outcome,
+			invalidReason: invalidDecisionReason,
+			appealId: decisionAppealId,
+			isChildAppeal
+		} = decision;
+		switch (decisionType) {
+			case DECISION_TYPE_INSPECTOR: {
+				if (isChildAppeal) {
+					// TODO: performance
+					// is returning all data, return only needed data
+					const childAppeal = await appealRepository.deprecatedGetAppealById(
+						Number(decisionAppealId),
+						{
+							omitDocuments: true,
+							omitRepresentations: true
 						}
-						return publishDecision(
-							appeal,
-							outcome,
-							documentDate,
-							documentGuid,
-							notifyClient,
-							siteAddress,
-							azureAdUserId,
-							invalidDecisionReason || null
-						);
-					}
-					case DECISION_TYPE_APPELLANT_COSTS:
-					case DECISION_TYPE_LPA_COSTS: {
-						// If the decisions are part of the full issue decision flow (including the inspector decision), we don't want to send the costs decision notifies.
-						const skipNotifies = decisions.some(
-							/** @param {Decision} decision **/
-							(decision) => decision.decisionType === DECISION_TYPE_INSPECTOR
-						);
-						return publishCostsDecision(
-							appeal,
-							notifyClient,
-							siteAddress,
-							azureAdUserId,
-							decisionType,
-							skipNotifies
-						);
+					);
+
+					if (childAppeal) {
+						return publishChildDecision(childAppeal, outcome, documentDate, azureAdUserId);
 					}
 				}
+				return publishDecision(
+					appeal,
+					outcome,
+					documentDate,
+					documentGuid,
+					notifyClient,
+					siteAddress,
+					azureAdUserId,
+					invalidDecisionReason || null
+				);
 			}
-		)
-	);
+			case DECISION_TYPE_APPELLANT_COSTS:
+			case DECISION_TYPE_LPA_COSTS: {
+				// If the decisions are part of the full issue decision flow (including the inspector decision), we don't want to send the costs decision notifies.
+				const skipNotifies = decisions.some(
+					/** @param {Decision} decision **/
+					(decision) => decision.decisionType === DECISION_TYPE_INSPECTOR
+				);
+				return publishCostsDecision(
+					appeal,
+					notifyClient,
+					siteAddress,
+					azureAdUserId,
+					decisionType,
+					skipNotifies
+				);
+			}
+		}
+	};
+
+	/** @type {any[]} */
+	const results = [];
+	for (const decision of decisions) {
+		results.push(await publish(decision));
+	}
 
 	const decision = results.find((result) => !!result?.documentType) ?? null;
 
