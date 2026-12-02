@@ -162,7 +162,7 @@ router.patch(
 		#swagger.responses[400] = {}
 		#swagger.responses[500] = {}
 	 */
-	patchAppealValidator,
+	getAppealValidator,
 	asyncHandler(
 		checkAppealExistsByIdAndAddPartialToRequest([
 			'address',
@@ -176,6 +176,7 @@ router.patch(
 			'parentAppeals'
 		])
 	),
+	patchAppealValidator,
 	asyncHandler(controller.updateAppealById)
 );
 

@@ -25,6 +25,7 @@ import cancelAppealRouter from './cancel/cancel.router.js';
 import changeAppealDetailsRouter from './change-appeal-details/change-appeal-details.router.js';
 import appealTypeChangeRouter from './change-appeal-type/change-appeal-type.router.js';
 import costsRouter from './costs/costs.router.js';
+import environmentalAppealTypeRouter from './environmental-appeal-type/environmental-appeal-type.router.js';
 import environmentalAssessmentRouter from './environmental-assessment/environmental-assessment.router.js';
 import hearingDocumentsRouter from './hearing-documents/hearing-documents.router.js';
 import hearingRouter from './hearing/hearing.router.js';
@@ -161,6 +162,13 @@ if (isFeatureActive(FEATURE_FLAG_NAMES.SHARING_HEARING_DOCUMENTS)) {
 		hearingDocumentsRouter
 	);
 }
+
+router.use(
+	'/:appealId/environmental-appeal-type',
+	validateAppeal,
+	assertUserHasPermission(permissionNames.updateCase),
+	environmentalAppealTypeRouter
+);
 
 router.use(
 	'/:appealId/environmental-assessment',

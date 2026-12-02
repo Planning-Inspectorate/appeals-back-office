@@ -35,6 +35,7 @@ export const mapAppealSummary = (data) => {
 			...formatAddress(appeal.address)
 		},
 		appealType: mapAppealType(data),
+		...(appeal.caseSubType && { caseSubType: appeal.caseSubType }),
 		agent: mapAgent(data),
 		appellant: mapAppellant(data),
 		isS78Expedited:

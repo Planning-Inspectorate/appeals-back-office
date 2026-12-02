@@ -7,7 +7,9 @@ import {
 } from '#common/validators/string-parameter.js';
 import validateUuidParameter from '#common/validators/uuid-parameter.js';
 import { validationErrorHandler } from '#middleware/error-handler.js';
+import { ENVIRONMENTAL_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
 import { composeMiddleware } from '@pins/express';
+import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import { body } from 'express-validator';
 
 export const getAppealValidator = composeMiddleware(
@@ -39,5 +41,17 @@ export const patchAppealValidator = composeMiddleware(
 		allowNull: true
 	}),
 	validateStringParameterAllowingEmpty('padsInspectorId'),
+	body('caseSubType')
+		.optional()
+		.custom((_, { req }) => {
+			if (req.appeal?.appealType?.key !== APPEAL_CASE_TYPE.ENV) {
+				throw new Error('caseSubType can only be set for environmental appeals');
+			}
+			return true;
+		})
+		.bail()
+		.isString()
+		.isIn(Object.keys(ENVIRONMENTAL_APPEAL_TYPES))
+		.withMessage('Must be a valid environmental appeal type'),
 	validationErrorHandler
 );

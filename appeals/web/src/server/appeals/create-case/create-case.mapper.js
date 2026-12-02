@@ -1,10 +1,19 @@
+import { environmentalAppealTypeRadioPage } from '#appeals/common/environmental-appeal-type.js';
 import { dayMonthYearHourMinuteToDisplayDate, getExampleDateHint } from '#lib/dates.js';
 import { editLink } from '#lib/edit-utilities.js';
 import { checkYourAnswersComponent } from '#lib/mappers/components/page-components/check-your-answers.js';
 import { dateInput } from '#lib/mappers/components/page-components/date.js';
 import { radiosInput } from '#lib/mappers/components/page-components/radio.js';
-import { GENERIC_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
-import { fieldNameCaseType, fieldNameSubmissionDate } from './create-case.constants.js';
+import {
+	ENVIRONMENTAL_APPEAL_TYPES,
+	GENERIC_APPEAL_TYPES
+} from '@pins/appeals/constants/common.js';
+import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import {
+	fieldNameCaseType,
+	fieldNameEnvironmentalAppealType,
+	fieldNameSubmissionDate
+} from './create-case.constants.js';
 
 /**
  * @param {string} backLinkUrl
@@ -37,6 +46,21 @@ export function selectCaseTypePage(backLinkUrl, selectedCaseType, errors) {
 	};
 
 	return pageContent;
+}
+
+/**
+ * @param {string} backLinkUrl
+ * @param {string | undefined} selectedEnvironmentalAppealType
+ * @param {import('@pins/express').ValidationErrors | undefined} errors
+ * @returns {PageContent}
+ */
+export function environmentalAppealTypePage(backLinkUrl, selectedEnvironmentalAppealType, errors) {
+	return environmentalAppealTypeRadioPage({
+		backLinkUrl,
+		preHeading: 'Create a case',
+		selectedEnvironmentalAppealType,
+		errors
+	});
 }
 
 /**
@@ -78,6 +102,7 @@ export function submissionDatePage(backLinkUrl, submissionDate, errors) {
  */
 export function checkDetailsPage(baseUrl, sessionValues) {
 	const caseType = sessionValues?.[fieldNameCaseType];
+	const environmentalAppealType = sessionValues?.[fieldNameEnvironmentalAppealType];
 	const submissionDate = {
 		day: sessionValues?.[`${fieldNameSubmissionDate}-day`],
 		month: sessionValues?.[`${fieldNameSubmissionDate}-month`],
@@ -95,6 +120,17 @@ export function checkDetailsPage(baseUrl, sessionValues) {
 				}
 			}
 		},
+		...(caseType === APPEAL_CASE_TYPE.ENV && {
+			'Environmental appeal type': {
+				value: ENVIRONMENTAL_APPEAL_TYPES[environmentalAppealType] || environmentalAppealType,
+				actions: {
+					Change: {
+						href: editLink(baseUrl, 'environmental-appeal-type'),
+						visuallyHiddenText: 'environmental appeal type'
+					}
+				}
+			}
+		}),
 		'Date submitted': {
 			value: formattedDate,
 			actions: {
