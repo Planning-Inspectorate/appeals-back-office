@@ -15,6 +15,7 @@ exports[`appellant-case change-appeal-details change LPA page GET /appellant-cas
                             <h1 class="govuk-label-wrapper"><label class="govuk-label govuk-fieldset__legend--l" for="lpas"> Local planning authority</label></h1>
                             <select class="govuk-select accessible-autocomplete" id="lpas" name="localPlanningAuthority"
                             data-cy="search-lpas">
+                                <option value=""></option>
                                 <option value="3">Barnsley Metropolitan Borough Council</option>
                                 <option value="2">Maidstone Borough Council</option>
                             </select>
@@ -61,6 +62,7 @@ exports[`appellant-case change-appeal-details change LPA page POST /appellant-ca
                                 authority.</p>
                             <select class="govuk-select accessible-autocomplete govuk-select--error"
                             id="lpas" name="localPlanningAuthority" aria-describedby="lpas-error" data-cy="search-lpas">
+                                <option value=""></option>
                                 <option value="3">Barnsley Metropolitan Borough Council</option>
                                 <option value="2">Maidstone Borough Council</option>
                             </select>

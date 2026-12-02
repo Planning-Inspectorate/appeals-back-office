@@ -57,6 +57,59 @@ describe('change-appeal-details/local-planning-authority', () => {
 			expect(element.innerHTML).toContain('Local planning authority');
 			expect(element.innerHTML).toContain('Continue</button>');
 		});
+
+		it('should render empty selected option and placeholder when no LPA is set on the case', async () => {
+			nock('http://test/')
+				.get('/appeals/2?include=all')
+				.reply(200, {
+					...appealData,
+					appealId: 2,
+					appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER,
+					appellantCaseId: 0
+				});
+			nock('http://test/')
+				.get('/appeals/2/appellant-cases/0')
+				.reply(200, { ...appellantCaseDataNotValidated, localPlanningDepartment: null });
+
+			const response = await request.get(
+				`${baseUrl}/2/change-appeal-details/local-planning-authority`
+			);
+
+			expect(response.statusCode).toBe(200);
+			const element = parseHtml(response.text);
+			const select = element.querySelector('select#lpas');
+			expect(select?.querySelector('option')?.getAttribute('value')).toBe('');
+			expect(select?.querySelector('option[selected]')).toBeNull();
+		});
+
+		it('should retain the user selection from session when navigating back from check-details', async () => {
+			nock('http://test/')
+				.get('/appeals/2?include=all')
+				.times(2)
+				.reply(200, {
+					...appealData,
+					appealId: 2,
+					appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER,
+					appellantCaseId: 0
+				});
+			nock('http://test/')
+				.get('/appeals/2/appellant-cases/0')
+				.reply(200, { ...appellantCaseDataNotValidated, localPlanningDepartment: null });
+			nock('http://test/').get('/appeals/local-planning-authorities').reply(200, lpaList);
+
+			await request
+				.post(`${baseUrl}/2/change-appeal-details/local-planning-authority`)
+				.send({ localPlanningAuthority: '2' });
+
+			const response = await request.get(
+				`${baseUrl}/2/change-appeal-details/local-planning-authority`
+			);
+
+			expect(response.statusCode).toBe(200);
+			const element = parseHtml(response.text);
+			const selectedOption = element.querySelector('select#lpas option[selected]');
+			expect(selectedOption?.getAttribute('value')).toBe('2');
+		});
 	});
 
 	describe('POST change-appeal-details/local-planning-authority', () => {
@@ -172,6 +225,10 @@ describe('change-appeal-details/local-planning-authority', () => {
 			expect(element.innerHTML).toContain('Check details and update local planning authority');
 			expect(element.innerHTML).not.toContain('Preview email to appellant');
 			expect(element.innerHTML).not.toContain('Preview email to lpa');
+			const backLink = parseHtml(response.text, { rootElement: '.govuk-back-link' });
+			expect(backLink.querySelector('a')?.getAttribute('href')).toBe(
+				`${baseUrl}/2/change-appeal-details/local-planning-authority`
+			);
 		});
 	});
 });
