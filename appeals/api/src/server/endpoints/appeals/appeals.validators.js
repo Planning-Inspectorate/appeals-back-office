@@ -1,5 +1,8 @@
 import { validationErrorHandler } from '#middleware/error-handler.js';
-import { GENERIC_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
+import {
+	ENVIRONMENTAL_APPEAL_TYPES,
+	GENERIC_APPEAL_TYPES
+} from '@pins/appeals/constants/common.js';
 import {
 	ERROR_LENGTH_BETWEEN_MIN_AND_MAX_CHARACTERS,
 	ERROR_MUST_BE_CORRECT_DATE_FORMAT,
@@ -73,12 +76,25 @@ const validCaseTypes = [
 	APPEAL_CASE_TYPE.ENV
 ];
 
+/**
+ * @param {any} _value
+ * @param {{ req: any }} meta
+ * @returns {boolean}
+ */
+const isEnvironmentalCaseType = (_value, { req }) => req.body?.caseType === APPEAL_CASE_TYPE.ENV;
+
 const createAppealValidator = composeMiddleware(
 	body('caseType')
 		.isString()
 		.withMessage(ERROR_MUST_BE_STRING)
 		.isIn(validCaseTypes)
 		.withMessage('Must be a valid generic appeal type'),
+	body('caseSubType')
+		.if(isEnvironmentalCaseType)
+		.isString()
+		.withMessage(ERROR_MUST_BE_STRING)
+		.isIn(Object.keys(ENVIRONMENTAL_APPEAL_TYPES))
+		.withMessage('Must be a valid environmental appeal type'),
 	body('submissionDate').isISO8601().withMessage(ERROR_MUST_BE_CORRECT_DATE_FORMAT),
 	validationErrorHandler
 );

@@ -17940,6 +17940,10 @@
 					"appealType": {
 						"type": "string"
 					},
+					"caseSubType": {
+						"type": "string",
+						"nullable": true
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -20850,6 +20854,10 @@
 					},
 					"appealType": {
 						"type": "string"
+					},
+					"caseSubType": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -27856,6 +27864,10 @@
 					},
 					"appealType": {
 						"type": "string"
+					},
+					"caseSubType": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -43821,6 +43833,10 @@
 					},
 					"appealType": {
 						"type": "string"
+					},
+					"caseSubType": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",

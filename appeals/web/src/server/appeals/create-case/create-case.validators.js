@@ -1,3 +1,4 @@
+import { validateEnvironmentalAppealType } from '#appeals/common/environmental-appeal-type.js';
 import {
 	createDateInputDateInPastOrTodayValidator,
 	createDateInputDateValidityValidator,
@@ -13,6 +14,8 @@ import {
 	fieldNameCaseType,
 	fieldNameSubmissionDate
 } from './create-case.constants.js';
+
+export { validateEnvironmentalAppealType };
 
 export const validateCaseType = createValidator(
 	body(fieldNameCaseType)

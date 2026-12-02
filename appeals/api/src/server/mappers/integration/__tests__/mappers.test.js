@@ -14,6 +14,7 @@ import {
 } from '@planning-inspectorate/data-model';
 import { mapAppellantCaseIn } from '../commands/appellant-case.mapper.js';
 import { mapDesignatedSiteNames, mapQuestionnaireIn } from '../commands/questionnaire.mapper.js';
+import { mapCaseAttributes } from '../group-c/map-case-attributes.js';
 import { mapDocumentEntity } from '../map-document-entity.js';
 import { mapSiteVisitEntity } from '../map-event-entity.js';
 import { mapCaseDates } from '../shared/s20s78/map-case-dates.js';
@@ -1281,5 +1282,29 @@ describe('mapQuestionnaireIn', () => {
 			input.appeal?.appellantCase?.applicationDate || null
 		);
 		expect(result).toMatchObject(expected);
+	});
+
+	it('should map caseSubType in group-c mapCaseAttributes when set', () => {
+		const result = mapCaseAttributes({
+			appeal: {
+				caseSubType: 'contaminated_land'
+			}
+		});
+
+		expect(result).toEqual({
+			enforcementNoticeReference: null,
+			caseSubType: 'contaminated_land'
+		});
+	});
+
+	it('should map caseSubType as null in group-c mapCaseAttributes when not set', () => {
+		const result = mapCaseAttributes({
+			appeal: {}
+		});
+
+		expect(result).toEqual({
+			enforcementNoticeReference: null,
+			caseSubType: null
+		});
 	});
 });

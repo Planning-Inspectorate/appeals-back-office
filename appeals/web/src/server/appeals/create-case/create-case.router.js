@@ -30,6 +30,19 @@ router
 	);
 
 router
+	.route('/environmental-appeal-type')
+	.get(
+		assertUserHasPermission(permissionNames.updateCase),
+		asyncHandler(controller.getEnvironmentalAppealType)
+	)
+	.post(
+		assertUserHasPermission(permissionNames.updateCase),
+		validators.validateEnvironmentalAppealType,
+		saveBodyToSession(sessionKeyCreateCase),
+		asyncHandler(controller.postEnvironmentalAppealType)
+	);
+
+router
 	.route('/submission-date')
 	.get(
 		assertUserHasPermission(permissionNames.updateCase),

@@ -1,4 +1,4 @@
-import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 
 export const ODW_SYSTEM_ID = 'back-office-appeals';
 export const APPEAL_START_RANGE = 6000000;
@@ -98,6 +98,19 @@ export const GENERIC_APPEAL_TYPES = Object.freeze({
 	[APPEAL_CASE_TYPE.L]: 'Community infrastructure levy',
 	[APPEAL_CASE_TYPE.Q]: 'Section 106 agreement',
 	[APPEAL_CASE_TYPE.ENV]: 'Environmental appeal'
+});
+
+export const ENVIRONMENTAL_APPEAL_TYPES = Object.freeze({
+	[APPEAL_CASE_SUB_TYPE.ANTI_POLLUTION_WORKS_NOTICE]: 'Anti-pollution works notice',
+	[APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND]: 'Contaminated land',
+	[APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_LIABILITY]: 'Environmental liability',
+	[APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING]: 'Environmental permitting',
+	[APPEAL_CASE_SUB_TYPE.HAZARDOUS_SUBSTANCES]: 'Hazardous substances',
+	[APPEAL_CASE_SUB_TYPE.MARINE_LICENSING]: 'Marine licensing',
+	[APPEAL_CASE_SUB_TYPE.SILAGE_AND_SLURRY]: 'Silage and slurry',
+	[APPEAL_CASE_SUB_TYPE.SSSI]: 'Sites of special scientific interest (SSSI)',
+	[APPEAL_CASE_SUB_TYPE.WASTE_CARRIERS]: 'Waste carriers',
+	[APPEAL_CASE_SUB_TYPE.WATER_ABSTRACTION]: 'Water abstraction'
 });
 
 /** @type {Object<string, string>} */

@@ -1,8 +1,11 @@
 // @ts-nocheck
 import { createTestEnvironment } from '#testing/index.js';
-import { GENERIC_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
+import {
+	ENVIRONMENTAL_APPEAL_TYPES,
+	GENERIC_APPEAL_TYPES
+} from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
-import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import supertest from 'supertest';
 
 const { app, installMockApi, teardown } = createTestEnvironment();
@@ -518,6 +521,175 @@ describe('create a case', () => {
 			const checkDetailsResponse = await request.get(`${baseUrl}/check-details`);
 			expect(checkDetailsResponse.statusCode).toBe(302);
 			expect(checkDetailsResponse.headers.location).toBe(`${baseUrl}/select-case-type`);
+		});
+	});
+
+	describe('Environmental appeal type flow', () => {
+		it('should redirect to /environmental-appeal-type when Environmental appeal is selected (Scenario 1)', async () => {
+			const response = await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+
+			expect(response.statusCode).toBe(302);
+			expect(response.headers.location).toBe(`${baseUrl}/environmental-appeal-type`);
+		});
+
+		it('should render heading, caption, 10 radio options, Continue button, and Back link (Scenarios 2, 3, 5)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+
+			const response = await request.get(`${baseUrl}/environmental-appeal-type`);
+			expect(response.statusCode).toBe(200);
+
+			const pageHtml = parseHtml(response.text, { rootElement: 'body' });
+			expect(pageHtml.querySelector('main h1')?.innerHTML.trim()).toBe(
+				'What is the environmental appeal type?'
+			);
+			expect(pageHtml.querySelector('main .govuk-caption-l')?.innerHTML.trim()).toBe(
+				'Create a case'
+			);
+			expect(pageHtml.querySelector('.govuk-back-link')?.getAttribute('href')).toBe(
+				`${baseUrl}/select-case-type`
+			);
+			expect(pageHtml.querySelector('button[type="submit"]')?.innerHTML.trim()).toBe('Continue');
+
+			const radioInputs = pageHtml.querySelectorAll(
+				'input[type="radio"][name="environmentalAppealType"]'
+			);
+			expect(radioInputs.length).toBe(10);
+
+			Object.entries(ENVIRONMENTAL_APPEAL_TYPES).forEach(([key, labelText]) => {
+				const radioInput = pageHtml.querySelector(`input[type="radio"][value="${key}"]`);
+				expect(radioInput).not.toBeNull();
+				const label = pageHtml.querySelector(`label[for="${radioInput.getAttribute('id')}"]`);
+				expect(label?.innerHTML.trim()).toBe(labelText);
+			});
+		});
+
+		it('should return 400 with "Select an environmental appeal type" when no option is selected (Scenario 4)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+
+			const response = await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: ''
+			});
+
+			expect(response.statusCode).toBe(400);
+
+			const errorSummaryHtml = parseHtml(response.text, {
+				rootElement: '.govuk-error-summary',
+				skipPrettyPrint: true
+			}).innerHTML;
+			expect(errorSummaryHtml).toContain('Select an environmental appeal type');
+
+			const fieldErrorMessage = parseHtml(response.text, {
+				rootElement: '.govuk-error-message',
+				skipPrettyPrint: true
+			}).innerHTML;
+			expect(fieldErrorMessage).toContain('Select an environmental appeal type');
+		});
+
+		it('should navigate to /submission-date, persist selection on back navigation, and display row on /check-details (Scenarios 6, 7, 8)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+
+			const postEnvRes = await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+			});
+			expect(postEnvRes.statusCode).toBe(302);
+			expect(postEnvRes.headers.location).toBe(`${baseUrl}/submission-date`);
+
+			const submissionDateRes = await request.get(`${baseUrl}/submission-date`);
+			const submissionDateHtml = parseHtml(submissionDateRes.text, { rootElement: 'body' });
+			expect(submissionDateHtml.querySelector('.govuk-back-link')?.getAttribute('href')).toBe(
+				`${baseUrl}/environmental-appeal-type`
+			);
+
+			const backToEnvRes = await request.get(`${baseUrl}/environmental-appeal-type`);
+			const backToEnvHtml = parseHtml(backToEnvRes.text, { rootElement: 'body' });
+			const selectedRadio = backToEnvHtml.querySelector(
+				`input[value="${APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND}"]`
+			);
+			expect(selectedRadio.hasAttribute('checked')).toBe(true);
+
+			await request.post(`${baseUrl}/submission-date`).send({
+				'submission-date-day': '19',
+				'submission-date-month': '9',
+				'submission-date-year': '2026'
+			});
+
+			const checkDetailsRes = await request.get(`${baseUrl}/check-details`);
+			expect(checkDetailsRes.statusCode).toBe(200);
+
+			const checkDetailsHtml = parseHtml(checkDetailsRes.text, { rootElement: 'body' });
+			const rows = checkDetailsHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(rows.length).toBe(3);
+
+			expect(rows[0].querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe('Case type');
+			expect(rows[0].querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				GENERIC_APPEAL_TYPES[APPEAL_CASE_TYPE.ENV]
+			);
+
+			expect(rows[1].querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
+				'Environmental appeal type'
+			);
+			expect(rows[1].querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				ENVIRONMENTAL_APPEAL_TYPES[APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND]
+			);
+			const envAction = rows[1].querySelector('.govuk-summary-list__actions a');
+			expect(envAction?.getAttribute('href')).toBe(
+				`${baseUrl}/environmental-appeal-type?editEntrypoint=${encodeURIComponent(
+					`${baseUrl}/environmental-appeal-type`
+				)}`
+			);
+		});
+
+		it('should allow changing environmental appeal type from /check-details and clear it when switching away from ENV', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+			await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+			});
+			await request.post(`${baseUrl}/submission-date`).send({
+				'submission-date-day': '19',
+				'submission-date-month': '9',
+				'submission-date-year': '2026'
+			});
+
+			const editEnvUrl = `${baseUrl}/environmental-appeal-type?editEntrypoint=${encodeURIComponent(
+				`${baseUrl}/environmental-appeal-type`
+			)}`;
+			const postEditEnvRes = await request.post(editEnvUrl).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.MARINE_LICENSING
+			});
+			expect(postEditEnvRes.statusCode).toBe(302);
+			expect(postEditEnvRes.headers.location).toBe(`${baseUrl}/check-details`);
+
+			const updatedCheckRes = await request.get(`${baseUrl}/check-details`);
+			const updatedCheckHtml = parseHtml(updatedCheckRes.text, { rootElement: 'body' });
+			const updatedRows = updatedCheckHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(updatedRows[1].querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				ENVIRONMENTAL_APPEAL_TYPES[APPEAL_CASE_SUB_TYPE.MARINE_LICENSING]
+			);
+
+			const editCaseTypeUrl = `${baseUrl}/select-case-type?editEntrypoint=${encodeURIComponent(
+				`${baseUrl}/select-case-type`
+			)}`;
+			const switchAwayRes = await request.post(editCaseTypeUrl).send({
+				caseType: APPEAL_CASE_TYPE.TPO
+			});
+			expect(switchAwayRes.statusCode).toBe(302);
+			expect(switchAwayRes.headers.location).toBe(`${baseUrl}/check-details`);
+
+			const tpoCheckRes = await request.get(`${baseUrl}/check-details`);
+			const tpoCheckHtml = parseHtml(tpoCheckRes.text, { rootElement: 'body' });
+			const tpoRows = tpoCheckHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(tpoRows.length).toBe(2);
+			expect(tpoCheckRes.text).not.toContain('Environmental appeal type');
 		});
 	});
 });

@@ -1142,4 +1142,59 @@ describe('generic appeal details', () => {
 			expect(lpaqBannerCheck.text).toContain('Questionnaire and questionnaire documents removed');
 		});
 	});
+
+	describe('Environmental appeal type row on Case details', () => {
+		it('should display Environmental appeal type row below Appeal type with Change link for Environmental appeal (Scenario 9)', async () => {
+			const envAppealData = {
+				...genericAppealData,
+				appealType: APPEAL_TYPE.ENVIRONMENTAL,
+				caseSubType: 'contaminated_land'
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/').get('/appeals/999/page-details').reply(200, envAppealData).persist();
+			nock('http://test/').get('/appeals/999').query(true).reply(200, envAppealData).persist();
+			nock('http://test/')
+				.get('/appeals/999/exists')
+				.reply(200, { id: 999, appealId: 999, appealReference: envAppealData.appealReference })
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			const rows = Array.from(html.querySelectorAll('.govuk-summary-list__row'));
+			const appealTypeIndex = rows.findIndex((row) => row.classList.contains('appeal-appeal-type'));
+			const envTypeIndex = rows.findIndex((row) =>
+				row.classList.contains('appeal-environmental-appeal-type')
+			);
+
+			expect(appealTypeIndex).toBeGreaterThanOrEqual(0);
+			expect(envTypeIndex).toBe(appealTypeIndex + 1);
+
+			const envRow = rows[envTypeIndex];
+			expect(envRow.querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
+				'Environmental appeal type'
+			);
+			expect(envRow.querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				'Contaminated land'
+			);
+			const changeLink = envRow.querySelector('.govuk-summary-list__actions a');
+			expect(changeLink?.getAttribute('href')).toBe(
+				'/appeals-service/appeal-details/999/environmental-appeal-type/change'
+			);
+			expect(changeLink?.innerHTML.trim()).toContain('Change');
+		});
+
+		it('should not display Environmental appeal type row for non-environmental generic appeal types (Scenario 12)', async () => {
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			expect(html.querySelector('.appeal-environmental-appeal-type')).toBeNull();
+			expect(response.text).not.toContain('Environmental appeal type');
+		});
+	});
 });
