@@ -15,6 +15,7 @@ exports[`change-appeal-details/local-planning-authority GET change-appeal-detail
                             <h1 class="govuk-label-wrapper"><label class="govuk-label govuk-fieldset__legend--l" for="lpas"> Local planning authority</label></h1>
                             <select class="govuk-select accessible-autocomplete" id="lpas" name="localPlanningAuthority"
                             data-cy="search-lpas">
+                                <option value=""></option>
                                 <option value="3">Barnsley Metropolitan Borough Council</option>
                                 <option value="2" selected>Maidstone Borough Council</option>
                             </select>
@@ -106,8 +107,9 @@ exports[`change-appeal-details/local-planning-authority POST change-appeal-detai
                                 authority.</p>
                             <select class="govuk-select accessible-autocomplete govuk-select--error"
                             id="lpas" name="localPlanningAuthority" aria-describedby="lpas-error" data-cy="search-lpas">
+                                <option value=""></option>
                                 <option value="3">Barnsley Metropolitan Borough Council</option>
-                                <option value="2" selected>Maidstone Borough Council</option>
+                                <option value="2">Maidstone Borough Council</option>
                             </select>
                         </div>
                         <button type="submit" data-prevent-double-click="true" class="govuk-button"
