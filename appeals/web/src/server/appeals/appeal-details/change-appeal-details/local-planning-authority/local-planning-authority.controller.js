@@ -4,7 +4,7 @@ import { addressToString } from '#lib/address-formatter.js';
 import { generateNotifyPreview } from '#lib/api/notify-preview.api.js';
 import logger from '#lib/logger.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
-import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { addBackLinkQueryToUrl, getBackLinkUrlFromQuery } from '#lib/url-utilities.js';
 import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { changeLpaListPage, checkAndConfirmPage } from './local-planning-authority.mapper.js';
 import { getLpaList, postChangeLpaRequest } from './local-planning-authority.service.js';
@@ -26,8 +26,9 @@ export const getChangeLpa = async (request, response) => {
 export const postChangeLpa = async (request, response) => {
 	try {
 		const { localPlanningAuthority } = request.body;
-		const { errors, params, session } = request;
+		const { errors, params, session, currentAppeal } = request;
 		session.localPlanningAuthority = localPlanningAuthority;
+		session.localPlanningAuthorityAppealId = currentAppeal.appealId;
 		const appealId = Number(params.appealId);
 
 		if (errors) {
@@ -53,7 +54,7 @@ export const postChangeLpa = async (request, response) => {
  */
 const renderChangeLpa = async (request, response) => {
 	try {
-		const { currentAppeal, apiClient, errors } = request;
+		const { currentAppeal, apiClient, errors, session } = request;
 
 		const appellantCaseData = await getAppellantCaseFromAppealId(
 			apiClient,
@@ -64,7 +65,16 @@ const renderChangeLpa = async (request, response) => {
 		const lpaList = await getLpaList(apiClient);
 		const backlinkUrl = generateBacklinkUrl(request.originalUrl);
 
-		const lpa = lpaList.find((lpa) => lpa.name === appellantCaseData?.localPlanningDepartment);
+		const sessionLpaId =
+			session.localPlanningAuthorityAppealId === currentAppeal.appealId
+				? session.localPlanningAuthority
+				: undefined;
+
+		const lpa = errors
+			? undefined
+			: sessionLpaId
+				? lpaList.find((item) => item.id.toString() === sessionLpaId.toString())
+				: lpaList.find((item) => item.name === appellantCaseData?.localPlanningDepartment);
 
 		const mappedPageContent = changeLpaListPage(
 			currentAppeal,
@@ -110,6 +120,9 @@ export const postCheckDetails = async (request, response) => {
 
 		await postChangeLpaRequest(apiClient, appealId, session.localPlanningAuthority);
 
+		delete session.localPlanningAuthority;
+		delete session.localPlanningAuthorityAppealId;
+
 		addNotificationBannerToSession({
 			session: request.session,
 			bannerDefinitionKey: 'lpaChanged',
@@ -133,7 +146,7 @@ const renderCheckDetails = async (request, response) => {
 		const { currentAppeal, apiClient, errors, session } = request;
 
 		const lpaList = await getLpaList(apiClient);
-		const backlinkUrl = generateBacklinkUrl(request.originalUrl);
+		const backlinkUrl = getBackLinkUrlFromQuery(request) || request.baseUrl;
 
 		const lpa = lpaList.find((lpa) => lpa.id.toString() === session.localPlanningAuthority);
 		if (!lpa) {

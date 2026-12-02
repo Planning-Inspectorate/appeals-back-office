@@ -60,7 +60,7 @@ export function changeLpaPage(appealDetails, lpaId, lpaList, backLinkUrl, errors
 export function changeLpaListPage(appealDetails, lpaId, lpaList, backLinkUrl, errors) {
 	const shortAppealReference = appealShortReference(appealDetails.appealReference);
 
-	const lpaArray = mapLpasToSelectItemParameters(lpaList);
+	const lpaArray = [{ value: '', text: '' }, ...mapLpasToSelectItemParameters(lpaList)];
 
 	/** @type {PageComponent} */
 	const selectSearchPageComponent = {
@@ -73,7 +73,7 @@ export function changeLpaListPage(appealDetails, lpaId, lpaList, backLinkUrl, er
 				text: `Local planning authority`,
 				isPageHeading: true
 			},
-			value: lpaId?.toString(),
+			value: lpaId?.toString() ?? '',
 			items: lpaArray,
 			attributes: { 'data-cy': 'search-lpas' },
 			classes: 'accessible-autocomplete',

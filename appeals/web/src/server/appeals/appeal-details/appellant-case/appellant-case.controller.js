@@ -13,7 +13,10 @@ import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { getBackLinkUrlFromQuery, stripQueryString } from '#lib/url-utilities.js';
 import { APPEAL_TYPE, FEEDBACK_FORM_LINKS } from '@pins/appeals/constants/common.js';
 import { CHANGE_APPEAL_TYPE_INVALID_REASON } from '@pins/appeals/constants/support.js';
-import { isAnyEnforcementAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import {
+	isAnyEnforcementAppealType,
+	isGenericAppealType
+} from '@pins/appeals/utils/appeal-type-checks.js';
 import formatDate from '@pins/appeals/utils/date-formatter.js';
 import { capitalizeFirstLetter } from '@pins/appeals/utils/string-case.js';
 import { APPEAL_CASE_STAGE, APPEAL_DOCUMENT_TYPE } from '@planning-inspectorate/data-model';
@@ -77,6 +80,10 @@ const renderAppellantCase = async (request, response) => {
 			request.apiClient,
 			currentAppeal.appealId
 		);
+
+		if (isGenericAppealType(appellantCaseResponse.appealType)) {
+			return response.redirect(`/appeals-service/appeal-details/${currentAppeal.appealId}`);
+		}
 
 		const mappedPageContent = await appellantCasePage(
 			appellantCaseResponse,

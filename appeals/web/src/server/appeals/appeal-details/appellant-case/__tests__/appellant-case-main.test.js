@@ -22,6 +22,7 @@ import {
 } from '#testing/app/fixtures/referencedata.js';
 import { createTestEnvironment } from '#testing/index.js';
 import { jest } from '@jest/globals';
+import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { parseHtml, parseHtmlSelectAll } from '@pins/platform/testing/html-parser.js';
 import {
 	APPEAL_APPLICATION_DECISION,
@@ -157,6 +158,25 @@ describe('appellant-case-main', () => {
 					...appellantCaseDataNotValidatedNoEnforcementNotice,
 					...mappedAppealData
 				});
+		});
+
+		it('should redirect to appeal details page for generic appeal types', async () => {
+			nock.cleanAll();
+			nock('http://test/')
+				.get(`/appeals/${appellantCaseDataNotValidatedNoEnforcementNotice.appealId}/exists`)
+				.reply(200, mapExistsFromAppeal(appellantCaseDataNotValidatedNoEnforcementNotice));
+			nock('http://test/')
+				.get(`/appeals/${appellantCaseDataNotValidatedNoEnforcementNotice.appealId}/appellant-case`)
+				.reply(200, {
+					...appellantCaseDataNotValidatedNoEnforcementNotice,
+					...mapAppellantCaseFromAppeal(appealData),
+					appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
+				});
+
+			const response = await request.get(`${baseUrl}/1${appellantCasePagePath}`);
+
+			expect(response.statusCode).toBe(302);
+			expect(response.headers.location).toBe(`${baseUrl}/1`);
 		});
 
 		it('should render the appellant case page with the expected common Before you start content', async () => {
