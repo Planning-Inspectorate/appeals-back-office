@@ -26,6 +26,9 @@ export const getCaseOverview = (mappedData, appealDetails) => ({
 				? mappedData.appeal?.horizonReference?.display.summaryListItem
 				: undefined,
 			mappedData.appeal.appealType.display.summaryListItem,
+			appealDetails.appealType === APPEAL_TYPE.ENVIRONMENTAL
+				? mappedData.appeal?.environmentalAppealType?.display.summaryListItem
+				: undefined,
 			appealDetails.appealType === APPEAL_TYPE.LAWFUL_DEVELOPMENT_CERTIFICATE &&
 				mappedData.appeal?.applicationMadeUnderActSection?.display.summaryListItem,
 

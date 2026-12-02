@@ -15,7 +15,11 @@ import {
 	ERROR_MUST_BE_VALID_APPEAL_STATE,
 	ERROR_PAGENUMBER_AND_PAGESIZE_ARE_REQUIRED
 } from '@pins/appeals/constants/support.js';
-import { APPEAL_CASE_STATUS, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_STATUS,
+	APPEAL_CASE_SUB_TYPE,
+	APPEAL_CASE_TYPE
+} from '@planning-inspectorate/data-model';
 import { request } from '../../../app-test.js';
 import { mapCurrentAppealStatuses } from '../appeals.service.js';
 const { databaseConnector } = await import('#utils/database-connector.js');
@@ -1440,5 +1444,97 @@ describe('POST /appeals', () => {
 
 		expect(response.status).toEqual(400);
 		expect(response.body.errors.submissionDate).toBeDefined();
+	});
+
+	test('successfully creates an environmental appeal with caseSubType', async () => {
+		const mockCreatedAppeal = {
+			id: 124,
+			reference: 'uuid-ref'
+		};
+		const mockUpdatedAppeal = {
+			id: 124,
+			reference: '6000124'
+		};
+
+		const mockAppealCreate = jest.fn().mockResolvedValue(mockCreatedAppeal);
+
+		databaseConnector.$transaction = jest.fn().mockImplementation(async (callback) => {
+			const tx = {
+				appealType: {
+					findFirst: jest.fn().mockResolvedValue({
+						id: 2,
+						type: 'Environmental appeal',
+						key: APPEAL_CASE_TYPE.ENV
+					})
+				},
+				appeal: {
+					create: mockAppealCreate,
+					update: jest.fn().mockResolvedValue(mockUpdatedAppeal)
+				}
+			};
+			return callback(tx);
+		});
+
+		const response = await request.post('/appeals').set('azureAdUserId', azureAdUserId).send({
+			caseType: APPEAL_CASE_TYPE.ENV,
+			caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND,
+			submissionDate: '2026-10-14T00:00:00.000Z'
+		});
+
+		expect(response.status).toEqual(201);
+		expect(response.body).toEqual({
+			appealId: 124,
+			reference: '6000124'
+		});
+		expect(mockAppealCreate).toHaveBeenCalledWith(
+			expect.objectContaining({
+				data: expect.objectContaining({
+					caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+				})
+			})
+		);
+	});
+
+	test('returns 400 when caseType is ENV and caseSubType is missing or invalid', async () => {
+		const missingResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(missingResponse.status).toEqual(400);
+		expect(missingResponse.body.errors.caseSubType).toBeDefined();
+
+		const invalidResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				caseSubType: APPEAL_CASE_SUB_TYPE.AFFORDABLE_HOUSING,
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(invalidResponse.status).toEqual(400);
+		expect(invalidResponse.body.errors.caseSubType).toBeDefined();
+	});
+
+	test('returns 500 with a generic error message when appeal creation transaction fails', async () => {
+		databaseConnector.$transaction = jest
+			.fn()
+			.mockRejectedValue(new Error('Database connection lost'));
+
+		const response = await request.post('/appeals').set('azureAdUserId', azureAdUserId).send({
+			caseType: APPEAL_CASE_TYPE.ENV,
+			caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND,
+			submissionDate: '2026-10-14T00:00:00.000Z'
+		});
+
+		expect(response.status).toEqual(500);
+		expect(response.body.errors).toEqual(
+			`Failed to create generic appeal for case type "${APPEAL_CASE_TYPE.ENV}"`
+		);
+		expect(response.body.errors).not.toContain('Database connection lost');
 	});
 });

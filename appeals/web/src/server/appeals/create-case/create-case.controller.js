@@ -6,12 +6,19 @@ import {
 } from '#lib/edit-utilities.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { preserveQueryString } from '#lib/url-utilities.js';
+import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import {
 	fieldNameCaseType,
+	fieldNameEnvironmentalAppealType,
 	fieldNameSubmissionDate,
 	sessionKeyCreateCase
 } from './create-case.constants.js';
-import { checkDetailsPage, selectCaseTypePage, submissionDatePage } from './create-case.mapper.js';
+import {
+	checkDetailsPage,
+	environmentalAppealTypePage,
+	selectCaseTypePage,
+	submissionDatePage
+} from './create-case.mapper.js';
 import { createCase } from './create-case.service.js';
 
 /**
@@ -83,7 +90,95 @@ export const postSelectCaseType = async (request, response) => {
 
 	applyEdits(request, sessionKeyCreateCase);
 
+	const selectedCaseType = request.body?.[fieldNameCaseType];
+
+	if (selectedCaseType === APPEAL_CASE_TYPE.ENV) {
+		if (isAtEditEntrypoint(request)) {
+			const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+			if (sessionValues?.[fieldNameEnvironmentalAppealType]) {
+				return response.redirect(`${request.baseUrl}/check-details`);
+			}
+			return response.redirect(
+				preserveQueryString(request, `${request.baseUrl}/environmental-appeal-type`)
+			);
+		}
+		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
+	}
+
+	if (request.session[sessionKeyCreateCase]) {
+		delete request.session[sessionKeyCreateCase][fieldNameEnvironmentalAppealType];
+	}
+
 	if (isAtEditEntrypoint(request)) {
+		return response.redirect(`${request.baseUrl}/check-details`);
+	}
+
+	return response.redirect(`${request.baseUrl}/submission-date`);
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ */
+export const getEnvironmentalAppealType = async (request, response) => {
+	const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+	if (sessionValues?.[fieldNameCaseType] !== APPEAL_CASE_TYPE.ENV) {
+		return response.redirect(`${request.baseUrl}/select-case-type`);
+	}
+	return renderEnvironmentalAppealType(
+		request,
+		response,
+		sessionValues?.[fieldNameEnvironmentalAppealType]
+	);
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ * @param {string | undefined} selectedEnvironmentalAppealType
+ */
+export const renderEnvironmentalAppealType = (
+	request,
+	response,
+	selectedEnvironmentalAppealType
+) => {
+	const { errors } = request;
+
+	const backLinkUrl = isAtEditEntrypoint(request)
+		? `${request.baseUrl}/check-details`
+		: `${request.baseUrl}/select-case-type`;
+
+	const pageContent = environmentalAppealTypePage(
+		backLinkUrl,
+		selectedEnvironmentalAppealType,
+		errors
+	);
+
+	return response.status(errors ? 400 : 200).render('patterns/change-page.pattern.njk', {
+		pageContent,
+		errors,
+		pageIsCreateCase: true
+	});
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ */
+export const postEnvironmentalAppealType = async (request, response) => {
+	if (request.errors) {
+		const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+		return renderEnvironmentalAppealType(
+			request,
+			response,
+			request.body?.[fieldNameEnvironmentalAppealType] ||
+				sessionValues?.[fieldNameEnvironmentalAppealType]
+		);
+	}
+
+	applyEdits(request, sessionKeyCreateCase);
+
+	if (request.query.editEntrypoint) {
 		return response.redirect(`${request.baseUrl}/check-details`);
 	}
 
@@ -111,10 +206,13 @@ export const getSubmissionDate = async (request, response) => {
  */
 export const renderSubmissionDate = (request, response, submissionDate) => {
 	const { errors } = request;
+	const sessionValues = getSessionValues(request, sessionKeyCreateCase);
 
 	const backLinkUrl = isAtEditEntrypoint(request)
 		? `${request.baseUrl}/check-details`
-		: `${request.baseUrl}/select-case-type`;
+		: sessionValues?.[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV
+			? `${request.baseUrl}/environmental-appeal-type`
+			: `${request.baseUrl}/select-case-type`;
 
 	const pageContent = submissionDatePage(backLinkUrl, submissionDate, errors);
 
@@ -162,6 +260,12 @@ export const getCheckDetails = async (request, response) => {
 	if (!sessionValues?.[fieldNameCaseType]) {
 		return response.redirect(`${request.baseUrl}/select-case-type`);
 	}
+	if (
+		sessionValues[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV &&
+		!sessionValues?.[fieldNameEnvironmentalAppealType]
+	) {
+		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
+	}
 
 	const pageContent = checkDetailsPage(request.baseUrl, sessionValues);
 
@@ -180,8 +284,16 @@ export const postCheckDetails = async (request, response) => {
 	if (!sessionValues?.[fieldNameCaseType]) {
 		return response.redirect(`${request.baseUrl}/select-case-type`);
 	}
+	if (
+		sessionValues[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV &&
+		!sessionValues?.[fieldNameEnvironmentalAppealType]
+	) {
+		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
+	}
 
 	const caseType = sessionValues[fieldNameCaseType];
+	const caseSubType =
+		caseType === APPEAL_CASE_TYPE.ENV ? sessionValues[fieldNameEnvironmentalAppealType] : undefined;
 	const day = sessionValues[`${fieldNameSubmissionDate}-day`];
 	const month = sessionValues[`${fieldNameSubmissionDate}-month`];
 	const year = sessionValues[`${fieldNameSubmissionDate}-year`];
@@ -192,6 +304,7 @@ export const postCheckDetails = async (request, response) => {
 
 	const result = await createCase(request.apiClient, {
 		caseType,
+		...(caseSubType && { caseSubType }),
 		submissionDate
 	});
 

@@ -21,6 +21,7 @@ model Appeal {
   currentStatus                  String                          @default("assign_case_officer")
   appealType                     AppealType?                     @relation(fields: [appealTypeId], references: [id])
   appealTypeId                   Int?
+  caseSubType                    String?
   procedureType                  ProcedureType?                  @relation(fields: [procedureTypeId], references: [id])
   procedureTypeId                Int?
   address                        Address?                        @relation(fields: [addressId], references: [id])

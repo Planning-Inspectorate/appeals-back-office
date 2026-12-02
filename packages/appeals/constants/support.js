@@ -353,6 +353,8 @@ export const AUDIT_TRAIL_LPAQ_LPA_APPEAL_INVALID_REASONS_UPDATED =
 export const AUDIT_TRAIL_REP_MANUALLY_ADDED = '{replacement0} added in {replacement1}';
 export const AUDIT_TRAIL_REP_MANUALLY_ADDED_AND_SHARED =
 	'{replacement0} added in {replacement1} and shared';
+export const AUDIT_TRAIL_CASE_SUB_TYPE_UPDATED =
+	'Environmental appeal type updated to {replacement0}';
 
 export const DATABASE_ORDER_BY_ASC = 'asc';
 export const DATABASE_ORDER_BY_DESC = 'desc';

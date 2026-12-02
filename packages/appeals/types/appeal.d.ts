@@ -34,6 +34,7 @@ export interface AppealSummary {
 	appealSiteId: number;
 	appealSite: Address;
 	appealType: string;
+	caseSubType?: string | null;
 	procedureType?: string | undefined;
 	localPlanningDepartment: string;
 	dueDate: string;

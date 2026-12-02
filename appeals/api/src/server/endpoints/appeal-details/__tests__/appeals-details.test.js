@@ -24,6 +24,8 @@ import { EventType } from '@pins/event-client';
 import {
 	APPEAL_CASE_STAGE,
 	APPEAL_CASE_STATUS,
+	APPEAL_CASE_SUB_TYPE,
+	APPEAL_CASE_TYPE,
 	APPEAL_DOCUMENT_TYPE,
 	SERVICE_USER_TYPE
 } from '@planning-inspectorate/data-model';
@@ -1666,6 +1668,91 @@ describe('Appeal detail routes', () => {
 
 				expect(response.status).toEqual(200);
 				expect(response.body).toEqual({});
+			});
+
+			test('updates caseSubType and creates audit trail entry for an environmental appeal', async () => {
+				const envAppeal = {
+					...householdAppeal,
+					appealType: {
+						...householdAppeal.appealType,
+						key: APPEAL_CASE_TYPE.ENV
+					}
+				};
+				databaseConnector.appeal.findUnique.mockResolvedValue(envAppeal);
+				// @ts-ignore
+				databaseConnector.appeal.update.mockResolvedValue(true);
+
+				const response = await request
+					.patch(`/appeals/${envAppeal.id}`)
+					.send({
+						caseSubType: APPEAL_CASE_SUB_TYPE.MARINE_LICENSING
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(response.body).toEqual({
+					caseSubType: APPEAL_CASE_SUB_TYPE.MARINE_LICENSING
+				});
+				expect(databaseConnector.appeal.update).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { id: envAppeal.id },
+						data: expect.objectContaining({
+							caseSubType: APPEAL_CASE_SUB_TYPE.MARINE_LICENSING
+						})
+					})
+				);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith(
+					expect.objectContaining({
+						data: expect.objectContaining({
+							appealId: envAppeal.id,
+							details: 'Environmental appeal type updated to Marine licensing'
+						})
+					})
+				);
+			});
+
+			test('returns 400 when caseSubType is invalid for an environmental appeal', async () => {
+				const envAppeal = {
+					...householdAppeal,
+					appealType: {
+						...householdAppeal.appealType,
+						key: APPEAL_CASE_TYPE.ENV
+					}
+				};
+				databaseConnector.appeal.findUnique.mockResolvedValue(envAppeal);
+
+				const response = await request
+					.patch(`/appeals/${envAppeal.id}`)
+					.send({
+						caseSubType: APPEAL_CASE_SUB_TYPE.AFFORDABLE_HOUSING
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body).toEqual({
+					errors: {
+						caseSubType: 'Must be a valid environmental appeal type'
+					}
+				});
+			});
+
+			test('returns 400 when caseSubType is provided for a non-environmental appeal', async () => {
+				databaseConnector.appeal.findUnique.mockResolvedValue(householdAppeal);
+
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						caseSubType: APPEAL_CASE_SUB_TYPE.MARINE_LICENSING
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body).toEqual({
+					errors: {
+						caseSubType: 'caseSubType can only be set for environmental appeals'
+					}
+				});
+				expect(databaseConnector.appeal.update).not.toHaveBeenCalled();
 			});
 		});
 	});

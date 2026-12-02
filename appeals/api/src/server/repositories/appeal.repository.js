@@ -596,7 +596,8 @@ const updateAppealById = (
 		procedureTypeId,
 		hearingStartTime,
 		hearingEstimatedDays,
-		suppressNotifications
+		suppressNotifications,
+		caseSubType
 	}
 ) =>
 	databaseConnector.appeal.update({
@@ -606,6 +607,7 @@ const updateAppealById = (
 			...(caseStartedDate && { caseStartedDate }),
 			...(caseValidDate && { caseValidDate }),
 			...(applicationReference && { applicationReference }),
+			...(caseSubType && { caseSubType }),
 			...(hasValueOrIsNull(caseOfficer) && { caseOfficerUserId: caseOfficer }),
 			...(hasValueOrIsNull(inspector) && { inspectorUserId: inspector }),
 			...(hasValueOrIsNull(padsInspector) && { padsInspectorUserId: padsInspector }),
@@ -1211,6 +1213,7 @@ export const appealDetailsPageDisplaySelect = /** @type {Object} */ {
 	id: true,
 	reference: true,
 	currentStatus: true,
+	caseSubType: true,
 	applicationReference: true,
 	caseCreatedDate: true,
 	caseValidDate: true,

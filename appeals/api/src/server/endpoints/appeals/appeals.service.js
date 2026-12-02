@@ -9,6 +9,7 @@ import transitionState, { transitionLinkedChildAppealsState } from '#state/trans
 import { createAppealReference } from '#utils/appeal-reference.js';
 import { databaseConnector } from '#utils/database-connector.js';
 import { isLinkedAppealsActive } from '#utils/is-linked-appeal.js';
+import logger from '#utils/logger.js';
 import { FOLDERS } from '@pins/appeals/constants/documents.js';
 import { VALIDATION_OUTCOME_COMPLETE } from '@pins/appeals/constants/support.js';
 import {
@@ -212,67 +213,75 @@ async function updateCompletedEvents(azureAdUserId) {
 }
 
 /**
- * @param {{ caseType: string, submissionDate: string }} data
+ * @param {{ caseType: string, submissionDate: string, caseSubType?: string }} data
  * @returns {Promise<{ appealId: number, reference: string }>}
  */
-const createGenericAppeal = async ({ caseType, submissionDate }) => {
+const createGenericAppeal = async ({ caseType, submissionDate, caseSubType }) => {
 	const parsedSubmissionDate = new Date(submissionDate);
 
-	const result = await databaseConnector.$transaction(async (tx) => {
-		const tempReference = randomUUID();
+	try {
+		const result = await databaseConnector.$transaction(async (tx) => {
+			const tempReference = randomUUID();
 
-		const appealType = await tx.appealType.findFirst({
-			where: {
-				OR: [{ key: caseType }, { type: caseType }]
-			}
-		});
-
-		if (!appealType) {
-			throw new Error(`Appeal type not found for case type: ${caseType}`);
-		}
-
-		const appeal = await tx.appeal.create({
-			data: {
-				reference: tempReference,
-				appealType: {
-					connect: { id: appealType.id }
-				},
-				caseCreatedDate: parsedSubmissionDate,
-				currentStatus: APPEAL_CASE_STATUS.READY_TO_START,
-				appealStatus: {
-					create: {
-						status: APPEAL_CASE_STATUS.READY_TO_START,
-						createdAt: new Date()
-					}
-				},
-				appellantCase: {
-					create: {
-						caseSubmittedDate: parsedSubmissionDate
-					}
-				},
-				address: {
-					create: {}
-				},
-				folders: {
-					create: FOLDERS.map((/** @type {string} */ path) => ({ path }))
+			const appealType = await tx.appealType.findFirst({
+				where: {
+					OR: [{ key: caseType }, { type: caseType }]
 				}
+			});
+
+			if (!appealType) {
+				throw new Error(`Appeal type not found for case type: ${caseType}`);
 			}
+
+			const appeal = await tx.appeal.create({
+				data: {
+					reference: tempReference,
+					appealType: {
+						connect: { id: appealType.id }
+					},
+					...(caseSubType && { caseSubType }),
+					caseCreatedDate: parsedSubmissionDate,
+					currentStatus: APPEAL_CASE_STATUS.READY_TO_START,
+					appealStatus: {
+						create: {
+							status: APPEAL_CASE_STATUS.READY_TO_START,
+							createdAt: new Date()
+						}
+					},
+					appellantCase: {
+						create: {
+							caseSubmittedDate: parsedSubmissionDate
+						}
+					},
+					address: {
+						create: {}
+					},
+					folders: {
+						create: FOLDERS.map((/** @type {string} */ path) => ({ path }))
+					}
+				}
+			});
+
+			const reference = createAppealReference(appeal.id).toString();
+
+			const updatedAppeal = await tx.appeal.update({
+				where: { id: appeal.id },
+				data: { reference }
+			});
+
+			return updatedAppeal;
 		});
 
-		const reference = createAppealReference(appeal.id).toString();
-
-		const updatedAppeal = await tx.appeal.update({
-			where: { id: appeal.id },
-			data: { reference }
+		return {
+			appealId: result.id,
+			reference: result.reference
+		};
+	} catch (error) {
+		logger.error({ error, caseType, caseSubType }, 'Failed to create generic appeal');
+		throw new Error(`Failed to create generic appeal for case type "${caseType}"`, {
+			cause: error
 		});
-
-		return updatedAppeal;
-	});
-
-	return {
-		appealId: result.id,
-		reference: result.reference
-	};
+	}
 };
 
 export {
