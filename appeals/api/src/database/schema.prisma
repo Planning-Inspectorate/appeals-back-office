@@ -1135,6 +1135,7 @@ model AppealNotification {
 
   @@index([caseReference])
   @@index([template])
+  @@index([recipient])
   @@index([dateCreated(sort: Desc)])
 }
 
