@@ -138,28 +138,39 @@ export const notifySend = async (options) => {
 
 	let existingNotification;
 
-	if (process.env.NODE_ENV !== 'test' && prismaClient) {
-		const previousEmail = await prismaClient.appealNotification.findFirst({
-			where: {
-				caseReference: appealReference,
-				template: templateName,
-				recipient: recipientEmail
-			},
-			orderBy: { dateCreated: 'desc' }
-		});
-
-		if (previousEmail) {
-			const thirtySecondsAgo = new Date(Date.now() - 30 * 1000);
-
-			existingNotification = await prismaClient.appealNotification.findFirst({
+	// This is a check to establish whether a notify with the template has previously been sent
+	// to the same recipient and is not carried out in test environments where notifies are not sent.
+	// The appealNotification.findFirst call intermittently times out, and thus has been
+	// wrapped in a try-catch to catch the error without causing any higher functions to stop running
+	try {
+		if (process.env.NODE_ENV !== 'test' && prismaClient) {
+			const previousEmail = await prismaClient.appealNotification.findFirst({
 				where: {
 					caseReference: appealReference,
 					template: templateName,
-					recipient: recipientEmail,
-					dateCreated: { gte: thirtySecondsAgo }
-				}
+					recipient: recipientEmail
+				},
+				orderBy: { dateCreated: 'desc' }
 			});
+
+			if (previousEmail) {
+				const thirtySecondsAgo = new Date(Date.now() - 30 * 1000);
+
+				existingNotification = await prismaClient.appealNotification.findFirst({
+					where: {
+						caseReference: appealReference,
+						template: templateName,
+						recipient: recipientEmail,
+						dateCreated: { gte: thirtySecondsAgo }
+					}
+				});
+			}
 		}
+	} catch (error) {
+		logger.error(
+			error,
+			`Error checking whether identical email sent in 30s window. Appeal ref: ${appealReference}`
+		);
 	}
 
 	const genericTemplate = config.govNotify.template.generic;
