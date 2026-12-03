@@ -73,7 +73,7 @@
     "pluralize": "8.0.0",
     "redis": "^4.6.10",
     "regenerator-runtime": "^0.13.10",
-    "response-time": "2.3.2",
+    "response-time": "2.3.4",
     "serve-static": "2.2.1",
     "slugify": "^1.6.6",
     "signale": "1.4.0",
