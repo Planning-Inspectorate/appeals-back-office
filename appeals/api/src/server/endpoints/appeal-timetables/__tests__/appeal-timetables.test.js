@@ -153,6 +153,7 @@ describe('appeal timetables routes', () => {
 						notifyClient: expect.any(Object),
 						personalisation: {
 							appeal_reference_number: appealWithTimetable.reference,
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
 								responseBody?.finalCommentsDueDate
@@ -179,6 +180,7 @@ describe('appeal timetables routes', () => {
 						notifyClient: expect.any(Object),
 						personalisation: {
 							appeal_reference_number: appealWithTimetable.reference,
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
 								responseBody?.finalCommentsDueDate
@@ -275,6 +277,7 @@ describe('appeal timetables routes', () => {
 						azureAdUserId: '6f930ec9-7f6f-448c-bb50-b3b898035959',
 						notifyClient: expect.any(Object),
 						personalisation: {
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							appeal_reference_number: appealWithTimetable.reference,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
@@ -302,6 +305,7 @@ describe('appeal timetables routes', () => {
 						notifyClient: expect.any(Object),
 						personalisation: {
 							appeal_reference_number: appealWithTimetable.reference,
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
 								responseBody?.finalCommentsDueDate
@@ -365,6 +369,7 @@ describe('appeal timetables routes', () => {
 						notifyClient: expect.any(Object),
 						personalisation: {
 							appeal_reference_number: appealWithTimetable.reference,
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
 								responseBody?.finalCommentsDueDate
@@ -392,6 +397,7 @@ describe('appeal timetables routes', () => {
 						notifyClient: expect.any(Object),
 						personalisation: {
 							appeal_reference_number: appealWithTimetable.reference,
+							appeal_procedure: appealWithTimetable.procedureType?.key,
 							case_management_conference_due_date: '',
 							final_comments_due_date: dateISOStringToDisplayDate(
 								responseBody?.finalCommentsDueDate
@@ -440,19 +446,27 @@ describe('appeal timetables routes', () => {
 					.send(requestBody)
 					.set('azureAdUserId', azureAdUserId);
 
-				expect(databaseConnector.appealTimetable.update).toHaveBeenCalledTimes(2);
+				expect(databaseConnector.appealTimetable.update).toHaveBeenCalledTimes(1);
+				expect(databaseConnector.appealTimetable.upsert).toHaveBeenCalledTimes(1);
 
-				expect(databaseConnector.appealTimetable.update).toHaveBeenNthCalledWith(1, {
+				expect(databaseConnector.appealTimetable.update).toHaveBeenCalledWith({
 					data: responseBody,
 					where: {
 						appealId: appealWithTimetable.id
 					}
 				});
 
-				expect(databaseConnector.appealTimetable.update).toHaveBeenNthCalledWith(2, {
-					data: responseBody,
+				expect(databaseConnector.appealTimetable.upsert).toHaveBeenCalledWith({
 					where: {
 						appealId: child.id
+					},
+					update: responseBody,
+					create: {
+						...responseBody,
+						appealId: child.id
+					},
+					include: {
+						appeal: true
 					}
 				});
 
