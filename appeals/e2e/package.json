@@ -42,6 +42,6 @@
 		"eslint-plugin-cypress": "^4.3.0",
 		"fs-extra": "^11.2.0",
 		"mocha-junit-reporter": "^2.2.1",
-		"puppeteer": "^24.3.0"
+		"puppeteer": "^26.0.0"
 	}
 }
