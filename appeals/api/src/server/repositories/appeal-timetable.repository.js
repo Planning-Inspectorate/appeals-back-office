@@ -48,8 +48,27 @@ const updateAppealTimetableByAppealId = (appealId, data) =>
 		data
 	});
 
+/**
+ * @param {number} appealId
+ * @param {Partial<AppealTimetable>} data
+ * @returns {PrismaPromise<AppealTimetable>}
+ */
+const upsertAppealTimetableByAppealId = (appealId, data) =>
+	databaseConnector.appealTimetable.upsert({
+		where: { appealId },
+		update: data,
+		create: {
+			...data,
+			appealId
+		},
+		include: {
+			appeal: true
+		}
+	});
+
 export default {
 	updateAppealTimetableById,
 	upsertAppealTimetableById,
+	upsertAppealTimetableByAppealId,
 	updateAppealTimetableByAppealId
 };
