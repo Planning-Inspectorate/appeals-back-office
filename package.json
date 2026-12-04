@@ -42,7 +42,7 @@
 		"node-cache": "^5.1.2"
 	},
 	"devDependencies": {
-		"@badeball/cypress-cucumber-preprocessor": "23.2.0",
+		"@badeball/cypress-cucumber-preprocessor": "28.0.1",
 		"@commitlint/cli": "21.2.4",
 		"@commitlint/config-conventional": "21.2.4",
 		"@planning-inspectorate/coding-standards": "^1.1.2",

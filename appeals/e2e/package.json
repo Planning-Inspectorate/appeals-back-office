@@ -30,7 +30,7 @@
 	"dependencies": {
 	},
 	"devDependencies": {
-		"@badeball/cypress-cucumber-preprocessor": "^23.2.0",
+		"@badeball/cypress-cucumber-preprocessor": "^28.0.1",
 		"@bahmutov/cypress-esbuild-preprocessor": "^2.1.5",
 		"@cypress/grep": "^4.1.0",
 		"@cypress/webpack-preprocessor": "^8.0.0",
