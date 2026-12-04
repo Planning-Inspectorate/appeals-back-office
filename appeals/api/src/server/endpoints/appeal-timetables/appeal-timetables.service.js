@@ -678,12 +678,20 @@ const updateAppealTimetable = async (
 	);
 
 	// @ts-ignore
-	const result = await appealTimetableRepository.updateAppealTimetableByAppealId(
-		// @ts-ignore
-		appeal.id,
-		// @ts-ignore
-		processedBody
-	);
+	// Use upsert for linked/child appeals as they may not have a timetable record yet
+	const result = isChildAppeal
+		? await appealTimetableRepository.upsertAppealTimetableByAppealId(
+				// @ts-ignore
+				appeal.id,
+				// @ts-ignore
+				processedBody
+			)
+		: await appealTimetableRepository.updateAppealTimetableByAppealId(
+				// @ts-ignore
+				appeal.id,
+				// @ts-ignore
+				processedBody
+			);
 
 	if (result) {
 		await setPersonalList({ appealId: appeal.id });
@@ -775,6 +783,7 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 		appeal_reference_number: appeal.reference,
 		lpa_reference: appeal.applicationReference || '',
 		site_address: siteAddress,
+		appeal_procedure: appeal.procedureType?.key,
 		lpa_questionnaire_due_date: formatDate(
 			new Date(
 				// @ts-ignore
@@ -934,18 +943,19 @@ const getTimetableUpdatedTemplateName = (appealTypeKey, procedureType) => {
 		case APPEAL_CASE_TYPE.ZA:
 			return 'has-appeal-timetable-updated';
 		case APPEAL_CASE_TYPE.C:
-			if (procedureType === APPEAL_CASE_PROCEDURE.WRITTEN) {
-				return 'appeal-timetable-updated-enforcement';
-			}
-			if (procedureType === APPEAL_CASE_PROCEDURE.INQUIRY) {
-				return 'appeal-timetable-updated-inquiry';
-			}
-			if (procedureType === APPEAL_CASE_PROCEDURE.HEARING) {
+			if (
+				procedureType === APPEAL_CASE_PROCEDURE.WRITTEN ||
+				procedureType === APPEAL_CASE_PROCEDURE.INQUIRY ||
+				procedureType === APPEAL_CASE_PROCEDURE.HEARING
+			) {
 				return 'appeal-timetable-updated-enforcement';
 			}
 			return 'appeal-timetable-updated';
 		case APPEAL_CASE_TYPE.F:
-			if (procedureType === APPEAL_CASE_PROCEDURE.WRITTEN) {
+			if (
+				procedureType === APPEAL_CASE_PROCEDURE.WRITTEN ||
+				procedureType === APPEAL_CASE_PROCEDURE.INQUIRY
+			) {
 				return 'appeal-timetable-updated-enforcement';
 			}
 			return 'appeal-timetable-updated';
