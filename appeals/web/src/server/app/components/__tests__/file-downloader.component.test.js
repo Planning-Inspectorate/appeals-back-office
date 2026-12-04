@@ -1,6 +1,7 @@
 // @ts-nocheck
 
 import { jest } from '@jest/globals';
+import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 let archiveEntryCallback;
 const mockArchive = {
 	pipe: jest.fn(),
@@ -607,5 +608,53 @@ describe('getBulkFileInfo', () => {
 		const bulkFileInfo = await getBulkFileInfo({}, '1');
 
 		expect(bulkFileInfo[0].fullName).toContain('document-guid.pdf');
+	});
+
+	describe('Appeal and LPA questionnaire folders', () => {
+		const folderWithDocument = (folderPath, guid, name) => ({
+			path: folderPath,
+			documents: [
+				{
+					guid,
+					name,
+					latestDocumentVersion: {
+						blobStorageContainer: 'container',
+						blobStoragePath: 'blob',
+						documentURI: 'uri'
+					}
+				}
+			]
+		});
+
+		beforeEach(async () => {
+			const docService = await import('#appeals/appeal-documents/appeal.documents.service.js');
+			docService.getAllCaseFolders.mockResolvedValue([
+				folderWithDocument('appellant-case/appellantCase', 'appeal-guid', 'appeal.pdf'),
+				folderWithDocument('lpa-questionnaire/lpaQuestionnaire', 'lpaq-guid', 'questionnaire.pdf'),
+				folderWithDocument('appellant-case/appellantStatement', 'statement-guid', 'statement.pdf')
+			]);
+		});
+
+		it('places generic case type documents directly in the stage folder, without a subfolder', async () => {
+			const { getBulkFileInfo } = await import('../file-downloader.component.js');
+			const bulkFileInfo = await getBulkFileInfo({}, '1', '', APPEAL_TYPE.TREE_PRESERVATION_ORDER);
+
+			expect(bulkFileInfo.map((fileInfo) => fileInfo.fullName)).toEqual([
+				'Appellant-case/appeal.pdf',
+				'LPA-questionnaire/questionnaire.pdf',
+				'Appellant-case/Appellant Statement/statement.pdf'
+			]);
+		});
+
+		it('keeps the subfolder for appeal types that are not generic case types', async () => {
+			const { getBulkFileInfo } = await import('../file-downloader.component.js');
+			const bulkFileInfo = await getBulkFileInfo({}, '1', '', APPEAL_TYPE.S78);
+
+			expect(bulkFileInfo.map((fileInfo) => fileInfo.fullName)).toEqual([
+				'Appellant-case/Appellant Case/appeal.pdf',
+				'LPA-questionnaire/LPA Questionnaire/questionnaire.pdf',
+				'Appellant-case/Appellant Statement/statement.pdf'
+			]);
+		});
 	});
 });
