@@ -1667,6 +1667,51 @@ describe('Appeal detail routes', () => {
 				expect(response.status).toEqual(200);
 				expect(response.body).toEqual({});
 			});
+
+			test('updates caseSubType and creates audit trail entry', async () => {
+				// @ts-ignore
+				databaseConnector.appeal.update.mockResolvedValue(true);
+
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						caseSubType: 'marine_licensing'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(response.body).toEqual({
+					caseSubType: 'marine_licensing'
+				});
+				expect(databaseConnector.appeal.update).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { id: householdAppeal.id },
+						data: expect.objectContaining({
+							caseSubType: 'marine_licensing'
+						})
+					})
+				);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith(
+					expect.objectContaining({
+						data: expect.objectContaining({
+							appealId: householdAppeal.id,
+							details: 'Environmental appeal type updated to Marine licensing'
+						})
+					})
+				);
+			});
+
+			test('returns 400 when caseSubType is invalid', async () => {
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						caseSubType: 'affordable_housing'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body.errors.caseSubType).toBeDefined();
+			});
 		});
 	});
 

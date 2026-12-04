@@ -1441,4 +1441,78 @@ describe('POST /appeals', () => {
 		expect(response.status).toEqual(400);
 		expect(response.body.errors.submissionDate).toBeDefined();
 	});
+
+	test('successfully creates an environmental appeal with caseSubType', async () => {
+		const mockCreatedAppeal = {
+			id: 124,
+			reference: 'uuid-ref'
+		};
+		const mockUpdatedAppeal = {
+			id: 124,
+			reference: '6000124'
+		};
+
+		const mockAppealCreate = jest.fn().mockResolvedValue(mockCreatedAppeal);
+
+		databaseConnector.$transaction = jest.fn().mockImplementation(async (callback) => {
+			const tx = {
+				appealType: {
+					findFirst: jest.fn().mockResolvedValue({
+						id: 2,
+						type: 'Environmental appeal',
+						key: APPEAL_CASE_TYPE.ENV
+					})
+				},
+				appeal: {
+					create: mockAppealCreate,
+					update: jest.fn().mockResolvedValue(mockUpdatedAppeal)
+				}
+			};
+			return callback(tx);
+		});
+
+		const response = await request.post('/appeals').set('azureAdUserId', azureAdUserId).send({
+			caseType: APPEAL_CASE_TYPE.ENV,
+			caseSubType: 'contaminated_land',
+			submissionDate: '2026-10-14T00:00:00.000Z'
+		});
+
+		expect(response.status).toEqual(201);
+		expect(response.body).toEqual({
+			appealId: 124,
+			reference: '6000124'
+		});
+		expect(mockAppealCreate).toHaveBeenCalledWith(
+			expect.objectContaining({
+				data: expect.objectContaining({
+					caseSubType: 'contaminated_land'
+				})
+			})
+		);
+	});
+
+	test('returns 400 when caseType is ENV and caseSubType is missing or invalid', async () => {
+		const missingResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(missingResponse.status).toEqual(400);
+		expect(missingResponse.body.errors.caseSubType).toBeDefined();
+
+		const invalidResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				caseSubType: 'affordable_housing',
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(invalidResponse.status).toEqual(400);
+		expect(invalidResponse.body.errors.caseSubType).toBeDefined();
+	});
 });

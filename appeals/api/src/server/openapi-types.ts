@@ -3959,6 +3959,7 @@ export interface AppealSummary {
 		postCode: string;
 	};
 	appealType?: string;
+	caseSubType?: string | null;
 	/** @format date-time */
 	createdAt: string;
 	/** @format date-time */
@@ -5792,6 +5793,7 @@ export type AppellantCase = {
 		postCode: string;
 	};
 	appealType?: string;
+	caseSubType?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */
@@ -10271,6 +10273,7 @@ export type LpaQuestionnaire = {
 		postCode: string;
 	};
 	appealType?: string;
+	caseSubType?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */
@@ -20784,6 +20787,7 @@ export interface Appeal {
 		postCode: string;
 	};
 	appealType?: string;
+	caseSubType?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */

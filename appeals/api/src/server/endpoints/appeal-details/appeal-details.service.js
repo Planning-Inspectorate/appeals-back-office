@@ -16,6 +16,7 @@ import { getEnforcementReference } from '#utils/get-enforcement-reference.js';
 import { hasValueOrIsNull } from '#utils/has-value-or-null.js';
 import { isLinkedAppealsActive } from '#utils/is-linked-appeal.js';
 import stringTokenReplacement from '#utils/string-token-replacement.js';
+import { ENVIRONMENTAL_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
 import * as SUPPORT_CONSTANTS from '@pins/appeals/constants/support.js';
 import { CASE_RELATIONSHIP_LINKED } from '@pins/appeals/constants/support.js';
 import { getCache, setCache } from '@pins/appeals/utils/cache-data.js';
@@ -239,6 +240,28 @@ const assignUserForLinkedAppeals = async (
 	);
 };
 
+/** @type {Record<string, (value: any) => string>} */
+const auditDetailFormatters = {
+	caseSubType: (value) =>
+		stringTokenReplacement(SUPPORT_CONSTANTS.AUDIT_TRAIL_CASE_SUB_TYPE_UPDATED, [
+			// @ts-ignore
+			ENVIRONMENTAL_APPEAL_TYPES[value] || value
+		])
+};
+
+/**
+ * @param {string} updatedProperty
+ * @returns {string}
+ */
+const getDefaultAuditDetail = (updatedProperty) => {
+	const constantKey = `AUDIT_TRAIL_${camelToScreamingSnake(updatedProperty)}_UPDATED`;
+	return (
+		// @ts-ignore
+		SUPPORT_CONSTANTS[constantKey] ??
+		stringTokenReplacement(AUDIT_TRAIL_MODIFIED_APPEAL, [updatedProperty])
+	);
+};
+
 /**
  * @param {Object} params
  * @param {number} params.appealId
@@ -248,10 +271,20 @@ const assignUserForLinkedAppeals = async (
  * @param {string} params.planningApplicationReference
  * @param {AppealDto['agent']} params.agent
  * @param {AppealDto['appellant']} params.appellant
+ * @param {string} [params.caseSubType]
  * @param {string | undefined} azureAdUserId
  */
 const updateAppealDetails = async (
-	{ appealId, reference, startedAt, validAt, planningApplicationReference, agent, appellant },
+	{
+		appealId,
+		reference,
+		startedAt,
+		validAt,
+		planningApplicationReference,
+		agent,
+		appellant,
+		caseSubType
+	},
 	azureAdUserId
 ) => {
 	let agentId = null;
@@ -275,7 +308,8 @@ const updateAppealDetails = async (
 		...(validAt && { caseValidDate: validAt }),
 		...(planningApplicationReference && { applicationReference: planningApplicationReference }),
 		...(agent && { agent: agentId }),
-		...(appellant && { appellant: appellantId })
+		...(appellant && { appellant: appellantId }),
+		...(caseSubType && { caseSubType })
 	};
 	await appealRepository.updateAppealById(appealId, body);
 
@@ -284,10 +318,10 @@ const updateAppealDetails = async (
 
 	await Promise.all(
 		updatedProperties.map((updatedProperty) => {
-			const constantKey = `AUDIT_TRAIL_${camelToScreamingSnake(updatedProperty)}_UPDATED`;
 			const details =
-				SUPPORT_CONSTANTS[constantKey] ??
-				stringTokenReplacement(AUDIT_TRAIL_MODIFIED_APPEAL, [updatedProperty]);
+				auditDetailFormatters[updatedProperty]?.(
+					/** @type {Record<string, any>} */ (body)[updatedProperty]
+				) ?? getDefaultAuditDetail(updatedProperty);
 
 			return createAuditTrail({
 				appealId: appealId,

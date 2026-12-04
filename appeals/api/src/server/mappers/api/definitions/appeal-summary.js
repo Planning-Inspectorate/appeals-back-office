@@ -17,6 +17,10 @@ const appealSummary = {
 		appealType: {
 			type: 'string'
 		},
+		caseSubType: {
+			type: 'string',
+			nullable: true
+		},
 		createdAt: {
 			type: 'string',
 			format: 'date-time'
