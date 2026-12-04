@@ -10,6 +10,7 @@ import logger from '#lib/logger.js';
 import { BlobServiceClient } from '@azure/storage-blob';
 import config from '@pins/appeals.web/environment/config.js';
 import { REP_ATTACHMENT_DOCTYPE } from '@pins/appeals/constants/documents.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { mapBlobPath } from '@pins/appeals/utils/document-blob-path.js';
 import { createDocumentStorageFilename } from '@pins/appeals/utils/document-storage-filename.js';
 import { camelCaseToWords, toSentenceCase } from '@pins/appeals/utils/string-case.js';
@@ -154,6 +155,11 @@ const hearingSupInqFolderNamesMap = {
 	[APPEAL_DOCUMENT_TYPE.INQUIRY_CORE]: 'Inquiry documents',
 	[APPEAL_DOCUMENT_TYPE.INQUIRY_POST_EVENT]: 'Inquiry event documents'
 };
+
+const genericCaseFolderPaths = [
+	`${APPEAL_CASE_STAGE.APPELLANT_CASE}/${APPEAL_DOCUMENT_TYPE.APPELLANT_CASE}`,
+	`${APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE}/${APPEAL_DOCUMENT_TYPE.LPA_QUESTIONNAIRE}`
+];
 
 /**
  * Create a new blob storage client
@@ -528,7 +534,12 @@ export const getBulkDocumentDownload = async (
 	archive.pipe(response);
 
 	try {
-		const bulkFileInfo = await getBulkFileInfo(apiClient, caseId, representationType);
+		const bulkFileInfo = await getBulkFileInfo(
+			apiClient,
+			caseId,
+			representationType,
+			currentAppeal?.appealType
+		);
 		const blobStorageClient = bulkFileInfo?.length ? await createBlobStorageClient(session) : null;
 		const /** @type {string[]} */ missingFiles = [];
 
@@ -669,9 +680,10 @@ const getRepresentationFolder = async (apiClient, appealId) => {
  * @param {import('got').Got} apiClient
  * @param {string} caseId
  * @param {string} representationType
+ * @param {string|null} [appealType]
  * @returns {Promise<*>}
  */
-export const getBulkFileInfo = async (apiClient, caseId, representationType) => {
+export const getBulkFileInfo = async (apiClient, caseId, representationType, appealType) => {
 	const representationAttachmentFullNames = await getRepresentationAttachmentFullNames(
 		apiClient,
 		caseId
@@ -682,9 +694,15 @@ export const getBulkFileInfo = async (apiClient, caseId, representationType) => 
 		? await getRepresentationFolder(apiClient, caseId)
 		: await getAllCaseFolders(apiClient, caseId);
 
+	const isGenericCase = isGenericAppealType(appealType);
+
 	const bulkFileInfo = folders.flatMap((folder) => {
-		let folderPath = folder.path
-			.split('/')
+		const folderPathSegments =
+			isGenericCase && genericCaseFolderPaths.includes(folder.path)
+				? folder.path.split('/').slice(0, 1)
+				: folder.path.split('/');
+
+		let folderPath = folderPathSegments
 			.map(
 				(folderName) =>
 					hearingSupInqFolderNamesMap[folderName.trim()] ||
