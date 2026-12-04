@@ -31,7 +31,7 @@
 		"multer": "^2.5.0",
 		"nunjucks": "^3.2.4",
 		"pino": "*",
-		"puppeteer-core": "*"
+		"puppeteer-core": "^26.0.0"
 	},
 	"devDependencies": {
 		"@types/express": "^5.0.5",
