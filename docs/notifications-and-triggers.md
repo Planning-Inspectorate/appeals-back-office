@@ -273,13 +273,23 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 - **Notify Content Template:** [appeal-valid-start-case-s78-hearing-lpa](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-hearing-lpa.content.md)
 - **Trigger:** Start a full planning or listed building case, select hearing procedure, set up a date and time for the hearing, and confirm.
 
-### Start case - s78 inquiry
+### Start case - s78 inquiry appellant
 
-- **Appeal type:** s78, s20
+- **Appeal type:** s78, (s20 not enabled yet)
 - **Procedure:** Inquiry
-- **Notify Subject Template:** [appeal-valid-start-case-s78-inquiry](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry.subject.md)
-- **Notify Content Template:** [appeal-valid-start-case-s78-inquiry](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry.content.md)
-- **Trigger:** Start a full planning or listed building case, select inquiry procedure, and confirm. This template is used for both LPA and appellant.
+- **Notify Subject Template:** [appeal-valid-start-case-s78-inquiry-appellant](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry-appellant.subject.md)
+- **Notify Content Template:** [appeal-valid-start-case-s78-inquiry-appellant](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry-appellant.content.md)
+- **GOV notify template:** [Appeal started (inquiry) - appellant](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/0f3b1f5c-7d8b-4f6e-bd9a-2c1e3f5b6c7a)
+- **Trigger:** Start a full planning or listed building case, select inquiry procedure, and confirm. This template is used for the appellant.
+
+### Start case - s78 inquiry lpa
+
+- **Appeal type:** s78, (s20 not enabled yet)
+- **Procedure:** Inquiry
+- **Notify Subject Template:** [appeal-valid-start-case-s78-inquiry-lpa](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry-lpa.subject.md)
+- **Notify Content Template:** [appeal-valid-start-case-s78-inquiry-lpa](../appeals/api/src/server/notify/templates/appeal-valid-start-case-s78-inquiry-lpa.content.md)
+- **GOV notify template:** [Appeal started (inquiry) - LPA](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/a6c883f1-5f07-430c-83e9-a40049a727d6)
+- **Trigger:** Start a full planning or listed building case, select inquiry procedure, and confirm. This template is used for the lpa.
 
 ### Start case - householder appellant
 
@@ -387,10 +397,11 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 
 ### Timetable updated - s78/s20 written procedure
 
-- **Appeal type:** s78, s20
+- **Appeal type:** s78 written part 2, s20
 - **Procedure:** Written
 - **Notify Subject Template:** [appeal-timetable-updated](../appeals/api/src/server/notify/templates/appeal-timetable-updated.subject.md)
 - **Notify Content Template:** [appeal-timetable-updated](../appeals/api/src/server/notify/templates/appeal-timetable-updated.content.md)
+- **GOV notify template:** [Timetable updated WRs](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/239db218-1cbe-445f-ba33-8ce108400483)
 - **Trigger:** Update timetable dates from the timetable section of the appeal. Sent to appellant/agent and LPA.
 
 ### Timetable updated - s78/s20 hearing
@@ -399,6 +410,7 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 - **Procedure:** Hearing
 - **Notify Subject Template:** [appeal-timetable-updated-hearing](../appeals/api/src/server/notify/templates/appeal-timetable-updated-hearing.subject.md)
 - **Notify Content Template:** [appeal-timetable-updated-hearing](../appeals/api/src/server/notify/templates/appeal-timetable-updated-hearing.content.md)
+- **GOV notify template:** [Timetable updated hearing - GOV.UK Notify](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/fbc0a3d6-0b6d-424c-ab72-e5a0dcefe569)
 - **Trigger:** Update timetable dates from the timetable section of the appeal. Sent to appellant/agent and LPA.
 
 ### Timetable updated - s78/s20 inquiry
@@ -407,12 +419,13 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 - **Procedure:** Inquiry
 - **Notify Subject Template:** [appeal-timetable-updated-inquiry](../appeals/api/src/server/notify/templates/appeal-timetable-updated-inquiry.subject.md)
 - **Notify Content Template:** [appeal-timetable-updated-inquiry](../appeals/api/src/server/notify/templates/appeal-timetable-updated-inquiry.content.md)
+- **GOV notify template:** [Timetabled updated inquiry - GOV.UK Notify](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/d331e019-bb1a-4795-b100-d9c5acaeeecb)
 - **Trigger:** Update timetable dates from the timetable section of the appeal. Sent to appellant/agent, LPA, and any
   Rule 6 parties.
 
 ### Timetable updated - householder/CAS
 
-- **Appeal type:** householder, CAS planning, CAS advert
+- **Appeal type:** householder, CAS planning, CAS advert, S78 written part 1
 - **Notify Subject Template:** [has-appeal-timetable-updated](../appeals/api/src/server/notify/templates/has-appeal-timetable-updated.subject.md)
 - **Notify Content Template:** [has-appeal-timetable-updated](../appeals/api/src/server/notify/templates/has-appeal-timetable-updated.content.md)
 - **Trigger:** Update timetable dates from the timetable section of the appeal. Sent to appellant/agent and LPA.

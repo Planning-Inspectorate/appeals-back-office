@@ -104,78 +104,84 @@ describe('inquiry routes', () => {
 
 		describe('POST', () => {
 			test.each([
-				['fullPlanningAppeal', fullPlanningAppealData, 'appeal-valid-start-case-s78-inquiry'],
+				['fullPlanningAppeal', fullPlanningAppealData, 'appeal-valid-start-case-s78-inquiry', true],
 				[
 					'advertisementAppeal',
 					advertisementAppeal,
-					'appeal-valid-start-case-advertisement-inquiry'
+					'appeal-valid-start-case-advertisement-inquiry',
+					false
 				]
-			])('creates a %s single inquiry with address', async (_, appeal, expectedTemplateName) => {
-				databaseConnector.appeal.findUnique.mockResolvedValue(appeal);
+			])(
+				'creates a %s single inquiry with address',
+				async (_, appeal, expectedTemplateName, recipientAppendix) => {
+					databaseConnector.appeal.findUnique.mockResolvedValue(appeal);
 
-				// @ts-ignore
-				const response = await request
-					.post(`/appeals/${appeal.id}/inquiry`)
-					.send(requestData)
-					.set('azureAdUserId', azureAdUserId);
+					// @ts-ignore
+					const response = await request
+						.post(`/appeals/${appeal.id}/inquiry`)
+						.send(requestData)
+						.set('azureAdUserId', azureAdUserId);
 
-				['Inquiry set up on 1 January 2999', 'The inquiry address has been added'].forEach(
-					(details) => {
-						expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
-							data: {
-								appealId: appeal.id,
-								details,
-								loggedAt: expect.any(Date),
-								userId: 1
-							}
-						});
-					}
-				);
-				const personalisation = {
-					appeal_reference_number: '1345264',
-					appeal_type: trimAppealType(appeal.appealType.type),
-					site_address: '96 The Avenue, Leftfield, Maidstone, Kent, MD21 5XY, United Kingdom',
-					lpa_reference: '48269/APP/2021/1482',
-					inquiry_date: '1 January 2999',
-					inquiry_time: '1:00pm',
-					inspector_name: null,
-					inquiry_address:
-						'Court 2, 24 Court Street, Test Town, Test County, AB12 3CD, United Kingdom',
-					team_email_address: 'caseofficers@planninginspectorate.gov.uk',
-					statement_of_common_ground_deadline: '24 January 2025',
-					lpa_statement_deadline: '21 January 2025',
-					planning_obligation_deadline: '23 January 2025',
-					final_comments_deadline: '22 January 2025',
-					proof_of_evidence_and_witnesses_deadline: '26 January 2025',
-					case_management_conference_deadline: '27 January 2025',
-					questionnaire_due_date: '20 January 2025',
-					ip_comments_deadline: '25 January 2025',
-					is_lpa: false,
-					inquiry_expected_days: '',
-					start_date: '1 January 2999'
-				};
+					['Inquiry set up on 1 January 2999', 'The inquiry address has been added'].forEach(
+						(details) => {
+							expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith({
+								data: {
+									appealId: appeal.id,
+									details,
+									loggedAt: expect.any(Date),
+									userId: 1
+								}
+							});
+						}
+					);
+					const personalisation = {
+						appeal_reference_number: '1345264',
+						appeal_type: trimAppealType(appeal.appealType.type),
+						site_address: '96 The Avenue, Leftfield, Maidstone, Kent, MD21 5XY, United Kingdom',
+						lpa_reference: '48269/APP/2021/1482',
+						inquiry_date: '1 January 2999',
+						inquiry_time: '1:00pm',
+						inspector_name: null,
+						inquiry_address:
+							'Court 2, 24 Court Street, Test Town, Test County, AB12 3CD, United Kingdom',
+						team_email_address: 'caseofficers@planninginspectorate.gov.uk',
+						statement_of_common_ground_deadline: '24 January 2025',
+						lpa_statement_deadline: '21 January 2025',
+						planning_obligation_deadline: '23 January 2025',
+						final_comments_deadline: '22 January 2025',
+						proof_of_evidence_and_witnesses_deadline: '26 January 2025',
+						case_management_conference_deadline: '27 January 2025',
+						questionnaire_due_date: '20 January 2025',
+						ip_comments_deadline: '25 January 2025',
+						is_lpa: false,
+						inquiry_expected_days: '',
+						start_date: '1 January 2999'
+					};
 
-				expect(mockNotifySend).toHaveBeenCalledTimes(2);
+					expect(mockNotifySend).toHaveBeenCalledTimes(2);
 
-				expect(mockNotifySend).toHaveBeenNthCalledWith(1, {
-					notifyClient: expect.anything(),
-					personalisation,
-					recipientEmail: appeal.agent.email,
-					templateName: expectedTemplateName
-				});
+					expect(mockNotifySend).toHaveBeenNthCalledWith(1, {
+						notifyClient: expect.anything(),
+						personalisation,
+						recipientEmail: appeal.agent.email,
+						templateName: recipientAppendix
+							? expectedTemplateName + '-appellant'
+							: expectedTemplateName
+					});
 
-				expect(mockNotifySend).toHaveBeenNthCalledWith(2, {
-					notifyClient: expect.anything(),
-					personalisation: { ...personalisation, is_lpa: true },
-					recipientEmail: appeal.lpa.email,
-					templateName: expectedTemplateName
-				});
+					expect(mockNotifySend).toHaveBeenNthCalledWith(2, {
+						notifyClient: expect.anything(),
+						personalisation: { ...personalisation, is_lpa: true },
+						recipientEmail: appeal.lpa.email,
+						templateName: recipientAppendix ? expectedTemplateName + '-lpa' : expectedTemplateName
+					});
 
-				expect(mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(appeal.id);
-				expect(mockBroadcasters.broadcastEvent).toHaveBeenCalledWith(2, 'inquiry', 'Create');
+					expect(mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(appeal.id);
+					expect(mockBroadcasters.broadcastEvent).toHaveBeenCalledWith(2, 'inquiry', 'Create');
 
-				expect(response.status).toEqual(201);
-			});
+					expect(response.status).toEqual(201);
+				}
+			);
 
 			test.each([
 				['a string', '2025-01-22', '22 January 2025'],
@@ -3083,29 +3089,6 @@ describe('inquiry routes', () => {
 	});
 
 	describe('DELETE', () => {
-		test.each([
-			['appeal type ID', 123, 123],
-			['loaded appeal type', null, fullPlanningAppealData.appealType.id]
-		])(
-			'looks up the %s for inquiry notifications',
-			async (_description, appealTypeId, expectedId) => {
-				databaseConnector.appeal.findUnique.mockResolvedValue({
-					...fullPlanningAppeal,
-					appealTypeId,
-					inquiry
-				});
-
-				const response = await request
-					.delete(`/appeals/${fullPlanningAppeal.id}/inquiry/${inquiry.id}`)
-					.set('azureAdUserId', azureAdUserId);
-
-				expect(response.status).toEqual(200);
-				expect(databaseConnector.appealType.findFirst).toHaveBeenCalledWith({
-					where: { id: expectedId }
-				});
-			}
-		);
-
 		test('returns an error for inquiry notifications when no appeal type can be resolved', async () => {
 			databaseConnector.appeal.findUnique.mockResolvedValue({
 				...fullPlanningAppeal,

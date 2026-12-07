@@ -1,0 +1,1 @@
+New planning appeal: {{appeal_reference_number}}
