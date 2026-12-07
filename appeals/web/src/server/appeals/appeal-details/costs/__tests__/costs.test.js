@@ -21,6 +21,7 @@ import {
 } from '#testing/app/fixtures/referencedata.js';
 import { createTestEnvironment } from '#testing/index.js';
 import { jest } from '@jest/globals';
+import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
 import { capitalize, upperCase } from 'lodash-es';
 import nock from 'nock';
@@ -1528,6 +1529,38 @@ describe('costs', () => {
 					'<strong class="govuk-tag govuk-tag--blue govuk-!-margin-right-1" aria-label="Shared document">Shared</strong>'
 				);
 			});
+
+			it(`Should render 'View and edit' instead of 'Manage and share' for a generic appeal`, async () => {
+				nock.cleanAll();
+				nock('http://test/')
+					.get('/appeals/1')
+					.query(true)
+					.reply(200, {
+						...appealData,
+						appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
+					})
+					.persist();
+				nock('http://test/').get('/appeals/1/exists').reply(200, existsResponse).persist();
+				nock('http://test/')
+					.get('/appeals/document-redaction-statuses')
+					.reply(200, documentRedactionStatuses)
+					.persist();
+
+				const unsharedDocumentFolder = structuredClone(costsFolderInfoAppellantApplication);
+				unsharedDocumentFolder.documents.forEach((doc) => {
+					doc.latestDocumentVersion.published = false;
+				});
+				nock('http://test/').get(getFolderApiUrl(1)).reply(200, unsharedDocumentFolder).persist();
+
+				const response = await request.get(
+					`${baseUrl}/1/costs/appellant/application/manage-documents/1`
+				);
+				const unprettifiedElement = parseHtml(response.text, { skipPrettyPrint: true });
+
+				expect(response.statusCode).toBe(200);
+				expect(unprettifiedElement.innerHTML).toContain('View and edit');
+				expect(unprettifiedElement.innerHTML).not.toContain('Manage and share');
+			});
 		});
 
 		describe('GET /costs/:costsCategory/:costsDocumentType/manage-documents/:folderId/:documentId', () => {
@@ -1773,6 +1806,43 @@ describe('costs', () => {
 					});
 				}
 			}
+
+			it('should not render Share document option for a generic appeal', async () => {
+				nock.cleanAll();
+				nock('http://test/')
+					.get('/appeals/1')
+					.query(true)
+					.reply(200, {
+						...appealData,
+						appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
+					})
+					.persist();
+				nock('http://test/').get('/appeals/1/exists').reply(200, existsResponse).persist();
+				nock('http://test/')
+					.get('/appeals/document-redaction-statuses')
+					.reply(200, documentRedactionStatuses)
+					.persist();
+				nock('http://test/')
+					.get(getFolderApiUrl(1))
+					.reply(200, costsFolderInfoAppellantApplication)
+					.persist();
+				nock('http://test/').get('/appeals/documents/1').reply(200, documentFileInfo);
+
+				const unsharedDocumentVersionsInfo = structuredClone(documentFileVersionsInfoChecked);
+				unsharedDocumentVersionsInfo.latestDocumentVersion.published = false;
+				nock('http://test/')
+					.get('/appeals/documents/1/versions')
+					.reply(200, unsharedDocumentVersionsInfo);
+
+				const response = await request.get(
+					`${baseUrl}/1/costs/appellant/application/manage-documents/1/1`
+				);
+				const unprettifiedElement = parseHtml(response.text, { skipPrettyPrint: true });
+
+				expect(response.statusCode).toBe(200);
+				expect(unprettifiedElement.innerHTML).toContain('Upload a new version');
+				expect(unprettifiedElement.innerHTML).not.toContain('Share document');
+			});
 		});
 
 		describe('GET /costs/:costsCategory/:costsDocumentType/manage-documents/:folderId/:documentId/:versionId/delete', () => {

@@ -29,6 +29,7 @@ import logger from '#lib/logger.js';
 import { mapFolderNameToDisplayLabel } from '#lib/mappers/utils/documents-and-folders.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { FRONT_OFFICE_DASHBOARD_PATH_STUBS } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { capitalizeFirstLetter } from '@pins/appeals/utils/string-case.js';
 import { addWeeks, format } from 'date-fns';
 import { capitalize, upperCase } from 'lodash-es';
@@ -391,7 +392,7 @@ export const getManageFolder = async (request, response) => {
 		...(costsCategory === 'decision' && {
 			dateColumnLabelTextOverride: 'Decision date'
 		}),
-		canShare: true
+		canShare: !isGenericAppealType(currentAppeal.appealType)
 	});
 };
 
@@ -428,7 +429,7 @@ export const getManageDocument = async (request, response) => {
 		...(costsCategory === 'decision' && {
 			dateRowLabelTextOverride: 'Decision date'
 		}),
-		canShare: true
+		canShare: !isGenericAppealType(currentAppeal.appealType)
 	});
 };
 
