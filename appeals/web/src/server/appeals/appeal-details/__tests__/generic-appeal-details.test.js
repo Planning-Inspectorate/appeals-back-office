@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { fileUploadInfo } from '#testing/app/fixtures/referencedata.js';
+import { appealData, fileUploadInfo } from '#testing/app/fixtures/referencedata.js';
 import { createTestEnvironment } from '#testing/index.js';
 import {
 	APPEAL_TYPE,
@@ -1318,6 +1318,37 @@ describe('generic appeal details', () => {
 			const html = parseHtml(response.text);
 			expect(html.querySelector('.appeal-environmental-permitting-type')).toBeNull();
 			expect(response.text).not.toContain('Environmental permitting type');
+		});
+	});
+
+	describe('Costs section', () => {
+		const costsDataWithFolders = {
+			...genericAppealData,
+			costs: appealData.costs
+		};
+
+		it('should display the Costs section on a generic appeal', async () => {
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/')
+				.get('/appeals/999/page-details')
+				.reply(200, costsDataWithFolders)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999')
+				.query(true)
+				.reply(200, costsDataWithFolders)
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			const costsTable = html.querySelector('#case-costs-table');
+			expect(costsTable).not.toBeNull();
+			expect(costsTable.innerHTML).toContain('Appellant application');
+			expect(costsTable.innerHTML).toContain('LPA application');
 		});
 	});
 });

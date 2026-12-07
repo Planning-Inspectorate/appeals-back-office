@@ -4,6 +4,7 @@ import { isStatePassed } from '#lib/appeal-status.js';
 import { textSummaryListItem, userHasPermission } from '#lib/mappers/index.js';
 import { isChildAppeal } from '#lib/mappers/utils/is-linked-appeal.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 
 /** @type {import('../mapper.js').SubMapper} */
@@ -19,7 +20,10 @@ export const mapCostsAppellantDecision = ({ appealDetails, currentRoute, session
 		appealDetails,
 		APPEAL_CASE_STATUS.AWAITING_EVENT
 	);
-	const isAppealInRequiredState = isAppealWithdrawn || isAppealPassedAwaitingEvent;
+	const isAppealInRequiredState =
+		isGenericAppealType(appealDetails.appealType) ||
+		isAppealWithdrawn ||
+		isAppealPassedAwaitingEvent;
 
 	if (
 		isChildAppeal(appealDetails) ||
