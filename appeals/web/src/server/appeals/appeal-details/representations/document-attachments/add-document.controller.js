@@ -28,6 +28,7 @@ import { patchRepresentationAttachments } from './attachments-service.js';
 
 /** @typedef {import('#appeals/appeal-details/appeal-details.types.js').AppealRule6Party} AppealRule6Party */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').RepresentationRequest} RepresentationRequest */
+/** @typedef {import('#lib/ts-utilities.js').FileUploadInfoItem} FileUploadInfoItem */
 
 export const redactionStatusFieldName = 'redactionStatus';
 
@@ -231,26 +232,24 @@ export const postCheckYourAnswers = async (request, response) => {
 				config.useBlobEmulator === true ? config.blobEmulatorSasUrl : config.blobStorageUrl,
 			blobStorageContainer: config.blobStorageDefaultContainer,
 			appellantCaseId: Number(currentAppeal.appellantCaseId),
-			documents: uploadFiles.map(
-				(/** @type {import('#lib/ts-utilities.js').FileUploadInfoItem} */ document) => {
-					/** @type {import('@pins/appeals/index.js').MappedDocument} */
-					const mappedDocument = {
-						caseId: currentAppeal.appealId,
-						documentName: document.name,
-						documentType: document.documentType,
-						mimeType: document.mimeType,
-						documentSize: document.size,
-						stage: document.stage,
-						folderId,
-						GUID: document.GUID,
-						receivedDate: document.receivedDate,
-						redactionStatusId: document.redactionStatus || noRedactionRequiredStatusId,
-						blobStoragePath: document.blobStoreUrl
-					};
+			documents: uploadFiles.map((/** @type {FileUploadInfoItem} */ document) => {
+				/** @type {import('@pins/appeals/index.js').MappedDocument} */
+				const mappedDocument = {
+					caseId: currentAppeal.appealId,
+					documentName: document.name,
+					documentType: document.documentType,
+					mimeType: document.mimeType,
+					documentSize: document.size,
+					stage: document.stage,
+					folderId,
+					GUID: document.GUID,
+					receivedDate: document.receivedDate,
+					redactionStatusId: document.redactionStatus || noRedactionRequiredStatusId,
+					blobStoragePath: document.blobStoreUrl
+				};
 
-					return mappedDocument;
-				}
-			)
+				return mappedDocument;
+			})
 		};
 
 		// creates document record in database before either creating rep or create repAttachment relationship
@@ -279,10 +278,11 @@ export const postCheckYourAnswers = async (request, response) => {
 			await postRepresentation(apiClient, appealId, payload, representationType);
 		} else {
 			// path for documents added as supporting docs for rep
-			// @ts-ignore
-			fileUploadInfo.files.map(async (document) => {
-				await patchRepresentationAttachments(apiClient, appealId, id, [document.GUID]);
-			});
+			await Promise.all(
+				fileUploadInfo.files.map(async (/** @type {FileUploadInfoItem} */ document) =>
+					patchRepresentationAttachments(apiClient, appealId, id, [document.GUID])
+				)
+			);
 		}
 	} catch (error) {
 		logger.error(
