@@ -3552,7 +3552,7 @@ describe('appeal timetables routes', () => {
 				expect(response.status).toEqual(200);
 				const appellantPreview = response.body.appellant;
 				const lpaPreview = response.body.lpa;
-				expect(appellantPreview).toContain('We have set up your timetable');
+				expect(appellantPreview).toContain('The timetable for the appeal begins from this date.');
 				expect(appellantPreview).not.toContain(
 					'We will decide the appeal by inquiry. You can tell us if you think a different procedure is more appropriate in the questionnaire'
 				);
@@ -3567,7 +3567,7 @@ describe('appeal timetables routes', () => {
 					'You have a new planning appeal against the application 48269/APP/2021/1482.'
 				);
 				expect(lpaPreview).toContain(
-					'We will decide the appeal by inquiry. You can tell us if you think a different procedure is more appropriate in the questionnaire'
+					'We will decide the appeal by an inquiry. You can tell us if you think a different procedure is more appropriate in the questionnaire'
 				);
 				expect(lpaPreview).toContain('Proof of evidence and witnesses');
 				expect(lpaPreview).toContain('Due by 13 May 2024.');
@@ -3865,7 +3865,11 @@ describe('appeal timetables routes', () => {
 
 					let expectedAppellantTemplate = testCase.expectedTemplatePrefix;
 					let expectedLpaTemplate = testCase.expectedTemplatePrefix;
-					if (testCase.procedureType !== APPEAL_CASE_PROCEDURE.INQUIRY) {
+					if (
+						testCase.appealTypeName === 'S78' ||
+						testCase.appealTypeName === 'S20' ||
+						testCase.procedureType !== APPEAL_CASE_PROCEDURE.INQUIRY
+					) {
 						expectedAppellantTemplate += '-appellant';
 						expectedLpaTemplate += '-lpa';
 					}

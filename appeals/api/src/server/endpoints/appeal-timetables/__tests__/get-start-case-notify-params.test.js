@@ -47,8 +47,8 @@ describe('getStartCaseNotifyParams Unit Tests', () => {
 			[
 				'Inquiry (initial start)',
 				{ procedureType: APPEAL_CASE_PROCEDURE.INQUIRY, inquiry },
-				'appeal-valid-start-case-s78-inquiry',
-				'appeal-valid-start-case-s78-inquiry'
+				'appeal-valid-start-case-s78-inquiry-appellant',
+				'appeal-valid-start-case-s78-inquiry-lpa'
 			],
 			[
 				'Hearing without start time (initial start)',

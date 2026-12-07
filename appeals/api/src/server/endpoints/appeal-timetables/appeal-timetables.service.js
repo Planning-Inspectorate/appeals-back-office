@@ -111,14 +111,11 @@ const getNotifyTemplateNames = (procedureType, appealTypeKey, hearingStartTime, 
 
 	const getSuffixes = () => {
 		switch (procedureType) {
-			case APPEAL_CASE_PROCEDURE.INQUIRY: {
-				const inquiryTemplate = APPEAL_CASE_PROCEDURE.INQUIRY;
-				const hasRecipientSuffix = isEnforcementCaseType(appealTypeKey);
-				return {
-					lpa: hasRecipientSuffix ? `${inquiryTemplate}-lpa` : inquiryTemplate,
-					appellant: hasRecipientSuffix ? `${inquiryTemplate}-appellant` : inquiryTemplate
-				};
-			}
+			case APPEAL_CASE_PROCEDURE.INQUIRY:
+				return caseIsStarted || appealTypeNotifyTemplate === 'advertisement'
+					? { lpa: 'inquiry', appellant: 'inquiry' }
+					: { lpa: 'inquiry-lpa', appellant: 'inquiry-appellant' };
+
 			case APPEAL_CASE_PROCEDURE.HEARING: {
 				const hearingPrefix = !caseIsStarted && hearingStartTime ? 'hearing-' : '';
 				return { lpa: `${hearingPrefix}lpa`, appellant: `${hearingPrefix}appellant` };
