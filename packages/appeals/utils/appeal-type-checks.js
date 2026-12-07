@@ -114,6 +114,13 @@ export const isS78ExpeditedAppealType = (
 };
 
 /**
+ * @param {string | null | undefined} caseType
+ * @returns {boolean}
+ */
+export const isEnvironmentalCaseType = (caseType) =>
+	caseType === APPEAL_CASE_TYPE.ENV || caseType === APPEAL_TYPE.ENVIRONMENTAL;
+
+/**
  *
  * @param {string|undefined} caseType
  * @returns {boolean}

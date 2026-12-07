@@ -1,4 +1,8 @@
-import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_SUB_TYPE,
+	APPEAL_CASE_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
+} from '@planning-inspectorate/data-model';
 
 export const ODW_SYSTEM_ID = 'back-office-appeals';
 export const APPEAL_START_RANGE = 6000000;
@@ -111,6 +115,22 @@ export const ENVIRONMENTAL_APPEAL_TYPES = Object.freeze({
 	[APPEAL_CASE_SUB_TYPE.SSSI]: 'Sites of special scientific interest (SSSI)',
 	[APPEAL_CASE_SUB_TYPE.WASTE_CARRIERS]: 'Waste carriers',
 	[APPEAL_CASE_SUB_TYPE.WATER_ABSTRACTION]: 'Water abstraction'
+});
+
+export const ENVIRONMENTAL_PERMITTING_TYPES = Object.freeze({
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE]: 'Closure notice',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CONDITIONS_ATTACHED_TO_A_PERMIT]:
+		'Conditions attached to a permit',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DECISION_TO_IMPOSE_CONDITIONS_BY_REGULATOR]:
+		'Decision to impose conditions by the regulator on an existing permit or as a result of a partial transfer, revocation or surrender',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_REFUSAL]: 'Deemed refusal',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_WITHDRAWAL]: 'Deemed withdrawal',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.ENFORCEMENT_NOTICE]: 'Enforcement notice',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.FLOOD_RISK_ACTIVITY]: 'Flood risk activity',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.PROHIBITION_NOTICE]: 'Prohibition notice',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.REFUSAL_OF_A_PERMIT]: 'Refusal of a permit',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.REVOCATION_NOTICE]: 'Revocation notice',
+	[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.SUSPENSION_NOTICE]: 'Suspension notice'
 });
 
 /** @type {Object<string, string>} */

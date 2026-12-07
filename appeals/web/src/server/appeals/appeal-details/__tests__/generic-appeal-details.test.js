@@ -1,12 +1,17 @@
 // @ts-nocheck
 import { fileUploadInfo } from '#testing/app/fixtures/referencedata.js';
 import { createTestEnvironment } from '#testing/index.js';
-import { APPEAL_TYPE, PROCEDURE_TYPE_KEY } from '@pins/appeals/constants/common.js';
+import {
+	APPEAL_TYPE,
+	ENVIRONMENTAL_PERMITTING_TYPES,
+	PROCEDURE_TYPE_KEY
+} from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
 import {
 	APPEAL_CASE_STATUS,
 	APPEAL_CASE_SUB_TYPE,
-	APPEAL_CASE_TYPE
+	APPEAL_CASE_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
 } from '@planning-inspectorate/data-model';
 import nock from 'nock';
 import supertest from 'supertest';
@@ -1199,6 +1204,91 @@ describe('generic appeal details', () => {
 			const html = parseHtml(response.text);
 			expect(html.querySelector('.appeal-environmental-appeal-type')).toBeNull();
 			expect(response.text).not.toContain('Environmental appeal type');
+		});
+	});
+
+	describe('Environmental permitting type row on Case details', () => {
+		it('should display Environmental permitting type row below Environmental appeal type with Change link when environmental_permitting is selected (Scenario 9)', async () => {
+			const permitAppealData = {
+				...genericAppealData,
+				appealType: APPEAL_TYPE.ENVIRONMENTAL,
+				caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
+				environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/').get('/appeals/999/page-details').reply(200, permitAppealData).persist();
+			nock('http://test/').get('/appeals/999').query(true).reply(200, permitAppealData).persist();
+			nock('http://test/')
+				.get('/appeals/999/exists')
+				.reply(200, { id: 999, appealId: 999, appealReference: permitAppealData.appealReference })
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			const rows = Array.from(html.querySelectorAll('.govuk-summary-list__row'));
+			const envTypeIndex = rows.findIndex((row) =>
+				row.classList.contains('appeal-environmental-appeal-type')
+			);
+			const permitTypeIndex = rows.findIndex((row) =>
+				row.classList.contains('appeal-environmental-permitting-type')
+			);
+
+			expect(envTypeIndex).toBeGreaterThanOrEqual(0);
+			expect(permitTypeIndex).toBe(envTypeIndex + 1);
+
+			const permitRow = rows[permitTypeIndex];
+			expect(permitRow.querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
+				'Environmental permitting type'
+			);
+			expect(permitRow.querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				ENVIRONMENTAL_PERMITTING_TYPES[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE]
+			);
+			const changeLink = permitRow.querySelector('.govuk-summary-list__actions a');
+			expect(changeLink?.getAttribute('href')).toBe(
+				'/appeals-service/appeal-details/999/environmental-permitting-type/change'
+			);
+			expect(changeLink?.innerHTML.trim()).toContain('Change');
+		});
+
+		it('should not display Environmental permitting type row when caseSubType is not environmental_permitting (Scenario 12)', async () => {
+			const nonPermitEnvAppealData = {
+				...genericAppealData,
+				appealType: APPEAL_TYPE.ENVIRONMENTAL,
+				caseSubType: APPEAL_CASE_SUB_TYPE.ANTI_POLLUTION_WORKS_NOTICE
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/')
+				.get('/appeals/999/page-details')
+				.reply(200, nonPermitEnvAppealData)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999')
+				.query(true)
+				.reply(200, nonPermitEnvAppealData)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999/exists')
+				.reply(200, {
+					id: 999,
+					appealId: 999,
+					appealReference: nonPermitEnvAppealData.appealReference
+				})
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			expect(html.querySelector('.appeal-environmental-permitting-type')).toBeNull();
+			expect(response.text).not.toContain('Environmental permitting type');
 		});
 	});
 });

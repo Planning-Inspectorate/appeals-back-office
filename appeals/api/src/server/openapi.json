@@ -17944,6 +17944,10 @@
 						"type": "string",
 						"nullable": true
 					},
+					"environmentalPermitSubtypes": {
+						"type": "string",
+						"nullable": true
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -20856,6 +20860,10 @@
 						"type": "string"
 					},
 					"caseSubType": {
+						"type": "string",
+						"nullable": true
+					},
+					"environmentalPermitSubtypes": {
 						"type": "string",
 						"nullable": true
 					},
@@ -27866,6 +27874,10 @@
 						"type": "string"
 					},
 					"caseSubType": {
+						"type": "string",
+						"nullable": true
+					},
+					"environmentalPermitSubtypes": {
 						"type": "string",
 						"nullable": true
 					},
@@ -43835,6 +43847,10 @@
 						"type": "string"
 					},
 					"caseSubType": {
+						"type": "string",
+						"nullable": true
+					},
+					"environmentalPermitSubtypes": {
 						"type": "string",
 						"nullable": true
 					},

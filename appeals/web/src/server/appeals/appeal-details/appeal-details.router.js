@@ -27,6 +27,7 @@ import appealTypeChangeRouter from './change-appeal-type/change-appeal-type.rout
 import costsRouter from './costs/costs.router.js';
 import environmentalAppealTypeRouter from './environmental-appeal-type/environmental-appeal-type.router.js';
 import environmentalAssessmentRouter from './environmental-assessment/environmental-assessment.router.js';
+import environmentalPermittingTypeRouter from './environmental-permitting-type/environmental-permitting-type.router.js';
 import hearingDocumentsRouter from './hearing-documents/hearing-documents.router.js';
 import hearingRouter from './hearing/hearing.router.js';
 import inquiryEventDocumentsRouter from './inquiry/event-documents/inquiry-event-documents.router.js';
@@ -168,6 +169,13 @@ router.use(
 	validateAppeal,
 	assertUserHasPermission(permissionNames.updateCase),
 	environmentalAppealTypeRouter
+);
+
+router.use(
+	'/:appealId/environmental-permitting-type',
+	validateAppeal,
+	assertUserHasPermission(permissionNames.updateCase),
+	environmentalPermittingTypeRouter
 );
 
 router.use(

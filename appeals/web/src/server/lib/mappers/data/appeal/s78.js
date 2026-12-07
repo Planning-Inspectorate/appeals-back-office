@@ -10,6 +10,7 @@ import { mapCostsRule6Parties } from './submappers/costs-rule-6-parties.mapper.j
 import { mapEnforcementReference } from './submappers/enforcement-reference.mapper.js';
 import { mapEnvironmentalAppealType } from './submappers/environmental-appeal-type.mapper.js';
 import { mapEnvironmentalAssessment } from './submappers/environmental-assessment.mapper.js';
+import { mapEnvironmentalPermittingType } from './submappers/environmental-permitting-type.mapper.js';
 import { mapFinalCommentDueDate } from './submappers/final-comment-due-date.mapper.js';
 import { mapAddHearingEstimates } from './submappers/hearing-add-hearing-estimates.js';
 import { mapCancelHearing } from './submappers/hearing-cancel-hearing.js';
@@ -54,6 +55,7 @@ export const submaps = {
 	appellantFinalComments: mapAppellantFinalComments,
 	lpaFinalComments: mapLPAFinalComments,
 	environmentalAppealType: mapEnvironmentalAppealType,
+	environmentalPermittingType: mapEnvironmentalPermittingType,
 	environmentalAssessment: mapEnvironmentalAssessment,
 	setUpHearing: mapSetUpHearing,
 	addInquiryEstimates: mapAddInquiryEstimates,

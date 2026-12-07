@@ -213,10 +213,15 @@ async function updateCompletedEvents(azureAdUserId) {
 }
 
 /**
- * @param {{ caseType: string, submissionDate: string, caseSubType?: string }} data
+ * @param {{ caseType: string, submissionDate: string, caseSubType?: string, environmentalPermitSubtypes?: string }} data
  * @returns {Promise<{ appealId: number, reference: string }>}
  */
-const createGenericAppeal = async ({ caseType, submissionDate, caseSubType }) => {
+const createGenericAppeal = async ({
+	caseType,
+	submissionDate,
+	caseSubType,
+	environmentalPermitSubtypes
+}) => {
 	const parsedSubmissionDate = new Date(submissionDate);
 
 	try {
@@ -240,6 +245,7 @@ const createGenericAppeal = async ({ caseType, submissionDate, caseSubType }) =>
 						connect: { id: appealType.id }
 					},
 					...(caseSubType && { caseSubType }),
+					...(environmentalPermitSubtypes && { environmentalPermitSubtypes }),
 					caseCreatedDate: parsedSubmissionDate,
 					currentStatus: APPEAL_CASE_STATUS.READY_TO_START,
 					appealStatus: {

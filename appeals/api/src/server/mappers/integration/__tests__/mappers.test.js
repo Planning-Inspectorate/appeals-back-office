@@ -11,7 +11,8 @@ import {
 	APPEAL_CASE_STATUS,
 	APPEAL_CASE_SUB_TYPE,
 	APPEAL_CASE_TYPE,
-	APPEAL_DOCUMENT_TYPE
+	APPEAL_DOCUMENT_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
 } from '@planning-inspectorate/data-model';
 import { mapAppellantCaseIn } from '../commands/appellant-case.mapper.js';
 import { mapDesignatedSiteNames, mapQuestionnaireIn } from '../commands/questionnaire.mapper.js';
@@ -1285,27 +1286,30 @@ describe('mapQuestionnaireIn', () => {
 		expect(result).toMatchObject(expected);
 	});
 
-	it('should map caseSubType in group-c mapCaseAttributes when set', () => {
+	it('should map caseSubType and environmentalPermitSubtypes in group-c mapCaseAttributes when set', () => {
 		const result = mapCaseAttributes({
 			appeal: {
-				caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+				caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND,
+				environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
 			}
 		});
 
 		expect(result).toEqual({
 			enforcementNoticeReference: null,
-			caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+			caseSubType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND,
+			environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
 		});
 	});
 
-	it('should map caseSubType as null in group-c mapCaseAttributes when not set', () => {
+	it('should map caseSubType and environmentalPermitSubtypes as null in group-c mapCaseAttributes when not set', () => {
 		const result = mapCaseAttributes({
 			appeal: {}
 		});
 
 		expect(result).toEqual({
 			enforcementNoticeReference: null,
-			caseSubType: null
+			caseSubType: null,
+			environmentalPermitSubtypes: null
 		});
 	});
 });

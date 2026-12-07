@@ -1,4 +1,5 @@
 import { environmentalAppealTypeRadioPage } from '#appeals/common/environmental-appeal-type.js';
+import { environmentalPermittingTypeRadioPage } from '#appeals/common/environmental-permitting-type.js';
 import { dayMonthYearHourMinuteToDisplayDate, getExampleDateHint } from '#lib/dates.js';
 import { editLink } from '#lib/edit-utilities.js';
 import { checkYourAnswersComponent } from '#lib/mappers/components/page-components/check-your-answers.js';
@@ -6,12 +7,15 @@ import { dateInput } from '#lib/mappers/components/page-components/date.js';
 import { radiosInput } from '#lib/mappers/components/page-components/radio.js';
 import {
 	ENVIRONMENTAL_APPEAL_TYPES,
+	ENVIRONMENTAL_PERMITTING_TYPES,
 	GENERIC_APPEAL_TYPES
 } from '@pins/appeals/constants/common.js';
-import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import { isEnvironmentalCaseType } from '@pins/appeals/utils/appeal-type-checks.js';
+import { APPEAL_CASE_SUB_TYPE } from '@planning-inspectorate/data-model';
 import {
 	fieldNameCaseType,
 	fieldNameEnvironmentalAppealType,
+	fieldNameEnvironmentalPermittingType,
 	fieldNameSubmissionDate
 } from './create-case.constants.js';
 
@@ -65,6 +69,25 @@ export function environmentalAppealTypePage(backLinkUrl, selectedEnvironmentalAp
 
 /**
  * @param {string} backLinkUrl
+ * @param {string | undefined} selectedEnvironmentalPermittingType
+ * @param {import('@pins/express').ValidationErrors | undefined} errors
+ * @returns {PageContent}
+ */
+export function environmentalPermittingTypePage(
+	backLinkUrl,
+	selectedEnvironmentalPermittingType,
+	errors
+) {
+	return environmentalPermittingTypeRadioPage({
+		backLinkUrl,
+		preHeading: 'Create a case',
+		selectedEnvironmentalPermittingType,
+		errors
+	});
+}
+
+/**
+ * @param {string} backLinkUrl
  * @param {{ day?: string, month?: string, year?: string } | undefined} submissionDate
  * @param {import('@pins/express').ValidationErrors | undefined} errors
  * @returns {PageContent}
@@ -103,6 +126,10 @@ export function submissionDatePage(backLinkUrl, submissionDate, errors) {
 export function checkDetailsPage(baseUrl, sessionValues) {
 	const caseType = sessionValues?.[fieldNameCaseType];
 	const environmentalAppealType = sessionValues?.[fieldNameEnvironmentalAppealType];
+	const environmentalPermittingType = sessionValues?.[fieldNameEnvironmentalPermittingType];
+	const isEnv = isEnvironmentalCaseType(caseType);
+	const isEnvPermitting =
+		isEnv && environmentalAppealType === APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING;
 	const submissionDate = {
 		day: sessionValues?.[`${fieldNameSubmissionDate}-day`],
 		month: sessionValues?.[`${fieldNameSubmissionDate}-month`],
@@ -120,13 +147,26 @@ export function checkDetailsPage(baseUrl, sessionValues) {
 				}
 			}
 		},
-		...(caseType === APPEAL_CASE_TYPE.ENV && {
+		...(isEnv && {
 			'Environmental appeal type': {
 				value: ENVIRONMENTAL_APPEAL_TYPES[environmentalAppealType] || environmentalAppealType,
 				actions: {
 					Change: {
 						href: editLink(baseUrl, 'environmental-appeal-type'),
 						visuallyHiddenText: 'environmental appeal type'
+					}
+				}
+			}
+		}),
+		...(isEnvPermitting && {
+			'Environmental permitting type': {
+				value:
+					ENVIRONMENTAL_PERMITTING_TYPES[environmentalPermittingType] ||
+					environmentalPermittingType,
+				actions: {
+					Change: {
+						href: editLink(baseUrl, 'environmental-permitting-type'),
+						visuallyHiddenText: 'environmental permitting type'
 					}
 				}
 			}

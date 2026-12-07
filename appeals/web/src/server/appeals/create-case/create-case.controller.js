@@ -6,16 +6,19 @@ import {
 } from '#lib/edit-utilities.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { preserveQueryString } from '#lib/url-utilities.js';
-import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import { isEnvironmentalCaseType } from '@pins/appeals/utils/appeal-type-checks.js';
+import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import {
 	fieldNameCaseType,
 	fieldNameEnvironmentalAppealType,
+	fieldNameEnvironmentalPermittingType,
 	fieldNameSubmissionDate,
 	sessionKeyCreateCase
 } from './create-case.constants.js';
 import {
 	checkDetailsPage,
 	environmentalAppealTypePage,
+	environmentalPermittingTypePage,
 	selectCaseTypePage,
 	submissionDatePage
 } from './create-case.mapper.js';
@@ -107,6 +110,7 @@ export const postSelectCaseType = async (request, response) => {
 
 	if (request.session[sessionKeyCreateCase]) {
 		delete request.session[sessionKeyCreateCase][fieldNameEnvironmentalAppealType];
+		delete request.session[sessionKeyCreateCase][fieldNameEnvironmentalPermittingType];
 	}
 
 	if (isAtEditEntrypoint(request)) {
@@ -178,6 +182,98 @@ export const postEnvironmentalAppealType = async (request, response) => {
 
 	applyEdits(request, sessionKeyCreateCase);
 
+	const selectedEnvironmentalAppealType = request.body?.[fieldNameEnvironmentalAppealType];
+
+	if (selectedEnvironmentalAppealType === APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING) {
+		if (isAtEditEntrypoint(request)) {
+			const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+			if (sessionValues?.[fieldNameEnvironmentalPermittingType]) {
+				return response.redirect(`${request.baseUrl}/check-details`);
+			}
+			return response.redirect(
+				preserveQueryString(request, `${request.baseUrl}/environmental-permitting-type`)
+			);
+		}
+		return response.redirect(`${request.baseUrl}/environmental-permitting-type`);
+	}
+
+	if (request.session[sessionKeyCreateCase]) {
+		delete request.session[sessionKeyCreateCase][fieldNameEnvironmentalPermittingType];
+	}
+
+	if (request.query.editEntrypoint) {
+		return response.redirect(`${request.baseUrl}/check-details`);
+	}
+
+	return response.redirect(`${request.baseUrl}/submission-date`);
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ */
+export const getEnvironmentalPermittingType = async (request, response) => {
+	const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+	if (
+		!isEnvironmentalCaseType(sessionValues?.[fieldNameCaseType]) ||
+		sessionValues?.[fieldNameEnvironmentalAppealType] !==
+			APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+	) {
+		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
+	}
+	return renderEnvironmentalPermittingType(
+		request,
+		response,
+		sessionValues?.[fieldNameEnvironmentalPermittingType]
+	);
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ * @param {string | undefined} selectedEnvironmentalPermittingType
+ */
+export const renderEnvironmentalPermittingType = (
+	request,
+	response,
+	selectedEnvironmentalPermittingType
+) => {
+	const { errors } = request;
+
+	const backLinkUrl = isAtEditEntrypoint(request)
+		? `${request.baseUrl}/check-details`
+		: `${request.baseUrl}/environmental-appeal-type`;
+
+	const pageContent = environmentalPermittingTypePage(
+		backLinkUrl,
+		selectedEnvironmentalPermittingType,
+		errors
+	);
+
+	return response.status(errors ? 400 : 200).render('patterns/change-page.pattern.njk', {
+		pageContent,
+		errors,
+		pageIsCreateCase: true
+	});
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
+ * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
+ */
+export const postEnvironmentalPermittingType = async (request, response) => {
+	if (request.errors) {
+		const sessionValues = getSessionValues(request, sessionKeyCreateCase);
+		return renderEnvironmentalPermittingType(
+			request,
+			response,
+			request.body?.[fieldNameEnvironmentalPermittingType] ||
+				sessionValues?.[fieldNameEnvironmentalPermittingType]
+		);
+	}
+
+	applyEdits(request, sessionKeyCreateCase);
+
 	if (request.query.editEntrypoint) {
 		return response.redirect(`${request.baseUrl}/check-details`);
 	}
@@ -210,8 +306,11 @@ export const renderSubmissionDate = (request, response, submissionDate) => {
 
 	const backLinkUrl = isAtEditEntrypoint(request)
 		? `${request.baseUrl}/check-details`
-		: sessionValues?.[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV
-			? `${request.baseUrl}/environmental-appeal-type`
+		: isEnvironmentalCaseType(sessionValues?.[fieldNameCaseType])
+			? sessionValues?.[fieldNameEnvironmentalAppealType] ===
+				APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+				? `${request.baseUrl}/environmental-permitting-type`
+				: `${request.baseUrl}/environmental-appeal-type`
 			: `${request.baseUrl}/select-case-type`;
 
 	const pageContent = submissionDatePage(backLinkUrl, submissionDate, errors);
@@ -261,10 +360,18 @@ export const getCheckDetails = async (request, response) => {
 		return response.redirect(`${request.baseUrl}/select-case-type`);
 	}
 	if (
-		sessionValues[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV &&
+		isEnvironmentalCaseType(sessionValues[fieldNameCaseType]) &&
 		!sessionValues?.[fieldNameEnvironmentalAppealType]
 	) {
 		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
+	}
+	if (
+		isEnvironmentalCaseType(sessionValues[fieldNameCaseType]) &&
+		sessionValues?.[fieldNameEnvironmentalAppealType] ===
+			APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING &&
+		!sessionValues?.[fieldNameEnvironmentalPermittingType]
+	) {
+		return response.redirect(`${request.baseUrl}/environmental-permitting-type`);
 	}
 
 	const pageContent = checkDetailsPage(request.baseUrl, sessionValues);
@@ -285,15 +392,29 @@ export const postCheckDetails = async (request, response) => {
 		return response.redirect(`${request.baseUrl}/select-case-type`);
 	}
 	if (
-		sessionValues[fieldNameCaseType] === APPEAL_CASE_TYPE.ENV &&
+		isEnvironmentalCaseType(sessionValues[fieldNameCaseType]) &&
 		!sessionValues?.[fieldNameEnvironmentalAppealType]
 	) {
 		return response.redirect(`${request.baseUrl}/environmental-appeal-type`);
 	}
+	if (
+		isEnvironmentalCaseType(sessionValues[fieldNameCaseType]) &&
+		sessionValues?.[fieldNameEnvironmentalAppealType] ===
+			APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING &&
+		!sessionValues?.[fieldNameEnvironmentalPermittingType]
+	) {
+		return response.redirect(`${request.baseUrl}/environmental-permitting-type`);
+	}
 
 	const caseType = sessionValues[fieldNameCaseType];
-	const caseSubType =
-		caseType === APPEAL_CASE_TYPE.ENV ? sessionValues[fieldNameEnvironmentalAppealType] : undefined;
+	const caseSubType = isEnvironmentalCaseType(caseType)
+		? sessionValues[fieldNameEnvironmentalAppealType]
+		: undefined;
+	const environmentalPermitSubtypes =
+		isEnvironmentalCaseType(caseType) &&
+		caseSubType === APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			? sessionValues[fieldNameEnvironmentalPermittingType]
+			: undefined;
 	const day = sessionValues[`${fieldNameSubmissionDate}-day`];
 	const month = sessionValues[`${fieldNameSubmissionDate}-month`];
 	const year = sessionValues[`${fieldNameSubmissionDate}-year`];
@@ -305,6 +426,7 @@ export const postCheckDetails = async (request, response) => {
 	const result = await createCase(request.apiClient, {
 		caseType,
 		...(caseSubType && { caseSubType }),
+		...(environmentalPermitSubtypes && { environmentalPermitSubtypes }),
 		submissionDate
 	});
 
