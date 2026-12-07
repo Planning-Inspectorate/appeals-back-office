@@ -2,10 +2,15 @@
 import { createTestEnvironment } from '#testing/index.js';
 import {
 	ENVIRONMENTAL_APPEAL_TYPES,
+	ENVIRONMENTAL_PERMITTING_TYPES,
 	GENERIC_APPEAL_TYPES
 } from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
-import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_SUB_TYPE,
+	APPEAL_CASE_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
+} from '@planning-inspectorate/data-model';
 import supertest from 'supertest';
 
 const { app, installMockApi, teardown } = createTestEnvironment();
@@ -49,7 +54,7 @@ describe('create a case', () => {
 				expect(radioInput).not.toBeNull();
 
 				const label = pageHtml.querySelector(`label[for="${radioInput.getAttribute('id')}"]`);
-				expect(label?.innerHTML.trim()).toBe(labelText);
+				expect(label?.innerHTML.replace(/\s+/g, ' ').trim()).toBe(labelText);
 			});
 		});
 
@@ -563,7 +568,7 @@ describe('create a case', () => {
 				const radioInput = pageHtml.querySelector(`input[type="radio"][value="${key}"]`);
 				expect(radioInput).not.toBeNull();
 				const label = pageHtml.querySelector(`label[for="${radioInput.getAttribute('id')}"]`);
-				expect(label?.innerHTML.trim()).toBe(labelText);
+				expect(label?.innerHTML.replace(/\s+/g, ' ').trim()).toBe(labelText);
 			});
 		});
 
@@ -690,6 +695,189 @@ describe('create a case', () => {
 			const tpoRows = tpoCheckHtml.querySelectorAll('.govuk-summary-list__row');
 			expect(tpoRows.length).toBe(2);
 			expect(tpoCheckRes.text).not.toContain('Environmental appeal type');
+		});
+	});
+
+	describe('Environmental permitting type flow', () => {
+		it('should redirect to /environmental-permitting-type when Environmental permitting is selected (Scenario 1)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+
+			const response = await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			});
+
+			expect(response.statusCode).toBe(302);
+			expect(response.headers.location).toBe(`${baseUrl}/environmental-permitting-type`);
+		});
+
+		it('should render heading, caption, 11 radio options, Continue button, and Back link (Scenarios 2, 3, 5)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+			await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			});
+
+			const response = await request.get(`${baseUrl}/environmental-permitting-type`);
+			expect(response.statusCode).toBe(200);
+
+			const pageHtml = parseHtml(response.text, { rootElement: 'body' });
+			expect(pageHtml.querySelector('main h1')?.innerHTML.trim()).toBe(
+				'What is the environmental permitting type?'
+			);
+			expect(pageHtml.querySelector('main .govuk-caption-l')?.innerHTML.trim()).toBe(
+				'Create a case'
+			);
+			expect(pageHtml.querySelector('.govuk-back-link')?.getAttribute('href')).toBe(
+				`${baseUrl}/environmental-appeal-type`
+			);
+			expect(pageHtml.querySelector('button[type="submit"]')?.innerHTML.trim()).toBe('Continue');
+
+			const radioInputs = pageHtml.querySelectorAll(
+				'input[type="radio"][name="environmentalPermittingType"]'
+			);
+			expect(radioInputs.length).toBe(11);
+
+			Object.entries(ENVIRONMENTAL_PERMITTING_TYPES).forEach(([key, labelText]) => {
+				const radioInput = pageHtml.querySelector(`input[type="radio"][value="${key}"]`);
+				expect(radioInput).not.toBeNull();
+				const label = pageHtml.querySelector(`label[for="${radioInput.getAttribute('id')}"]`);
+				expect(label?.innerHTML.replace(/\s+/g, ' ').trim()).toBe(labelText);
+			});
+		});
+
+		it('should return 400 with "Select an environmental permitting type" when no option is selected (Scenario 4)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+			await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			});
+
+			const response = await request.post(`${baseUrl}/environmental-permitting-type`).send({
+				environmentalPermittingType: ''
+			});
+
+			expect(response.statusCode).toBe(400);
+
+			const errorSummaryHtml = parseHtml(response.text, {
+				rootElement: '.govuk-error-summary',
+				skipPrettyPrint: true
+			}).innerHTML;
+			expect(errorSummaryHtml).toContain('Select an environmental permitting type');
+
+			const fieldErrorMessage = parseHtml(response.text, {
+				rootElement: '.govuk-error-message',
+				skipPrettyPrint: true
+			}).innerHTML;
+			expect(fieldErrorMessage).toContain('Select an environmental permitting type');
+		});
+
+		it('should navigate to /submission-date, persist selection on back navigation, and display row on /check-details (Scenarios 6, 7, 8)', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+			await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			});
+
+			const postPermitRes = await request.post(`${baseUrl}/environmental-permitting-type`).send({
+				environmentalPermittingType: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+			});
+			expect(postPermitRes.statusCode).toBe(302);
+			expect(postPermitRes.headers.location).toBe(`${baseUrl}/submission-date`);
+
+			const submissionDateRes = await request.get(`${baseUrl}/submission-date`);
+			const submissionDateHtml = parseHtml(submissionDateRes.text, { rootElement: 'body' });
+			expect(submissionDateHtml.querySelector('.govuk-back-link')?.getAttribute('href')).toBe(
+				`${baseUrl}/environmental-permitting-type`
+			);
+
+			const backToPermitRes = await request.get(`${baseUrl}/environmental-permitting-type`);
+			const backToPermitHtml = parseHtml(backToPermitRes.text, { rootElement: 'body' });
+			const selectedRadio = backToPermitHtml.querySelector(
+				`input[value="${APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE}"]`
+			);
+			expect(selectedRadio.hasAttribute('checked')).toBe(true);
+
+			await request.post(`${baseUrl}/submission-date`).send({
+				'submission-date-day': '19',
+				'submission-date-month': '9',
+				'submission-date-year': '2026'
+			});
+
+			const checkDetailsRes = await request.get(`${baseUrl}/check-details`);
+			expect(checkDetailsRes.statusCode).toBe(200);
+
+			const checkDetailsHtml = parseHtml(checkDetailsRes.text, { rootElement: 'body' });
+			const rows = checkDetailsHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(rows.length).toBe(4);
+
+			expect(rows[1].querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
+				'Environmental appeal type'
+			);
+			expect(rows[2].querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
+				'Environmental permitting type'
+			);
+			expect(rows[2].querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				ENVIRONMENTAL_PERMITTING_TYPES[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE]
+			);
+			const permitAction = rows[2].querySelector('.govuk-summary-list__actions a');
+			expect(permitAction?.getAttribute('href')).toBe(
+				`${baseUrl}/environmental-permitting-type?editEntrypoint=${encodeURIComponent(
+					`${baseUrl}/environmental-permitting-type`
+				)}`
+			);
+		});
+
+		it('should allow changing environmental permitting type from /check-details and clear it when switching away from environmental_permitting', async () => {
+			await request.post(`${baseUrl}/select-case-type`).send({
+				caseType: APPEAL_CASE_TYPE.ENV
+			});
+			await request.post(`${baseUrl}/environmental-appeal-type`).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+			});
+			await request.post(`${baseUrl}/environmental-permitting-type`).send({
+				environmentalPermittingType: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+			});
+			await request.post(`${baseUrl}/submission-date`).send({
+				'submission-date-day': '19',
+				'submission-date-month': '9',
+				'submission-date-year': '2026'
+			});
+
+			const editPermitUrl = `${baseUrl}/environmental-permitting-type?editEntrypoint=${encodeURIComponent(
+				`${baseUrl}/environmental-permitting-type`
+			)}`;
+			const postEditPermitRes = await request.post(editPermitUrl).send({
+				environmentalPermittingType: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_REFUSAL
+			});
+			expect(postEditPermitRes.statusCode).toBe(302);
+			expect(postEditPermitRes.headers.location).toBe(`${baseUrl}/check-details`);
+
+			const updatedCheckRes = await request.get(`${baseUrl}/check-details`);
+			const updatedCheckHtml = parseHtml(updatedCheckRes.text, { rootElement: 'body' });
+			const updatedRows = updatedCheckHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(updatedRows[2].querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
+				ENVIRONMENTAL_PERMITTING_TYPES[APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_REFUSAL]
+			);
+
+			const editEnvUrl = `${baseUrl}/environmental-appeal-type?editEntrypoint=${encodeURIComponent(
+				`${baseUrl}/environmental-appeal-type`
+			)}`;
+			const switchAwayRes = await request.post(editEnvUrl).send({
+				environmentalAppealType: APPEAL_CASE_SUB_TYPE.CONTAMINATED_LAND
+			});
+			expect(switchAwayRes.statusCode).toBe(302);
+			expect(switchAwayRes.headers.location).toBe(`${baseUrl}/check-details`);
+
+			const nonPermitCheckRes = await request.get(`${baseUrl}/check-details`);
+			const nonPermitCheckHtml = parseHtml(nonPermitCheckRes.text, { rootElement: 'body' });
+			const nonPermitRows = nonPermitCheckHtml.querySelectorAll('.govuk-summary-list__row');
+			expect(nonPermitRows.length).toBe(3);
+			expect(nonPermitCheckRes.text).not.toContain('Environmental permitting type');
 		});
 	});
 });

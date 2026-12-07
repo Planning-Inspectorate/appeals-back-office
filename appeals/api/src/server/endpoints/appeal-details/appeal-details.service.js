@@ -16,13 +16,20 @@ import { getEnforcementReference } from '#utils/get-enforcement-reference.js';
 import { hasValueOrIsNull } from '#utils/has-value-or-null.js';
 import { isLinkedAppealsActive } from '#utils/is-linked-appeal.js';
 import stringTokenReplacement from '#utils/string-token-replacement.js';
-import { ENVIRONMENTAL_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
+import {
+	ENVIRONMENTAL_APPEAL_TYPES,
+	ENVIRONMENTAL_PERMITTING_TYPES
+} from '@pins/appeals/constants/common.js';
 import * as SUPPORT_CONSTANTS from '@pins/appeals/constants/support.js';
 import { CASE_RELATIONSHIP_LINKED } from '@pins/appeals/constants/support.js';
 import { getCache, setCache } from '@pins/appeals/utils/cache-data.js';
 import { camelToScreamingSnake } from '@pins/appeals/utils/string-case.js';
 import { EventType } from '@pins/event-client';
-import { APPEAL_CASE_STATUS, SERVICE_USER_TYPE } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_STATUS,
+	APPEAL_CASE_SUB_TYPE,
+	SERVICE_USER_TYPE
+} from '@planning-inspectorate/data-model';
 
 const {
 	AUDIT_TRAIL_ASSIGNED_CASE_OFFICER,
@@ -246,6 +253,11 @@ const auditDetailFormatters = {
 		stringTokenReplacement(SUPPORT_CONSTANTS.AUDIT_TRAIL_CASE_SUB_TYPE_UPDATED, [
 			// @ts-ignore
 			ENVIRONMENTAL_APPEAL_TYPES[value] || value
+		]),
+	environmentalPermitSubtypes: (value) =>
+		stringTokenReplacement(SUPPORT_CONSTANTS.AUDIT_TRAIL_ENVIRONMENTAL_PERMIT_SUBTYPES_UPDATED, [
+			// @ts-ignore
+			ENVIRONMENTAL_PERMITTING_TYPES[value] || value
 		])
 };
 
@@ -272,6 +284,7 @@ const getDefaultAuditDetail = (updatedProperty) => {
  * @param {AppealDto['agent']} params.agent
  * @param {AppealDto['appellant']} params.appellant
  * @param {string} [params.caseSubType]
+ * @param {string | null} [params.environmentalPermitSubtypes]
  * @param {string | undefined} azureAdUserId
  */
 const updateAppealDetails = async (
@@ -283,7 +296,8 @@ const updateAppealDetails = async (
 		planningApplicationReference,
 		agent,
 		appellant,
-		caseSubType
+		caseSubType,
+		environmentalPermitSubtypes
 	},
 	azureAdUserId
 ) => {
@@ -303,13 +317,19 @@ const updateAppealDetails = async (
 		const { id } = await serviceUserRepository.createServiceUser(appellant);
 		appellantId = id;
 	}
+	const shouldClearPermitSubtypes =
+		caseSubType !== undefined && caseSubType !== APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING;
+
 	const body = {
 		...(startedAt && { caseStartedDate: startedAt }),
 		...(validAt && { caseValidDate: validAt }),
 		...(planningApplicationReference && { applicationReference: planningApplicationReference }),
 		...(agent && { agent: agentId }),
 		...(appellant && { appellant: appellantId }),
-		...(caseSubType && { caseSubType })
+		...(caseSubType && { caseSubType }),
+		...(shouldClearPermitSubtypes
+			? { environmentalPermitSubtypes: null }
+			: environmentalPermitSubtypes !== undefined && { environmentalPermitSubtypes })
 	};
 	await appealRepository.updateAppealById(appealId, body);
 

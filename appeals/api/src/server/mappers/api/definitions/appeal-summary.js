@@ -21,6 +21,10 @@ const appealSummary = {
 			type: 'string',
 			nullable: true
 		},
+		environmentalPermitSubtypes: {
+			type: 'string',
+			nullable: true
+		},
 		createdAt: {
 			type: 'string',
 			format: 'date-time'

@@ -8,6 +8,7 @@ export const mapCaseAttributes = (data) => {
 
 	return {
 		enforcementNoticeReference: appeal.appellantCase?.enforcementReference ?? null,
-		caseSubType: appeal.caseSubType ?? null
+		caseSubType: appeal.caseSubType ?? null,
+		environmentalPermitSubtypes: appeal.environmentalPermitSubtypes ?? null
 	};
 };

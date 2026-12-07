@@ -1,6 +1,7 @@
 import { validationErrorHandler } from '#middleware/error-handler.js';
 import {
 	ENVIRONMENTAL_APPEAL_TYPES,
+	ENVIRONMENTAL_PERMITTING_TYPES,
 	GENERIC_APPEAL_TYPES
 } from '@pins/appeals/constants/common.js';
 import {
@@ -12,7 +13,7 @@ import {
 	ERROR_PAGENUMBER_AND_PAGESIZE_ARE_REQUIRED
 } from '@pins/appeals/constants/support.js';
 import { composeMiddleware } from '@pins/express';
-import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
+import { APPEAL_CASE_SUB_TYPE, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import { body, query } from 'express-validator';
 
 /** @typedef {import('express-validator').ValidationChain} ValidationChain */
@@ -83,6 +84,15 @@ const validCaseTypes = [
  */
 const isEnvironmentalCaseType = (_value, { req }) => req.body?.caseType === APPEAL_CASE_TYPE.ENV;
 
+/**
+ * @param {any} _value
+ * @param {{ req: any }} meta
+ * @returns {boolean}
+ */
+const isEnvironmentalPermittingRequest = (_value, { req }) =>
+	isEnvironmentalCaseType(_value, { req }) &&
+	req.body?.caseSubType === APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING;
+
 const createAppealValidator = composeMiddleware(
 	body('caseType')
 		.isString()
@@ -95,6 +105,12 @@ const createAppealValidator = composeMiddleware(
 		.withMessage(ERROR_MUST_BE_STRING)
 		.isIn(Object.keys(ENVIRONMENTAL_APPEAL_TYPES))
 		.withMessage('Must be a valid environmental appeal type'),
+	body('environmentalPermitSubtypes')
+		.if(isEnvironmentalPermittingRequest)
+		.isString()
+		.withMessage(ERROR_MUST_BE_STRING)
+		.isIn(Object.keys(ENVIRONMENTAL_PERMITTING_TYPES))
+		.withMessage('Must be a valid environmental permitting type'),
 	body('submissionDate').isISO8601().withMessage(ERROR_MUST_BE_CORRECT_DATE_FORMAT),
 	validationErrorHandler
 );

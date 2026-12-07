@@ -3960,6 +3960,7 @@ export interface AppealSummary {
 	};
 	appealType?: string;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	/** @format date-time */
 	createdAt: string;
 	/** @format date-time */
@@ -5794,6 +5795,7 @@ export type AppellantCase = {
 	};
 	appealType?: string;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */
@@ -10274,6 +10276,7 @@ export type LpaQuestionnaire = {
 	};
 	appealType?: string;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */
@@ -20788,6 +20791,7 @@ export interface Appeal {
 	};
 	appealType?: string;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	/** @format date-time */
 	createdAt?: string;
 	/** @format date-time */

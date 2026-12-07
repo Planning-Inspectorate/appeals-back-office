@@ -36,6 +36,9 @@ export const mapAppealSummary = (data) => {
 		},
 		appealType: mapAppealType(data),
 		...(appeal.caseSubType && { caseSubType: appeal.caseSubType }),
+		...(appeal.environmentalPermitSubtypes && {
+			environmentalPermitSubtypes: appeal.environmentalPermitSubtypes
+		}),
 		agent: mapAgent(data),
 		appellant: mapAppellant(data),
 		isS78Expedited:

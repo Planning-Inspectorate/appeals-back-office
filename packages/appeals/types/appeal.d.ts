@@ -35,6 +35,7 @@ export interface AppealSummary {
 	appealSite: Address;
 	appealType: string;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	procedureType?: string | undefined;
 	localPlanningDepartment: string;
 	dueDate: string;

@@ -3,9 +3,13 @@ import featureFlags from '#common/feature-flags.js';
 import { removeSummaryListActions } from '#lib/mappers/index.js';
 import { isDefined } from '#lib/ts-utilities.js';
 import { APPEAL_TYPE, FEATURE_FLAG_NAMES } from '@pins/appeals/constants/common.js';
-import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import {
+	isEnvironmentalCaseType,
+	isGenericAppealType
+} from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	APPEAL_CASE_STATUS,
+	APPEAL_CASE_SUB_TYPE,
 	APPEAL_REPRESENTATION_STATUS
 } from '@planning-inspectorate/data-model';
 
@@ -26,8 +30,12 @@ export const getCaseOverview = (mappedData, appealDetails) => ({
 				? mappedData.appeal?.horizonReference?.display.summaryListItem
 				: undefined,
 			mappedData.appeal.appealType.display.summaryListItem,
-			appealDetails.appealType === APPEAL_TYPE.ENVIRONMENTAL
+			isEnvironmentalCaseType(appealDetails.appealType)
 				? mappedData.appeal?.environmentalAppealType?.display.summaryListItem
+				: undefined,
+			isEnvironmentalCaseType(appealDetails.appealType) &&
+			appealDetails.caseSubType === APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING
+				? mappedData.appeal?.environmentalPermittingType?.display.summaryListItem
 				: undefined,
 			appealDetails.appealType === APPEAL_TYPE.LAWFUL_DEVELOPMENT_CERTIFICATE &&
 				mappedData.appeal?.applicationMadeUnderActSection?.display.summaryListItem,

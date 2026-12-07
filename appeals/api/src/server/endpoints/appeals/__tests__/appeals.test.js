@@ -4,6 +4,7 @@ import { appealS78, fullPlanningAppeal, householdAppeal } from '#tests/appeals/m
 import { azureAdUserId } from '#tests/shared/mocks.js';
 import stringTokenReplacement from '#utils/string-token-replacement.js';
 import { jest } from '@jest/globals';
+import { GENERIC_APPEAL_TYPES } from '@pins/appeals/constants/common.js';
 import {
 	AUDIT_TRAIL_PROGRESSED_TO_STATUS,
 	CASE_RELATIONSHIP_LINKED,
@@ -18,7 +19,8 @@ import {
 import {
 	APPEAL_CASE_STATUS,
 	APPEAL_CASE_SUB_TYPE,
-	APPEAL_CASE_TYPE
+	APPEAL_CASE_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
 } from '@planning-inspectorate/data-model';
 import { request } from '../../../app-test.js';
 import { mapCurrentAppealStatuses } from '../appeals.service.js';
@@ -1536,5 +1538,83 @@ describe('POST /appeals', () => {
 			`Failed to create generic appeal for case type "${APPEAL_CASE_TYPE.ENV}"`
 		);
 		expect(response.body.errors).not.toContain('Database connection lost');
+	});
+
+	test('successfully creates an environmental permitting appeal with environmentalPermitSubtypes', async () => {
+		const mockCreatedAppeal = {
+			id: 125,
+			reference: 'uuid-ref'
+		};
+		const mockUpdatedAppeal = {
+			id: 125,
+			reference: '6000125'
+		};
+
+		const mockAppealCreate = jest.fn().mockResolvedValue(mockCreatedAppeal);
+
+		databaseConnector.$transaction = jest.fn().mockImplementation(async (callback) => {
+			const tx = {
+				appealType: {
+					findFirst: jest.fn().mockResolvedValue({
+						id: 2,
+						type: GENERIC_APPEAL_TYPES[APPEAL_CASE_TYPE.ENV],
+						key: APPEAL_CASE_TYPE.ENV
+					})
+				},
+				appeal: {
+					create: mockAppealCreate,
+					update: jest.fn().mockResolvedValue(mockUpdatedAppeal)
+				}
+			};
+			return callback(tx);
+		});
+
+		const response = await request.post('/appeals').set('azureAdUserId', azureAdUserId).send({
+			caseType: APPEAL_CASE_TYPE.ENV,
+			caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
+			environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE,
+			submissionDate: '2026-10-14T00:00:00.000Z'
+		});
+
+		expect(response.status).toEqual(201);
+		expect(response.body).toEqual({
+			appealId: 125,
+			reference: '6000125'
+		});
+		expect(mockAppealCreate).toHaveBeenCalledWith(
+			expect.objectContaining({
+				data: expect.objectContaining({
+					caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
+					environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+				})
+			})
+		);
+	});
+
+	test('returns 400 when caseSubType is environmental_permitting and environmentalPermitSubtypes is missing or invalid', async () => {
+		const missingResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(missingResponse.status).toEqual(400);
+		expect(missingResponse.body.errors.environmentalPermitSubtypes).toBeDefined();
+
+		const invalidResponse = await request
+			.post('/appeals')
+			.set('azureAdUserId', azureAdUserId)
+			.send({
+				caseType: APPEAL_CASE_TYPE.ENV,
+				caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
+				environmentalPermitSubtypes: 'invalid_permit_type',
+				submissionDate: '2026-10-14T00:00:00.000Z'
+			});
+
+		expect(invalidResponse.status).toEqual(400);
+		expect(invalidResponse.body.errors.environmentalPermitSubtypes).toBeDefined();
 	});
 });

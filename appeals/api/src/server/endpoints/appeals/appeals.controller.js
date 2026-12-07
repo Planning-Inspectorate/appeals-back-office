@@ -127,9 +127,14 @@ async function updateCompletedEventsController(req, res) {
  * @type {import('express').RequestHandler}
  */
 const createAppeal = async (req, res) => {
-	const { caseType, submissionDate, caseSubType } = req.body;
+	const { caseType, submissionDate, caseSubType, environmentalPermitSubtypes } = req.body;
 
-	const result = await createGenericAppeal({ caseType, submissionDate, caseSubType });
+	const result = await createGenericAppeal({
+		caseType,
+		submissionDate,
+		caseSubType,
+		environmentalPermitSubtypes
+	});
 
 	return res.status(201).send(result);
 };

@@ -27,6 +27,7 @@ import {
 	APPEAL_CASE_SUB_TYPE,
 	APPEAL_CASE_TYPE,
 	APPEAL_DOCUMENT_TYPE,
+	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES,
 	SERVICE_USER_TYPE
 } from '@planning-inspectorate/data-model';
 jest.mock('#notify/notify-send.js');
@@ -1753,6 +1754,51 @@ describe('Appeal detail routes', () => {
 					}
 				});
 				expect(databaseConnector.appeal.update).not.toHaveBeenCalled();
+			});
+
+			test('updates environmentalPermitSubtypes and creates audit trail entry', async () => {
+				// @ts-ignore
+				databaseConnector.appeal.update.mockResolvedValue(true);
+
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(response.body).toEqual({
+					environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+				});
+				expect(databaseConnector.appeal.update).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { id: householdAppeal.id },
+						data: expect.objectContaining({
+							environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+						})
+					})
+				);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith(
+					expect.objectContaining({
+						data: expect.objectContaining({
+							appealId: householdAppeal.id,
+							details: 'Environmental permitting type updated to Closure notice'
+						})
+					})
+				);
+			});
+
+			test('returns 400 when environmentalPermitSubtypes is invalid', async () => {
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						environmentalPermitSubtypes: 'invalid_permit_type'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body.errors.environmentalPermitSubtypes).toBeDefined();
 			});
 		});
 	});

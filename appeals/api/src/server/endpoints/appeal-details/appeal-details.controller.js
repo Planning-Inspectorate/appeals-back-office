@@ -51,7 +51,8 @@ const updateAppealById = async (req, res) => {
 			agent,
 			appellant,
 			padsInspectorId,
-			caseSubType
+			caseSubType,
+			environmentalPermitSubtypes
 		},
 		params
 	} = req;
@@ -97,7 +98,8 @@ const updateAppealById = async (req, res) => {
 					planningApplicationReference,
 					agent,
 					appellant,
-					caseSubType
+					caseSubType,
+					environmentalPermitSubtypes
 				},
 				azureAdUserId
 			);
@@ -170,7 +172,8 @@ const updateAppealById = async (req, res) => {
 		...(startedAt !== undefined && { startedAt }),
 		...(validAt !== undefined && { validAt }),
 		...(planningApplicationReference !== undefined && { planningApplicationReference }),
-		...(caseSubType !== undefined && { caseSubType })
+		...(caseSubType !== undefined && { caseSubType }),
+		...(environmentalPermitSubtypes !== undefined && { environmentalPermitSubtypes })
 	};
 
 	return res.send(response);

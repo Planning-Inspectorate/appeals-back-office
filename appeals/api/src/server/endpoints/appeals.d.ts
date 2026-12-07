@@ -59,6 +59,7 @@ interface SingleAppealDetailsResponse {
 	appealTimetable: AppealTimetable | null;
 	appealType?: string | null;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	resubmitTypeId?: number | null;
 	appellantCaseId: number;
 	appellant?: ServiceUserResponse | null;
@@ -178,6 +179,7 @@ interface UpdateAppealRequest {
 	hearingEstimatedDays?: number;
 	suppressNotifications?: boolean | null;
 	caseSubType?: string;
+	environmentalPermitSubtypes?: string | null;
 }
 
 interface SingleAppellantCaseResponse {
@@ -809,6 +811,7 @@ interface RelatedAppeal {
 	linkingDate: Date;
 	appealType?: string | null;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	relationshipId: number;
 	externalSource: boolean;
 	externalAppealType?: string | null;
@@ -825,6 +828,7 @@ interface LinkedAppeal {
 	agent: ServiceUser | null;
 	appealType?: string | null;
 	caseSubType?: string | null;
+	environmentalPermitSubtypes?: string | null;
 	relationshipId: number;
 	externalSource: boolean;
 	externalAppealType?: string | null;
@@ -1204,6 +1208,7 @@ interface UpdateAppealRequest {
 	agent?: any;
 	appellant?: any;
 	caseSubType?: string;
+	environmentalPermitSubtypes?: string | null;
 }
 interface UpdateAsssignedTeamRequest {
 	teamId: string;

@@ -22,6 +22,7 @@ model Appeal {
   appealType                     AppealType?                     @relation(fields: [appealTypeId], references: [id])
   appealTypeId                   Int?
   caseSubType                    String?
+  environmentalPermitSubtypes    String?
   procedureType                  ProcedureType?                  @relation(fields: [procedureTypeId], references: [id])
   procedureTypeId                Int?
   address                        Address?                        @relation(fields: [addressId], references: [id])
