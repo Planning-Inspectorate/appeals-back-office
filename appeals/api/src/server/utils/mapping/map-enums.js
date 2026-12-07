@@ -13,9 +13,9 @@ import {
 	APPEAL_VIRUS_CHECK_STATUS
 } from '@planning-inspectorate/data-model';
 
-/** @typedef {import('@planning-inspectorate/data-model/src/schemas.js').AppealS78Case} AppealS78Case */
-/** @typedef {import('@planning-inspectorate/data-model/src/schemas.js').AppealDocument} AppealDocument */
-/** @typedef {import('@planning-inspectorate/data-model/src/schemas.js').AppealRepresentation} AppealRepresentation */
+/** @typedef {import('@planning-inspectorate/data-model').Schemas.AppealS78Case} AppealS78Case */
+/** @typedef {import('@planning-inspectorate/data-model').Schemas.AppealDocument} AppealDocument */
+/** @typedef {import('@planning-inspectorate/data-model').Schemas.AppealRepresentation} AppealRepresentation */
 
 /**
  *

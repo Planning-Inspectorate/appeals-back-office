@@ -23,8 +23,8 @@ const instance = got.extend({
  * @template T
  * @param {string | URL} url
  * @param {import('got').OptionsOfJSONResponseBody=} options
- * @returns {import('got').CancelableRequest<T>}
+ * @returns {import('got').RequestPromise<T>}
  */
 export function getData(url, options) {
-	return /** @type {import('got').CancelableRequest<*>} */ (instance.get(url, options));
+	return /** @type {import('got').RequestPromise<*>} */ (instance.get(url, options));
 }
