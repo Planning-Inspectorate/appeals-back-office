@@ -1,3 +1,7 @@
+// This file defines the different states of the case history for testing purposes.
+// Each state is represented as an array of objects, where each object contains details about a specific event in the case history,
+// including the detail text, whether an email link is present, and the expected email subject and body.
+// Placeholders in the detail text (e.g., {caseRef}) and email content are replaced with actual values during test execution.
 export const CASE_HISTORY_STATES = Object.freeze({
 	completedState: [
 		{
@@ -46,6 +50,32 @@ export const CASE_HISTORY_STATES = Object.freeze({
 		},
 		{
 			detail: 'Decision issued: Split decision',
+			emailLink: 'no',
+			emailSubject: '',
+			emailBody: ''
+		}
+	],
+	completedAppeal: [
+		{
+			detail: 'Appeal decision: {caseRef} sent to LPA',
+			emailLink: 'yes',
+			emailSubject: 'Subject: Appeal decision: {caseRef}',
+			emailBody: '{emailBodyLPA}'
+		},
+		{
+			detail: 'Appeal decision: {caseRef} sent to agent',
+			emailLink: 'yes',
+			emailSubject: 'Subject: Appeal decision: {caseRef}',
+			emailBody: '{emailBodyAgent}'
+		},
+		{
+			detail: 'Case progressed to Complete',
+			emailLink: 'no',
+			emailSubject: '',
+			emailBody: ''
+		},
+		{
+			detail: 'Decision issued: {decision}',
 			emailLink: 'no',
 			emailSubject: '',
 			emailBody: ''

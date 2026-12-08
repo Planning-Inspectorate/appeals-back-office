@@ -57,7 +57,8 @@ export const HEADINGS = {
 	},
 	lpaCostDecision: "Do you want to issue the LPA's costs decision?",
 	appellantCostDecision: "Do you want to issue the appellant's costs decision?",
-	caseHistory: 'Case history'
+	caseHistory: 'Case history',
+	interestedPartyComments: 'Interested party comments'
 };
 
 export const PROCEDURE_TYPES = {
@@ -83,7 +84,9 @@ export const SUCCESS_MESSAGES = {
 	appealStarted: 'Appeal started',
 	appealValidated: 'Appeal validated',
 	appealValid: 'Appeal valid',
-	appealUpdated: 'Appeal updated'
+	appealUpdated: 'Appeal updated',
+	commmentAccepted: 'Comment accepted',
+	commentRejected: 'Comment rejected'
 };
 
 export const ERROR_MESSAGES = {
@@ -123,6 +126,15 @@ export const ELIGIBLE_COSTS = {
 	lpaOnly: 'lpa only',
 	noCosts: 'no costs',
 	noCostsNotWithdrawn: 'no costs not withdrawn'
+};
+
+export const EMAIL_BODY_TEMPLATES = {
+	complete: {
+		lpa: 'We have made a decision on this appeal.',
+		agent: 'We have made a decision on your appeal.',
+		lpaLinked: 'We have made a decision on the following appeals:',
+		agentLinked: 'We have made a decision on the following appeals:'
+	}
 };
 
 export const validFileNameVariants = [

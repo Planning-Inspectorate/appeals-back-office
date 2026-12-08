@@ -137,7 +137,7 @@ appealTypesWithSiteVisitInCaseTimetableAndNotifyForAllVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Set up site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Site visit set up');
 					caseDetailsPage.validateAnswer('Type', visitType, { matchQuestionCase: true });
-					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, appeal.reference);
+					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, { caseRef: appeal.reference });
 				});
 
 				it(`Arrange ${visitType} site visit with time from case timetable`, () => {
@@ -202,7 +202,7 @@ appealTypesWithSiteVisitInCaseTimetableAndNotifyForAllVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Continue');
 					caseDetailsPage.clickButtonByText('Record missed site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Missed site visit recorded');
-					caseHistoryPage.verifyCaseHistory('missedSiteVisit', appeal.reference);
+					caseHistoryPage.verifyCaseHistory('missedSiteVisit', { caseRef: appeal.reference });
 				});
 			});
 
@@ -285,7 +285,7 @@ appealTypesWithoutSiteVisitInCaseTimetableAndNotifyForAllVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Set up site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Site visit set up');
 					caseDetailsPage.validateAnswer('Type', visitType, { matchQuestionCase: true });
-					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, appeal.reference);
+					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, { caseRef: appeal.reference });
 				});
 
 				it(`Cancel Site Visit`, () => {
@@ -330,7 +330,7 @@ appealTypesWithoutSiteVisitInCaseTimetableAndNotifyForAllVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Continue');
 					caseDetailsPage.clickButtonByText('Record missed site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Missed site visit recorded');
-					caseHistoryPage.verifyCaseHistory('missedSiteVisit', appeal.reference);
+					caseHistoryPage.verifyCaseHistory('missedSiteVisit', { caseRef: appeal.reference });
 				});
 			});
 
@@ -464,7 +464,7 @@ appealTypesWithNotifyForAccompaniedAndAccessRequiredVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Continue');
 					caseDetailsPage.clickButtonByText('Record missed site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Missed site visit recorded');
-					caseHistoryPage.verifyCaseHistory('missedSiteVisit', appeal.reference);
+					caseHistoryPage.verifyCaseHistory('missedSiteVisit', { caseRef: appeal.reference });
 				});
 			});
 
@@ -484,7 +484,7 @@ appealTypesWithNotifyForAccompaniedAndAccessRequiredVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Set up site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Site visit set up');
 					caseDetailsPage.validateAnswer('Type', visitType, { matchQuestionCase: true });
-					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, appeal.reference);
+					caseHistoryPage.verifyCaseHistory(caseHistoryCheckName, { caseRef: appeal.reference });
 				});
 
 				it(`Cancel Site Visit`, () => {
@@ -529,7 +529,7 @@ appealTypesWithNotifyForAccompaniedAndAccessRequiredVisitTypes.forEach(
 					caseDetailsPage.clickButtonByText('Continue');
 					caseDetailsPage.clickButtonByText('Record missed site visit');
 					caseDetailsPage.validateConfirmationPanelMessage('Success', 'Missed site visit recorded');
-					caseHistoryPage.verifyCaseHistory('missedSiteVisit', appeal.reference);
+					caseHistoryPage.verifyCaseHistory('missedSiteVisit', { caseRef: appeal.reference });
 				});
 			});
 

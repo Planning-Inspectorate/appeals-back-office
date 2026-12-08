@@ -8,6 +8,7 @@ import { CaseDetailsPage } from '../../page_objects/caseDetailsPage.js';
 import { CaseHistoryPage } from '../../page_objects/caseHistory/caseHistoryPage.js';
 import { DateTimeSection } from '../../page_objects/dateTimeSection';
 import { ListCasesPage } from '../../page_objects/listCasesPage';
+import { EMAIL_BODY_TEMPLATES } from '../../support/consts.js';
 import { happyPathHelper } from '../../support/happyPathHelper.js';
 import { getServiceUserId } from '../../support/utils/format.js';
 
@@ -26,6 +27,8 @@ const originalAddress = {
 	postcode: 'BS20 1BS'
 };
 
+const decisionOptions = ['Notice varied and upheld', 'Quashed on legal grounds', 'Split decision'];
+
 const headers = {
 	hearingEstimate: {
 		checkDetails: 'Check details and add hearing estimates',
@@ -41,6 +44,24 @@ const headers = {
 	}
 };
 
+const issueDecisions = (caseObj, decisionOptions) => {
+	// load the appeal details to get the updated linked appeals
+	// can then use this to ensure are waiting for each of the linked appeals to be issued a decision
+	cy.loadAppealDetails(caseObj).then((appealData) => {
+		// issue decision for the child appeals
+		appealData.linkedAppeals.forEach((linkedAppeal, index) => {
+			cy.waitForPage(
+				`/issue-decision/${linkedAppeal.appealId}/decision`,
+				`Decision for child appeal ${linkedAppeal.appealReference}`
+			);
+
+			caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch(decisionOptions[index]));
+
+			caseDetailsPage.clickButtonByText('Continue');
+		});
+	});
+};
+
 describe('Progress Enforcement Appeal to Decision', () => {
 	beforeEach(() => {
 		cy.login(users.appeals.caseAdmin);
@@ -52,7 +73,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 		//cy.deleteAppeals(appeal);
 	});
 
-	it.only(`Completes a Linked Enforcement Appeal to decision`, () => {
+	it(`Completes a Linked Enforcement Appeal to decision`, () => {
 		cy.createCase({
 			...appealsApiRequests.enforcementLinkedSubmission.casedata
 		}).then((caseObj) => {
@@ -98,7 +119,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 
 			happyPathHelper.addLpaFinalComment(caseObj);
 			cy.loadAppealDetails(caseObj).then((appealData) => {
-				const serviceUserId = ((appealData?.appellant?.serviceUserId ?? 0) + 200000000).toString();
+				const serviceUserId = getServiceUserId(appealData);
 				happyPathHelper.addAppellantFinalComment(caseObj, serviceUserId);
 			});
 			cy.simulateFinalCommentsDeadlineElapsed(caseObj);
@@ -110,36 +131,34 @@ describe('Progress Enforcement Appeal to Decision', () => {
 			cy.simulateSiteVisit(caseObj).then((caseObj) => {
 				cy.reload();
 			});
+
+			// issue decision for the lead appeal
 			caseDetailsPage.clickIssueDecision(caseObj);
 			caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch('Split decision'));
 			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue(
-				caseDetailsPage.exactMatch('Notice varied and upheld')
-			);
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue(
-				caseDetailsPage.exactMatch('Quashed on legal grounds')
-			);
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch('Split decision'));
-			caseDetailsPage.clickButtonByText('Continue');
 
-			caseDetailsPage.uploadSampleFile(caseDetailsPage.sampleFiles.pdf);
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue('No');
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue('No');
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.clickButtonByText('Issue Decision');
-			caseDetailsPage.validateBannerMessage('Success', 'Decision issued');
-			caseDetailsPage.checkStatusOfCase('Complete', 0);
-			caseHistoryPage.verifyCaseHistory('completedEnforcementSplit', caseObj.reference);
+			// issue decision for the child appeals
+			issueDecisions(caseObj, decisionOptions);
+
+			//issue decision as no costs not withdrawn
+			happyPathHelper.issueDecision({
+				costs: 'no costs not withdrawn',
+				proceedToIssueDecision: false
+			});
+
+			// check the case history for the lead appeal to ensure that the decisions have been issued
+			caseHistoryPage.verifyCaseHistory('completedAppeal', {
+				caseRef: caseObj.reference,
+				decision: 'Split decision',
+				emailBodyAgent: EMAIL_BODY_TEMPLATES.complete.agentLinked,
+				emailBodyLPA: EMAIL_BODY_TEMPLATES.complete.lpaLinked
+			});
 			caseDetailsPage.checkDecisionOutcome('Split decision');
 			caseDetailsPage.viewDecisionLetter('View decision');
 		});
 	});
 
-	it(`Completes an unLinked Enforcement Appeal to decision`, () => {
+	it.only(`Completes an unLinked Enforcement Appeal to decision`, () => {
 		cy.createCase({
 			...appealsApiRequests.enforcementLinkedSubmission.casedata
 		}).then((caseObj) => {
@@ -180,7 +199,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 
 			happyPathHelper.addLpaFinalComment(caseObj);
 			cy.loadAppealDetails(caseObj).then((appealData) => {
-				const serviceUserId = ((appealData?.appellant?.serviceUserId ?? 0) + 200000000).toString();
+				const serviceUserId = getServiceUserId(appealData);
 				happyPathHelper.addAppellantFinalComment(caseObj, serviceUserId);
 			});
 			cy.simulateFinalCommentsDeadlineElapsed(caseObj);
@@ -192,18 +211,25 @@ describe('Progress Enforcement Appeal to Decision', () => {
 			cy.simulateSiteVisit(caseObj).then((caseObj) => {
 				cy.reload();
 			});
+
+			// issue decision for the appeal
 			caseDetailsPage.clickIssueDecision(caseObj);
 			caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch('Split decision'));
 			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.uploadSampleFile(caseDetailsPage.sampleFiles.pdf);
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue('No');
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.selectRadioButtonByValue('No');
-			caseDetailsPage.clickButtonByText('Continue');
-			caseDetailsPage.clickButtonByText('Issue Decision');
-			caseDetailsPage.validateBannerMessage('Success', 'Decision issued');
-			caseDetailsPage.checkStatusOfCase('Complete', 0);
+
+			//issue decision as no costs not withdrawn
+			happyPathHelper.issueDecision({
+				costs: 'no costs not withdrawn',
+				proceedToIssueDecision: false
+			});
+
+			// check the case history for the appeal to ensure that the decisions have been issued
+			caseHistoryPage.verifyCaseHistory('completedAppeal', {
+				caseRef: caseObj.reference,
+				decision: 'Split decision',
+				emailBodyAgent: EMAIL_BODY_TEMPLATES.complete.agent,
+				emailBodyLPA: EMAIL_BODY_TEMPLATES.complete.lpa
+			});
 			caseDetailsPage.checkDecisionOutcome('Split decision');
 			caseDetailsPage.viewDecisionLetter('View decision');
 		});
@@ -267,7 +293,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 
 			cy.loadAppealDetails(caseObj).then((appealData) => {
 				cy.writeLog(`Linked hearing enforcement appeal details - ${JSON.stringify(appealData)}`); // Log the appeal data for debugging
-				const serviceUserId = getServiceUserId(appealData); //((appealData?.appellant?.serviceUserId ?? 0) + 200000000).toString();
+				const serviceUserId = getServiceUserId(appealData);
 				happyPathHelper.addAppellantFinalComment(caseObj, serviceUserId);
 
 				cy.waitForPage(`/appeal-details/${caseObj.id}`, 'Case details');
@@ -296,29 +322,8 @@ describe('Progress Enforcement Appeal to Decision', () => {
 				caseDetailsPage.selectRadioButtonByValue(caseDetailsPage.exactMatch('Split decision'));
 				caseDetailsPage.clickButtonByText('Continue');
 
-				// need to load the appeal details again to get the updated linked appeals
-				// can then use this to ensure are waiting for each of the linked appeals to be issued a decision before checking the case history
-				cy.loadAppealDetails(caseObj).then((appealDataUpdated) => {
-					// issue decision for the child appeals
-					const decisionOptions = [
-						'Notice varied and upheld',
-						'Quashed on legal grounds',
-						'Split decision'
-					];
-
-					appealDataUpdated.linkedAppeals.forEach((linkedAppeal, index) => {
-						cy.waitForPage(
-							`/issue-decision/${linkedAppeal.appealId}/decision`,
-							`Decision for child appeal ${linkedAppeal.appealReference}`
-						);
-
-						caseDetailsPage.selectRadioButtonByValue(
-							caseDetailsPage.exactMatch(decisionOptions[index])
-						);
-
-						caseDetailsPage.clickButtonByText('Continue');
-					});
-				});
+				// issue decision for the child appeals
+				issueDecisions(caseObj, decisionOptions);
 
 				//issue decision as no costs not withdrawn
 				happyPathHelper.issueDecision({
@@ -327,7 +332,12 @@ describe('Progress Enforcement Appeal to Decision', () => {
 				});
 
 				// check the case history for the lead appeal to ensure that the decisions have been issued
-				caseHistoryPage.verifyCaseHistory('completedEnforcementSplit', caseObj.reference);
+				caseHistoryPage.verifyCaseHistory('completedAppeal', {
+					caseRef: caseObj.reference,
+					emailBodyLPA: EMAIL_BODY_TEMPLATES.complete.lpaLinked,
+					emailBodyAgent: EMAIL_BODY_TEMPLATES.complete.agentLinked,
+					decision: 'Split decision'
+				});
 				caseDetailsPage.checkDecisionOutcome('Split decision');
 				caseDetailsPage.viewDecisionLetter('View decision');
 			});

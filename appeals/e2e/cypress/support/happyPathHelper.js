@@ -9,7 +9,7 @@ import { FileDateAndRedactionStatusComponent } from '../page_objects/fileDateAnd
 import { ListCasesPage } from '../page_objects/listCasesPage';
 import { ProcedureTypePage } from '../page_objects/procedureTypePage';
 import { FileUploader } from '../page_objects/shared.js';
-import { ELIGIBLE_COSTS, HEADINGS } from './consts.js';
+import { BANNER_TYPES, ELIGIBLE_COSTS, HEADINGS, SUCCESS_MESSAGES } from './consts.js';
 import { FLOWS, STATUSES } from './flows';
 import { urlPaths } from './urlPaths.js';
 import { formatDateAndTime } from './utils/format.js';
@@ -415,12 +415,10 @@ export const happyPathHelper = {
 		cy.addRepresentation(caseObj, 'interestedPartyComment', null).then((caseObj) => {
 			cy.reload();
 			caseDetailsPage.reviewIpComments(state);
-			cy.waitForPage('/interested-party-comments', 'Interested party comments');
+			cy.waitForPage(urlPaths.interestedPartyComments, HEADINGS.interestedPartyComments);
 
-			const message = state ? 'Comment accepted' : 'Comment rejected';
-			caseDetailsPage.validateBannerMessage('Success', message);
-
-			//cy.reload();
+			const message = state ? SUCCESS_MESSAGES.commmentAccepted : SUCCESS_MESSAGES.commentRejected;
+			caseDetailsPage.validateBannerMessage(BANNER_TYPES.success, message);
 		});
 	},
 
@@ -480,15 +478,67 @@ export const happyPathHelper = {
 		caseDetailsPage.validateBannerMessage('Success', 'Site visit set up');
 	},
 
-	/*{
-		fileName = sampleFiles.document,
-		fileDate = new Date(),
-		redactionStatus = 'redacted',
-		cyaHeading = 'Check your answers',
-		cyaCTAText = 'Confirm',
-		cyaFileNameField = cyaSection.cyaSectionFields.file
-	} = {}*/
+	/**
+	 * Verifies the preview email details for the given element.
+	 * The element would typically be a <details> element that contains the email subject and body, for example a preview email section in the case history.
+	 * It checks if the email subject and body are present in the preview email section, and also checks for any appeal details if provided.
+	 * @param {HTMLElement} element - the HTML element representing the email preview.
+	 * @param {string} emailSubject - the expected email subject.
+	 * @param {string} emailBody - the expected email body.
+	 * @param {Object} appealDetails - an object containing optional appeal details to check, for example timeable details for an inquiry or hearing.
+	 */
+	verifyPreviewEmail(element, emailSubject, emailBody, appealDetails = null) {
+		// Initial state of the element should be collapsed
+		cy.wrap(element).should('not.have.attr', 'open');
 
+		// Expand and verify that the details section is visible
+		cy.wrap(element).find('span').click();
+		cy.wrap(element).should('have.attr', 'open');
+		cy.wrap(element).find('.govuk-details__text').should('be.visible');
+
+		// check email subject if provided
+		if (emailSubject) {
+			//cy.wrap(element).find('.govuk-details__text').should('contain', emailSubject);
+			cy.wrap(element)
+				.find('.govuk-details__text')
+				.invoke('text')
+				.then((text) => {
+					expect(text.toLowerCase()).to.contain(emailSubject.toLowerCase());
+				});
+		}
+
+		// check email body if provided
+		if (emailBody) {
+			cy.wrap(element)
+				.find('.govuk-details__text')
+				.invoke('text')
+				.then((text) => {
+					expect(text.toLowerCase()).to.contain(emailBody.toLowerCase());
+				});
+		}
+
+		// are there appeal details to check (e.g. for inquiry or hearing)
+		if (appealDetails) {
+			Object.keys(appealDetails).forEach((key) => {
+				const appealValue = `${formatCamelCaseToWords(key)}: ${appealDetails[key]}`;
+				cy.wrap(element).find('.govuk-details__text').should('contain', appealValue);
+			});
+		}
+
+		// Collapse and verify that the details section is no longer visible
+		cy.wrap(element).find('span').click();
+		cy.wrap(element).should('not.have.attr', 'open');
+	},
+
+	/**
+	 * Issues a decision on the case with the specified parameters.
+	 * @param {*} param0 object containing the decision parameters:
+	 * @param {string} decision - The decision to issue (default: 'Allowed').
+	 * @param {string} costs - The costs to issue (default: 'both costs').
+	 * @param {boolean} proceedToIssueDecision - Whether to proceed to issue the decision (default: true).
+	 * @param {boolean} appellantCostsBool - Whether to issue appellant costs (default: true).
+	 * @param {boolean} lpaCostsBool - Whether to issue LPA costs (default: true).
+	 */
 	issueDecision({
 		decision = 'Allowed',
 		costs = 'both costs',
@@ -516,15 +566,6 @@ export const happyPathHelper = {
 				basePage.clickButtonByText('Continue');
 			}
 		};
-
-		//this is not for which costs are issued but which costs are eligible to be issued
-		/*const eligibleCosts = {
-			both: 'both costs',
-			appellantOnly: 'appellant only',
-			lpaOnly: 'lpa only',
-			noCosts: 'no costs',
-			noCostsNotWithdrawn: 'no costs not withdrawn'
-		};*/
 
 		if (costs === ELIGIBLE_COSTS.both || costs === ELIGIBLE_COSTS.appellantOnly) {
 			issueCosts(appellantCostsBool);

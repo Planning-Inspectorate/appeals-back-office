@@ -36,6 +36,23 @@ export function formatCamelCaseToWords(value) {
 }
 
 /**
+ * Replaces placeholders in a string with actual values.
+ * @param {string} text The text containing placeholders, e.g. "Hello {name}, age {age}!".
+ * @param {Object} values The object containing values to replace placeholders, e.g., { name: "John", age: 30 }.
+ * @returns {string} The text with placeholders replaced by actual values,e.g., "Hello John, age 30!".
+ */
+export function replacePlaceholders(text, values) {
+	if (typeof text !== 'string') return text;
+
+	// Use a regular expression to find placeholders in the format {key} and replace them with corresponding values from the 'values' object
+	// If a match for the key is not found in the 'values' object, the placeholder remains unchanged
+	// for example, "Hello {name}, age {age}, shoesize {shoesize}!" with values { name: "John", age: 30} becomes "Hello John, age 30, shoesize {shoesize}!"
+	return text.replace(/\{(\w+)\}/g, (match, key) => {
+		return values[key] !== undefined ? values[key] : match;
+	});
+}
+
+/**
  * Takes a file name and returns an object containing the file name and extension
  * @param {string} fileName
  * @returns {Object} Object containing the file name and extension
