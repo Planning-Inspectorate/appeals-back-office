@@ -26,10 +26,12 @@ import {
 import createManyToManyRelationData from '#utils/create-many-to-many-relation-data.js';
 import stringTokenReplacement from '#utils/string-token-replacement.js';
 import { jest } from '@jest/globals';
+import { APPEAL_TYPE, APPEAL_TYPE_CHANGE_APPEALS } from '@pins/appeals/constants/common.js';
 import {
 	AUDIT_TRAIL_LPAQ_INCOMPLETE,
 	AUDIT_TRAIL_LPAQ_IS_CORRECT_APPEAL_TYPE_UPDATED,
 	AUDIT_TRAIL_PROGRESSED_TO_STATUS,
+	CASE_RELATIONSHIP_LINKED,
 	ERROR_FAILED_TO_SAVE_DATA,
 	ERROR_INVALID_LPA_QUESTIONNAIRE_VALIDATION_OUTCOME,
 	ERROR_LPA_QUESTIONNAIRE_VALID_VALIDATION_OUTCOME_REASONS_REQUIRED,
@@ -48,6 +50,7 @@ import { EventType } from '@pins/event-client';
 import {
 	APPEAL_CASE_STAGE,
 	APPEAL_CASE_STATUS,
+	APPEAL_CASE_TYPE,
 	APPEAL_DOCUMENT_TYPE,
 	APPEAL_VIRUS_CHECK_STATUS
 } from '@planning-inspectorate/data-model';
@@ -2263,6 +2266,154 @@ describe('lpa questionnaires routes', () => {
 						body: ERROR_FAILED_TO_SAVE_DATA
 					}
 				});
+			});
+
+			test('updates an lpa questionnaire with a new due date on child appeals when parent enforcement appeal is marked incomplete', async () => {
+				// Setup: Parent enforcement appeal with child appeals
+				const childAppeal1 = {
+					id: 101,
+					type: CASE_RELATIONSHIP_LINKED,
+					appealType: {
+						type: APPEAL_TYPE.ENFORCEMENT_NOTICE,
+						key: APPEAL_CASE_TYPE.C
+					},
+					lpaQuestionnaire: {
+						id: 201,
+						validationOutcomeId: null
+					}
+				};
+
+				const childAppeal2 = {
+					id: 102,
+					type: CASE_RELATIONSHIP_LINKED,
+					appealType: {
+						type: APPEAL_TYPE.ENFORCEMENT_NOTICE,
+						key: APPEAL_CASE_TYPE.C
+					},
+					lpaQuestionnaire: {
+						id: 202,
+						validationOutcomeId: null
+					}
+				};
+
+				const parentAppeal = {
+					...householdAppealLPAQuestionnaireIncomplete,
+					id: 1,
+					appealType: {
+						id: 2,
+						key: APPEAL_CASE_TYPE.C,
+						type: APPEAL_TYPE.ENFORCEMENT_NOTICE,
+						changeAppealType: APPEAL_TYPE_CHANGE_APPEALS.ENFORCEMENT_NOTICE
+					},
+					lpaQuestionnaire: householdAppealLPAQuestionnaireIncomplete.lpaQuestionnaire,
+					childAppeals: [
+						{
+							type: CASE_RELATIONSHIP_LINKED,
+							child: childAppeal1
+						},
+						{
+							type: CASE_RELATIONSHIP_LINKED,
+							child: childAppeal2
+						}
+					]
+				};
+
+				// @ts-ignore
+				databaseConnector.appeal.findUnique.mockResolvedValue(parentAppeal);
+				// @ts-ignore
+				databaseConnector.lPAQuestionnaireValidationOutcome.findMany.mockResolvedValue(
+					lpaQuestionnaireValidationOutcomes
+				);
+				// @ts-ignore
+				databaseConnector.lPAQuestionnaireIncompleteReason.findMany.mockResolvedValue(
+					lpaQuestionnaireIncompleteReasons
+				);
+				// @ts-ignore
+				databaseConnector.user.upsert.mockResolvedValue({
+					id: 1,
+					azureAdUserId
+				});
+				// @ts-ignore
+				// Create $transaction mock to handle array of promises
+				databaseConnector.$transaction = jest.fn((promises) => {
+					// $transaction receives an array of promises and resolves them all
+					return Promise.all(promises);
+				});
+				// @ts-ignore
+				databaseConnector.lPAQuestionnaire.update.mockResolvedValue({
+					id: parentAppeal.lpaQuestionnaire.id,
+					lpaQuestionnaireValidationOutcomeId: lpaQuestionnaireValidationOutcomes[1].id
+				});
+				// @ts-ignore
+				databaseConnector.appealTimetable.upsert.mockResolvedValue({
+					appealId: parentAppeal.id,
+					lpaQuestionnaireDueDate: new Date()
+				});
+				// @ts-ignore
+				databaseConnector.lPAQuestionnaireIncompleteReasonsSelected.deleteMany.mockResolvedValue({
+					count: 0
+				});
+				// @ts-ignore
+				databaseConnector.lPAQuestionnaireIncompleteReasonsSelected.createMany.mockResolvedValue({
+					count: 1
+				});
+
+				const newDueDate = '2099-07-15T23:59:00.000Z';
+				const body = {
+					incompleteReasons: [{ id: 1 }],
+					lpaQuestionnaireDueDate: newDueDate,
+					validationOutcome: 'incomplete'
+				};
+
+				const { id, lpaQuestionnaire } = parentAppeal;
+				const response = await request
+					.patch(`/appeals/${id}/lpa-questionnaires/${lpaQuestionnaire.id}`)
+					.send(body)
+					.set('azureAdUserId', azureAdUserId);
+
+				// Verify parent LPAQ is updated with correct validation outcome
+				expect(databaseConnector.lPAQuestionnaire.update).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { id: parentAppeal.lpaQuestionnaire.id },
+						data: expect.objectContaining({
+							lpaQuestionnaireValidationOutcomeId: lpaQuestionnaireValidationOutcomes[1].id
+						})
+					})
+				);
+
+				// Verify that upsertAppealTimetableById is called with PARENT appeal ID for parent's timetable
+				expect(databaseConnector.appealTimetable.upsert).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { appealId: parentAppeal.id },
+						update: expect.objectContaining({
+							lpaQuestionnaireDueDate: expect.any(String)
+						})
+					})
+				);
+
+				// Verify that upsertAppealTimetableById is called with CHILD appeal IDs for their timetables
+				// First child (101)
+				expect(databaseConnector.appealTimetable.upsert).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { appealId: 101 },
+						update: expect.objectContaining({
+							lpaQuestionnaireDueDate: expect.any(String)
+						})
+					})
+				);
+
+				// Second child (102)
+				expect(databaseConnector.appealTimetable.upsert).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { appealId: 102 },
+						update: expect.objectContaining({
+							lpaQuestionnaireDueDate: expect.any(String)
+						})
+					})
+				);
+
+				// Verify response is successful
+				expect(response.status).toEqual(200);
 			});
 		});
 	});

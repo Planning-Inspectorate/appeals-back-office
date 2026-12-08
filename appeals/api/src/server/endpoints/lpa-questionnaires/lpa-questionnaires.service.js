@@ -95,13 +95,14 @@ const updateLPAQuestionnaireValidationOutcome = async (
 	/**
 	 *
 	 * @param {number} lpaQuestionnaireId
+	 * @param {number} [childAppealId]
 	 * @returns {Promise<void>}
 	 */
-	const updateLPAQuestionnaireOutcome = async (lpaQuestionnaireId) => {
+	const updateLPAQuestionnaireOutcome = async (lpaQuestionnaireId, childAppealId) => {
 		await lpaQuestionnaireRepository.updateLPAQuestionnaireById(lpaQuestionnaireId, {
 			validationOutcomeId: validationOutcome.id,
 			...(isOutcomeIncomplete(validationOutcome.name) && {
-				appealId,
+				appealId: childAppealId || appealId,
 				incompleteReasons,
 				timetable: timetable
 					? {
@@ -118,7 +119,7 @@ const updateLPAQuestionnaireValidationOutcome = async (
 		// Now keep linked enforcement notice children in sync with their parent
 		for (const childAppeal of childAppeals) {
 			if (typeof childAppeal?.lpaQuestionnaire?.id === 'number') {
-				await updateLPAQuestionnaireOutcome(childAppeal.lpaQuestionnaire.id);
+				await updateLPAQuestionnaireOutcome(childAppeal.lpaQuestionnaire.id, childAppeal.id);
 			}
 		}
 	}
