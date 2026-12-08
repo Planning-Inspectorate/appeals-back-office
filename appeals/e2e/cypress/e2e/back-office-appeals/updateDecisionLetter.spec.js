@@ -42,7 +42,7 @@ describe('Update Decision Letter', () => {
 			caseDetailsPage.inputCorrectionNotice('Test Correction Notice');
 			caseDetailsPage.clickButtonByText('Continue');
 			//Verify CYA
-			caseDetailsPage.verifyCheckYourAnswers('Decision letter', 'test.pdf'); // same as original pdf file mame
+			caseDetailsPage.verifyCheckYourAnswers('Decision letter', 'test-2.pdf');
 			caseDetailsPage.verifyCheckYourAnswers('Correction notice', 'Test Correction Notice');
 			caseDetailsPage.clickButtonByText('Update decision letter');
 			//Notify
@@ -57,16 +57,16 @@ describe('Update Decision Letter', () => {
 				}
 			];
 
-			cy.checkNotifySent(caseObj, expectedNotifies);
 			//Verify Appeal Decision Page
 			caseDetailsPage.validateBannerMessage('Success', 'Decision letter updated');
+			cy.checkNotifySent(caseObj, expectedNotifies);
 			caseDetailsPage.verifyCheckYourAnswers('Decision issue date', formattedDate.date);
 			caseDetailsPage.clickBackLink();
 			caseDetailsPage.checkDecisionOutcome(`Decision issued on ${formattedDate.date}`);
 			//verify Case History
 			caseDetailsPage.clickViewCaseHistory();
 			caseHistoryPage.verifyCaseHistoryValue('Correction notice added: Test Correction Notice');
-			caseHistoryPage.verifyCaseHistoryValue('Decision letter test.pdf updated');
+			caseHistoryPage.verifyCaseHistoryValue('Decision letter test-2.pdf updated');
 		});
 	});
 });

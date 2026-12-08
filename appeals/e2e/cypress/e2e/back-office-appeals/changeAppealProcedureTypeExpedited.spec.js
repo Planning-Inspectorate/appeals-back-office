@@ -174,7 +174,7 @@ describe('Change appeal procedure type - Expedited', () => {
 							{
 								...DEFAULT_OVERVIEW_DETAILS,
 								relatedAppeals: 'No',
-								appealProcedure: 'Written representations (Part 2)'
+								appealProcedure: 'Written representations (part 2)'
 							},
 							false
 						);
@@ -216,7 +216,7 @@ describe('Change appeal procedure type - Expedited', () => {
 				procedureTypePage.verifyHeader(procedureTypeCaption(caseObj.reference));
 				procedureTypePage.verifyProcedureTypeOptionVisible('writtenPart2');
 
-				procedureTypePage.selectProcedureType('Written representations (Part 2)');
+				procedureTypePage.selectProcedureType('Written representations (part 2)');
 
 				cy.get('#lpa-questionnaire-due-date-day').should('not.exist');
 

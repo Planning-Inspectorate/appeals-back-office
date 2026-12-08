@@ -50,9 +50,7 @@ describe('Create Test Data', () => {
 			caseDetailsPage.clickButtonByText('Confirm and share document');
 			caseDetailsPage.validateBannerMessage('Success', 'Document shared');
 			caseDetailsPage.clickViewCaseHistory();
-			caseHistoryPage.verifyCaseHistoryValue(
-				'Document test.pdf uploaded (version 1, no redaction required)'
-			);
+			caseHistoryPage.verifyCaseHistoryValue('Hearing documents uploaded');
 		});
 	});
 
@@ -80,9 +78,7 @@ describe('Create Test Data', () => {
 			caseDetailsPage.clickButtonByText('Confirm and share document');
 			caseDetailsPage.validateBannerMessage('Success', 'Document shared');
 			caseDetailsPage.clickViewCaseHistory();
-			caseHistoryPage.verifyCaseHistoryValue(
-				'Document test.pdf uploaded (version 1, no redaction required)'
-			);
+			caseHistoryPage.verifyCaseHistoryValue('Inquiry documents uploaded');
 		});
 	});
 
@@ -110,9 +106,7 @@ describe('Create Test Data', () => {
 			caseDetailsPage.clickButtonByText('Confirm and share document');
 			caseDetailsPage.validateBannerMessage('Success', 'Document shared');
 			caseDetailsPage.clickViewCaseHistory();
-			caseHistoryPage.verifyCaseHistoryValue(
-				'Document test.pdf uploaded (version 1, no redaction required)'
-			);
+			caseHistoryPage.verifyCaseHistoryValue('Inquiry event documents uploaded');
 		});
 	});
 
@@ -140,9 +134,7 @@ describe('Create Test Data', () => {
 			caseDetailsPage.clickButtonByText('Confirm and share document');
 			caseDetailsPage.validateBannerMessage('Success', 'Document shared');
 			caseDetailsPage.clickViewCaseHistory();
-			caseHistoryPage.verifyCaseHistoryValue(
-				'Document test.pdf uploaded (version 1, no redaction required)'
-			);
+			caseHistoryPage.verifyCaseHistoryValue('Supporting documents uploaded');
 		});
 	});
 });
