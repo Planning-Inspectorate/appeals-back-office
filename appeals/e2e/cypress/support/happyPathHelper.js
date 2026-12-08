@@ -80,9 +80,6 @@ export const happyPathHelper = {
 		caseDetailsPage.selectRadioButtonByValue('No');
 		caseDetailsPage.clickButtonByText('Continue');
 
-		/*caseDetailsPage.selectRadioButtonByValue('No');
-		caseDetailsPage.clickButtonByText('Continue');*/
-
 		dateTimeSection.enterValidDate(dueDate);
 		caseDetailsPage.clickButtonByText('Continue');
 		caseDetailsPage.clickButtonByText('Mark appeal as valid');
