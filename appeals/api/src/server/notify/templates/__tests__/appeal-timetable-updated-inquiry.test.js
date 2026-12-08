@@ -20,6 +20,8 @@ describe('appeal-timetable-updated-inquiry.content.md', () => {
 				statement_of_common_ground_due_date: '24 January 2025',
 				proof_of_evidence_and_witnesses_due_date: '26 January 2025',
 				planning_obligation_due_date: '23 January 2025',
+				planning_obligation_url:
+					'https://www.gov.uk/guidance/planning-appeals-procedural-guide-for-appeals-relating-to-applications-dated-on-or-after-1-april-2026#planning-obligations',
 				case_management_conference_due_date: '27 January 2025',
 				team_email_address: 'caseofficers@planninginspectorate.gov.uk'
 			}
@@ -53,6 +55,8 @@ describe('appeal-timetable-updated-inquiry.content.md', () => {
 			'',
 			'## Planning obligation',
 			'Due by 23 January 2025.',
+			'[Find out more about planning obligation](https://www.gov.uk/guidance/planning-appeals-procedural-guide-for-appeals-relating-to-applications-dated-on-or-after-1-april-2026#planning-obligations).',
+			'',
 			'',
 			'## Case management conference',
 			'Due by 27 January 2025.',
