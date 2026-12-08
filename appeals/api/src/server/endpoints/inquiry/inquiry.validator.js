@@ -16,8 +16,27 @@ import {
 	LENGTH_8,
 	UK_POSTCODE_REGEX
 } from '@pins/appeals/constants/support.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { composeMiddleware } from '@pins/express';
 import { body, check } from 'express-validator';
+
+/**
+ * @param {any} value
+ * @param {{ req: any }} meta
+ * @returns {boolean}
+ */
+const shouldValidateStartCaseDueDate = (value, { req }) => {
+	const isGeneric = isGenericAppealType(req.appeal?.appealType?.type);
+	if (isGeneric) {
+		return Boolean(value);
+	}
+	return Boolean(req.body.isStartCase);
+};
+
+export const postInquiryParamsValidator = composeMiddleware(
+	validateIdParameter('appealId'),
+	validationErrorHandler
+);
 
 export const getInquiryValidator = composeMiddleware(
 	validateIdParameter('appealId'),
@@ -34,27 +53,27 @@ export const postInquiryValidator = composeMiddleware(
 		.isISO8601()
 		.withMessage('startDate must be a valid date'),
 	body('lpaQuestionnaireDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('lpaQuestionnaireDueDate must be a valid date'),
 	body('statementDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('statementDueDate must be a valid date'),
 	body('ipCommentsDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('ipCommentsDueDate must be a valid date'),
 	body('statementOfCommonGroundDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('statementOfCommonGroundDueDate must be a valid date'),
 	body('proofOfEvidenceAndWitnessesDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('proofOfEvidenceAndWitnessesDueDate must be a valid date'),
 	body('caseManagementConferenceDueDate')
-		.if((_, { req }) => req.body.isStartCase)
+		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('caseManagementConferenceDueDate must be a valid date'),
 	body('finalCommentsDueDate')

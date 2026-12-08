@@ -7,7 +7,10 @@ import { createTestEnvironment } from '#testing/index.js';
 import { jest } from '@jest/globals';
 import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
-import { APPEAL_TYPE_OF_PLANNING_APPLICATION } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_PROCEDURE,
+	APPEAL_TYPE_OF_PLANNING_APPLICATION
+} from '@planning-inspectorate/data-model';
 import nock from 'nock';
 import supertest from 'supertest';
 
@@ -1232,7 +1235,7 @@ describe('start-case', () => {
 	describe('Timetable for generic appeals', () => {
 		const genericAppeal = {
 			...appealDataWithoutStartDate,
-			appealType: 'Tree preservation order'
+			appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
 		};
 
 		describe('GET /start-case/timetable', () => {
@@ -1455,6 +1458,244 @@ describe('start-case', () => {
 				expect(requestBody.timetable).toEqual({
 					lpaQuestionnaireDueDate: '2026-03-27T00:00:00.000Z'
 				});
+			});
+
+			it('should display hearing event answers and timetable dates on check your answers for generic hearing flow', async () => {
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/select-procedure')
+					.send({ appealProcedure: APPEAL_CASE_PROCEDURE.HEARING });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/hearing')
+					.send({ dateKnown: 'yes' });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/start-case/hearing/date').send({
+					'hearing-date-day': '15',
+					'hearing-date-month': '06',
+					'hearing-date-year': '2027',
+					'hearing-time-hour': '10',
+					'hearing-time-minute': '30'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/start-case/hearing/estimation').send({
+					hearingEstimationYesNo: 'yes',
+					hearingEstimationDays: '3'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				nock('http://test/')
+					.post('/appeals/validate-business-date')
+					.times(2)
+					.reply(200, { result: true });
+				await request.post('/appeals-service/appeal-details/1/start-case/timetable').send({
+					'lpa-questionnaire-due-date-day': '27',
+					'lpa-questionnaire-due-date-month': '03',
+					'lpa-questionnaire-due-date-year': '2026',
+					'lpa-statement-due-date-day': '10',
+					'lpa-statement-due-date-month': '04',
+					'lpa-statement-due-date-year': '2026'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				const response = await request.get(
+					'/appeals-service/appeal-details/1/start-case/select-procedure/check-and-confirm'
+				);
+
+				expect(response.statusCode).toBe(200);
+				const parsed = parseHtml(response.text, { skipPrettyPrint: true });
+				const html = parsed.innerHTML;
+
+				expect(parsed.querySelectorAll('dl.govuk-summary-list')).toHaveLength(1);
+				expect(html).toContain('Appeal procedure');
+				expect(html).toContain('Hearing');
+				expect(html).toContain('Do you know the date and time of the hearing?');
+				expect(html).toContain('Hearing date');
+				expect(html).toContain('15 June 2027');
+				expect(html).toContain('Hearing time');
+				expect(html).toContain('10:30am');
+				expect(html).toContain('Do you know the expected number of days to carry out the hearing?');
+				expect(html).toContain('Expected number of days to carry out the hearing');
+				expect(html).toContain('> 3</dd>');
+
+				expect(html).toContain('LPA questionnaire due');
+				expect(html).toContain('27 March 2026');
+				expect(html).toContain('Statements due');
+				expect(html).toContain('10 April 2026');
+				expect(html).toContain('Interested party comments due');
+				expect(html).toContain('Final comments due');
+				expect(html).toContain('Statement of common ground due');
+				expect(html).toContain('Planning obligation due');
+				expect(html).toContain('Proof of evidence and witnesses due');
+				expect(html).toContain('Case management conference due');
+				expect(html).toContain('Not provided');
+			});
+
+			it('should omit hearing date, time and days when user answered no in generic hearing flow', async () => {
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/select-procedure')
+					.send({ appealProcedure: APPEAL_CASE_PROCEDURE.HEARING });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/hearing')
+					.send({ dateKnown: 'no' });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/start-case/hearing/estimation').send({
+					hearingEstimationYesNo: 'no'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/start-case/timetable').send({});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				const response = await request.get(
+					'/appeals-service/appeal-details/1/start-case/select-procedure/check-and-confirm'
+				);
+
+				expect(response.statusCode).toBe(200);
+				const parsed = parseHtml(response.text, { skipPrettyPrint: true });
+				const html = parsed.innerHTML;
+
+				expect(parsed.querySelectorAll('dl.govuk-summary-list')).toHaveLength(1);
+				expect(html).toContain('Do you know the date and time of the hearing?');
+				expect(html).toContain('Do you know the expected number of days to carry out the hearing?');
+				expect(html).not.toContain('Hearing date');
+				expect(html).not.toContain('Hearing time');
+				expect(html).not.toContain('Expected number of days to carry out the hearing');
+			});
+
+			it('should display inquiry event answers and timetable dates on check your answers for generic inquiry flow', async () => {
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/select-procedure')
+					.send({ appealProcedure: APPEAL_CASE_PROCEDURE.INQUIRY });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				nock('http://test/').post('/appeals/validate-business-date').reply(200, { result: true });
+				await request.post('/appeals-service/appeal-details/1/inquiry/setup/date').send({
+					'inquiry-date-day': '20',
+					'inquiry-date-month': '07',
+					'inquiry-date-year': '2027',
+					'inquiry-time-hour': '09',
+					'inquiry-time-minute': '30'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/inquiry/setup/estimation').send({
+					inquiryEstimationYesNo: 'yes',
+					inquiryEstimationDays: '4'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/inquiry/setup/address')
+					.send({ addressKnown: 'no' });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				nock('http://test/').post('/appeals/validate-business-date').reply(200, { result: true });
+				await request.post('/appeals-service/appeal-details/1/start-case/timetable').send({
+					'case-management-conference-due-date-day': '15',
+					'case-management-conference-due-date-month': '05',
+					'case-management-conference-due-date-year': '2027'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				const response = await request.get(
+					'/appeals-service/appeal-details/1/start-case/select-procedure/check-and-confirm'
+				);
+
+				expect(response.statusCode).toBe(200);
+				const parsed = parseHtml(response.text, { skipPrettyPrint: true });
+				const html = parsed.innerHTML;
+
+				expect(parsed.querySelectorAll('dl.govuk-summary-list')).toHaveLength(1);
+				expect(html).toContain('Inquiry date');
+				expect(html).toContain('20 July 2027');
+				expect(html).toContain('Inquiry time');
+				expect(html).toContain('9:30am');
+				expect(html).toContain('4 days');
+				expect(html).toContain('Do you know the address of where the inquiry will take place?');
+				expect(html).toContain('Case management conference due');
+				expect(html).toContain('15 May 2027');
+			});
+
+			it('should persist inquiry details and timetable via POST /appeals/:id/inquiry when starting generic inquiry case', async () => {
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/start-case/select-procedure')
+					.send({ appealProcedure: APPEAL_CASE_PROCEDURE.INQUIRY });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				nock('http://test/').post('/appeals/validate-business-date').reply(200, { result: true });
+				await request.post('/appeals-service/appeal-details/1/inquiry/setup/date').send({
+					'inquiry-date-day': '20',
+					'inquiry-date-month': '07',
+					'inquiry-date-year': '2027',
+					'inquiry-time-hour': '09',
+					'inquiry-time-minute': '30'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/inquiry/setup/estimation').send({
+					inquiryEstimationYesNo: 'yes',
+					inquiryEstimationDays: '4'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request
+					.post('/appeals-service/appeal-details/1/inquiry/setup/address')
+					.send({ addressKnown: 'yes' });
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				await request.post('/appeals-service/appeal-details/1/inquiry/setup/address-details').send({
+					addressLine1: '10 Downing Street',
+					town: 'London',
+					postCode: 'SW1A 2AA'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+				nock('http://test/').post('/appeals/validate-business-date').reply(200, { result: true });
+				await request.post('/appeals-service/appeal-details/1/start-case/timetable').send({
+					'lpa-statement-due-date-day': '15',
+					'lpa-statement-due-date-month': '05',
+					'lpa-statement-due-date-year': '2027'
+				});
+
+				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
+
+				/** @type {any} */
+				let inquiryBody;
+				const mockInquiryApi = nock('http://test/')
+					.post('/appeals/1/inquiry', (body) => {
+						inquiryBody = body;
+						return true;
+					})
+					.reply(201, { appealId: 1 });
+
+				const response = await request.post(
+					'/appeals-service/appeal-details/1/start-case/select-procedure/check-and-confirm'
+				);
+
+				expect(response.statusCode).toBe(302);
+				expect(response.text).toBe('Found. Redirecting to /appeals-service/appeal-details/1');
+				expect(mockInquiryApi.isDone()).toBe(true);
+				expect(inquiryBody).toMatchObject({
+					isStartCase: true,
+					estimatedDays: '4',
+					statementDueDate: '2027-05-15T00:00:00.000Z',
+					address: {
+						addressLine1: '10 Downing Street',
+						town: 'London',
+						postcode: 'SW1A 2AA'
+					}
+				});
+				expect(inquiryBody.inquiryStartTime).toContain('2027-07-20');
 			});
 		});
 	});

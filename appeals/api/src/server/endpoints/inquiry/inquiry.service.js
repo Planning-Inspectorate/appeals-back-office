@@ -12,7 +12,6 @@ import { EVENT_TYPE, PROCEDURE_TYPE_ID_MAP } from '@pins/appeals/constants/commo
 import {
 	AUDIT_TRAIL_SYSTEM_UUID,
 	ERROR_FAILED_TO_SAVE_DATA,
-	ERROR_NO_RECIPIENT_EMAIL,
 	ERROR_NOT_FOUND
 } from '@pins/appeals/constants/support.js';
 import {
@@ -185,10 +184,6 @@ const sendInquiryNotifications = async (
 	const appellantEmail = appeal.agent?.email ?? appeal.appellant?.email;
 	const lpaEmail = appeal.lpa?.email;
 
-	if (!appellantEmail || !lpaEmail) {
-		throw new Error(ERROR_NO_RECIPIENT_EMAIL);
-	}
-
 	const recipients = [
 		{ email: appellantEmail, isLpa: false },
 		{ email: lpaEmail, isLpa: true }
@@ -202,27 +197,29 @@ const sendInquiryNotifications = async (
 		});
 	}
 
-	recipients.forEach(async (item) => {
-		let individualTemplateName;
-		if (recipientAppendix) {
-			individualTemplateName = templateName + (item.isLpa ? '-lpa' : '-appellant');
-		} else {
-			individualTemplateName = templateName;
-		}
-		await notifySend({
-			notifyClient,
-			templateName: individualTemplateName,
-			personalisation: {
-				appeal_reference_number: appeal.reference,
-				site_address: appeal.address ? formatAddressSingleLine(appeal.address) : '',
-				lpa_reference: appeal.applicationReference ?? '',
-				...(enforcementReference && { enforcement_reference: enforcementReference }),
-				is_lpa: item.isLpa,
-				...personalisation
-			},
-			recipientEmail: item.email
-		});
-	});
+	await Promise.all(
+		recipients.map(async (item) => {
+			let individualTemplateName;
+			if (recipientAppendix) {
+				individualTemplateName = templateName + (item.isLpa ? '-lpa' : '-appellant');
+			} else {
+				individualTemplateName = templateName;
+			}
+			await notifySend({
+				notifyClient,
+				templateName: individualTemplateName,
+				personalisation: {
+					appeal_reference_number: appeal.reference,
+					site_address: appeal.address ? formatAddressSingleLine(appeal.address) : '',
+					lpa_reference: appeal.applicationReference ?? '',
+					...(enforcementReference && { enforcement_reference: enforcementReference }),
+					is_lpa: item.isLpa,
+					...personalisation
+				},
+				recipientEmail: item.email
+			});
+		})
+	);
 };
 
 /**

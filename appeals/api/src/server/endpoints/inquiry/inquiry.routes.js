@@ -7,6 +7,7 @@ import {
 	deleteInquiryDateValidator,
 	deleteInquiryParamsValidator,
 	patchInquiryValidator,
+	postInquiryParamsValidator,
 	postInquiryValidator
 } from './inquiry.validator.js';
 
@@ -36,7 +37,7 @@ router.post(
         #swagger.responses[400] = {}
         #swagger.responses[404] = {}
 	 */
-	postInquiryValidator,
+	postInquiryParamsValidator,
 	checkAppealExistsByIdAndAddPartialToRequest([
 		'appealStatus',
 		'appealType',
@@ -46,6 +47,7 @@ router.post(
 		'address',
 		'appealRule6Parties'
 	]),
+	postInquiryValidator,
 	asyncHandler(postInquiry)
 );
 

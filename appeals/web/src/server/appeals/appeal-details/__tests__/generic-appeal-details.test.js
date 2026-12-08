@@ -889,6 +889,35 @@ describe('generic appeal details', () => {
 			const setUpEventButton = html.querySelector('a.govuk-button[href*="/hearing/setup"]');
 			expect(setUpEventButton).not.toBeNull();
 			expect(setUpEventButton?.innerHTML.trim()).toBe('Set up hearing');
+			expect(html.querySelector('#site-visit-section')).toBeNull();
+		});
+
+		it('should hide site visit section when generic appeal procedure is inquiry', async () => {
+			const inquiryData = {
+				...genericAppealData,
+				appealStatus: APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE,
+				startedAt: '2026-10-05T00:00:00.000Z',
+				procedureType: PROCEDURE_TYPE_KEY.INQUIRY,
+				inquiry: null,
+				appealTimetable: {}
+			};
+
+			nock.cleanAll();
+			installMockApi();
+
+			nock('http://test/').get('/appeals/999/page-details').reply(200, inquiryData).persist();
+			nock('http://test/').get('/appeals/999').query(true).reply(200, inquiryData).persist();
+			nock('http://test/')
+				.get('/appeals/999/exists')
+				.reply(200, { id: 999, appealId: 999, appealReference: inquiryData.appealReference })
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			expect(html.querySelector('#site-visit-section')).toBeNull();
 		});
 	});
 
