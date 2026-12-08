@@ -24,6 +24,8 @@ Due by {{proof_of_evidence_and_witnesses_due_date}}.
 {% if planning_obligation_due_date -%}
 ## Planning obligation
 Due by {{planning_obligation_due_date}}.
+[Find out more about planning obligation]({{planning_obligation_url}}).
+
 
 {% endif -%}
 ## Case management conference

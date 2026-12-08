@@ -775,7 +775,16 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 	};
 
 	const enforcementReference = await getEnforcementReference(appeal);
-
+	const planningObligationDueDate = optionalDate(
+		displayPlanningObligation(
+			appeal.appealType?.type ?? undefined,
+			appeal.procedureType?.key ?? undefined,
+			appeal.appellantCase?.planningObligation ?? undefined
+		) &&
+			// @ts-ignore
+			(processedBody['planningObligationDueDate'] ||
+				appeal.appealTimetable?.planningObligationDueDate)
+	);
 	const personalisation = {
 		appeal_reference_number: appeal.reference,
 		lpa_reference: appeal.applicationReference || '',
@@ -825,17 +834,11 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 			processedBody['proofOfEvidenceAndWitnessesDueDate'] ||
 				appeal.appealTimetable?.proofOfEvidenceAndWitnessesDueDate
 		),
-		// @ts-ignore
-		planning_obligation_due_date: optionalDate(
-			displayPlanningObligation(
-				appeal.appealType?.type ?? undefined,
-				appeal.procedureType?.key ?? undefined,
-				appeal.appellantCase?.planningObligation ?? undefined
-			) &&
-				// @ts-ignore
-				(processedBody['planningObligationDueDate'] ||
-					appeal.appealTimetable?.planningObligationDueDate)
-		),
+		planning_obligation_due_date: planningObligationDueDate,
+		...(planningObligationDueDate && {
+			planning_obligation_url:
+				'https://www.gov.uk/guidance/planning-appeals-procedural-guide-for-appeals-relating-to-applications-dated-on-or-after-1-april-2026#planning-obligations'
+		}),
 		// @ts-ignore
 		case_management_conference_due_date: optionalDate(
 			// @ts-ignore
