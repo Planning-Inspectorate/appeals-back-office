@@ -158,7 +158,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 		});
 	});
 
-	it.only(`Completes an unLinked Enforcement Appeal to decision`, () => {
+	it(`Completes an unLinked Enforcement Appeal to decision`, () => {
 		cy.createCase({
 			...appealsApiRequests.enforcementLinkedSubmission.casedata
 		}).then((caseObj) => {
