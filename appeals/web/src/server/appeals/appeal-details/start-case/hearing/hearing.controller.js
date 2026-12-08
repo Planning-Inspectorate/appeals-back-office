@@ -36,7 +36,10 @@ import { dateKnownPage, estimationPage } from './hearing.mapper.js';
  */
 const getBackLinkUrl = (request, prevPagePath) => {
 	const baseUrl = `/appeals-service/appeal-details/${request.currentAppeal.appealId}/start-case`;
-	return isAtEditEntrypoint(request) ? `${baseUrl}/hearing/confirm` : `${baseUrl}/${prevPagePath}`;
+	const confirmPath = isGenericAppealType(request.currentAppeal.appealType)
+		? `${baseUrl}/select-procedure/check-and-confirm`
+		: `${baseUrl}/hearing/confirm`;
+	return isAtEditEntrypoint(request) ? confirmPath : `${baseUrl}/${prevPagePath}`;
 };
 
 /**

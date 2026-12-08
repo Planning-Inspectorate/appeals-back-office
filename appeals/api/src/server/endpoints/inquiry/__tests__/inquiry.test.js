@@ -8,6 +8,7 @@ import {
 } from '#tests/appeals/mocks.js';
 import { azureAdUserId } from '#tests/shared/mocks.js';
 import { trimAppealType } from '#utils/string-utils.js';
+import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { ERROR_FAILED_TO_SAVE_DATA } from '@pins/appeals/constants/support.js';
 import { APPEAL_CASE_STATUS, APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 
@@ -983,7 +984,7 @@ describe('inquiry routes', () => {
 					appealType: {
 						id: 99,
 						shorthand: 'GEN',
-						type: 'Tree preservation order',
+						type: APPEAL_TYPE.TREE_PRESERVATION_ORDER,
 						key: APPEAL_CASE_TYPE.TPO,
 						suppressNotifications: true
 					}
@@ -1006,6 +1007,33 @@ describe('inquiry routes', () => {
 				);
 				expect(global.mockSendEmail).not.toHaveBeenCalled();
 				expect(databaseConnector.appealNotification.createMany).not.toHaveBeenCalled();
+			});
+
+			test('creates a generic appeal inquiry on start case with no timetable due dates', async () => {
+				databaseConnector.appeal.findUnique.mockResolvedValue({
+					...fullPlanningAppeal,
+					appellant: { ...fullPlanningAppeal.appellant, email: null },
+					agent: null,
+					appealType: {
+						id: 99,
+						shorthand: 'GEN',
+						type: APPEAL_TYPE.TREE_PRESERVATION_ORDER,
+						key: APPEAL_CASE_TYPE.TPO,
+						suppressNotifications: true
+					}
+				});
+
+				const response = await request
+					.post(`/appeals/${fullPlanningAppeal.id}/inquiry`)
+					.send({
+						inquiryStartTime: requestData.inquiryStartTime,
+						startDate: requestData.startDate,
+						estimatedDays: requestData.estimatedDays,
+						isStartCase: true
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(201);
 			});
 
 			test('creates a single inquiry with no address or inquiryEndTime', async () => {

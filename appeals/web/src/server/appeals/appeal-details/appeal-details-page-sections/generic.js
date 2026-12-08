@@ -3,7 +3,7 @@ import { isStatePassed } from '#lib/appeal-status.js';
 import { userHasPermission } from '#lib/mappers/index.js';
 import { isChildAppeal } from '#lib/mappers/utils/is-linked-appeal.js';
 import { isDefined } from '#lib/ts-utilities.js';
-import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
+import { APPEAL_CASE_PROCEDURE, APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import { getCaseContacts } from './common/case-contacts.js';
 import { getCaseManagement } from './common/case-management.js';
 import { getCaseOverview } from './common/case-overview.js';
@@ -24,7 +24,9 @@ export function generateAppealDetailsPageComponents(appealDetails, mappedData, s
 
 	const siteDetailsShouldBeHidden =
 		isChildAppeal(appealDetails) ||
-		!isStatePassed(appealDetails, APPEAL_CASE_STATUS.READY_TO_START);
+		!isStatePassed(appealDetails, APPEAL_CASE_STATUS.READY_TO_START) ||
+		appealDetails.procedureType?.toLowerCase() === APPEAL_CASE_PROCEDURE.HEARING ||
+		appealDetails.procedureType?.toLowerCase() === APPEAL_CASE_PROCEDURE.INQUIRY;
 
 	const siteDetails = siteDetailsShouldBeHidden ? [] : getSiteDetails(mappedData, appealDetails);
 
@@ -101,9 +103,9 @@ export function generateAppealDetailsPageComponents(appealDetails, mappedData, s
 	const pageComponents = [
 		caseOverview,
 		...(siteDetails ?? []),
-		caseTimetable[0],
 		...(caseHearing ? [caseHearing] : []),
 		...(caseInquiry ? [caseInquiry] : []),
+		caseTimetable[0],
 		caseDocumentation,
 		caseContacts,
 		...(caseTeam ? [caseTeam] : []),

@@ -128,6 +128,20 @@ const sessionValuesToDateTime = (sessionValues) => {
 
 /**
  * @param {import('@pins/express/types/express.js').Request} request
+ * @param {'setup' | 'change'} action
+ * @returns {string}
+ */
+const getInquiryCheckDetailsUrl = (request, action) => {
+	const { appealId, appealType, procedureType } = request.currentAppeal;
+	const isStartCase = procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY;
+	if (action === 'setup' && isStartCase && isGenericAppealType(appealType)) {
+		return `/appeals-service/appeal-details/${appealId}/start-case/select-procedure/check-and-confirm`;
+	}
+	return `/appeals-service/appeal-details/${appealId}/inquiry/${action}/check-details`;
+};
+
+/**
+ * @param {import('@pins/express/types/express.js').Request} request
  * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
  */
 export const getInquiryDate = async (request, response) => {
@@ -138,11 +152,7 @@ export const getInquiryDate = async (request, response) => {
 	);
 
 	const getBackLinkUrl = backLinkGenerator('setUpInquiry');
-	const backUrl = getBackLinkUrl(
-		request,
-		null,
-		`/appeals-service/appeal-details/${request.currentAppeal.appealId}/inquiry/setup/check-details`
-	);
+	const backUrl = getBackLinkUrl(request, null, getInquiryCheckDetailsUrl(request, 'setup'));
 
 	return renderInquiryDate(request, response, backUrl, sessionValuesToDateTime(sessionValues));
 };
@@ -268,7 +278,11 @@ export const renderInquiryEstimation = async (request, response, action, values)
 	const appealDetails = request.currentAppeal;
 
 	const baseUrl = `/appeals-service/appeal-details/${appealDetails.appealId}/inquiry/${action}`;
-	const backUrl = getBackLinkUrl(request, `${baseUrl}/date`, `${baseUrl}/check-details`);
+	const backUrl = getBackLinkUrl(
+		request,
+		`${baseUrl}/date`,
+		getInquiryCheckDetailsUrl(request, action)
+	);
 
 	const mappedPageContent = inquiryEstimationPage(appealDetails, action, backUrl, errors, values);
 
@@ -348,7 +362,11 @@ export const renderInquiryAddress = async (request, response, action, values = {
 	const appealDetails = request.currentAppeal;
 
 	const baseUrl = `/appeals-service/appeal-details/${appealDetails.appealId}/inquiry/${action}`;
-	const backUrl = getBackLinkUrl(request, `${baseUrl}/estimation`, `${baseUrl}/check-details`);
+	const backUrl = getBackLinkUrl(
+		request,
+		`${baseUrl}/estimation`,
+		getInquiryCheckDetailsUrl(request, action)
+	);
 
 	const mappedPageContent = addressKnownPage(appealDetails, backUrl, values);
 
@@ -382,6 +400,7 @@ export const postInquiryAddress = async (request, response) => {
 
 	if (isStartCase) {
 		if (isGenericAppealType(request.currentAppeal.appealType)) {
+			applyEditsForAppeal(request, 'setUpInquiry', appealId);
 			return response.redirect(
 				preserveQueryString(
 					request,
@@ -429,7 +448,11 @@ export const renderInquiryAddressDetails = async (request, response, values, act
 	const { currentAppeal, errors } = request;
 
 	const baseUrl = `/appeals-service/appeal-details/${currentAppeal.appealId}/inquiry/${action}`;
-	const backUrl = getBackLinkUrl(request, `${baseUrl}/address`, `${baseUrl}/check-details`);
+	const backUrl = getBackLinkUrl(
+		request,
+		`${baseUrl}/address`,
+		getInquiryCheckDetailsUrl(request, action)
+	);
 
 	const mappedPageContent = addressDetailsPage(currentAppeal, backUrl, values, errors);
 
@@ -457,6 +480,7 @@ export const postInquiryAddressDetails = async (request, response) => {
 	}
 
 	if (isGenericAppealType(request.currentAppeal.appealType)) {
+		applyEditsForAppeal(request, 'setUpInquiry', appealId);
 		return response.redirect(
 			preserveQueryString(
 				request,

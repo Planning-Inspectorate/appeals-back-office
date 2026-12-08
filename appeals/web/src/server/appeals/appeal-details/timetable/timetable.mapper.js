@@ -140,6 +140,18 @@ export const getIdText = (timetableType) => {
 	}
 };
 
+/** @type {AppealTimetableType[]} */
+export const GENERIC_TIMETABLE_TYPES = [
+	'lpaQuestionnaireDueDate',
+	'lpaStatementDueDate',
+	'ipCommentsDueDate',
+	'finalCommentsDueDate',
+	'statementOfCommonGroundDueDate',
+	'planningObligationDueDate',
+	'proofOfEvidenceAndWitnessesDueDate',
+	'caseManagementConferenceDueDate'
+];
+
 /**
  * @param {Appeal} appeal
  * @param {AppellantCase} appellantCase
@@ -150,16 +162,7 @@ export const getAppealTimetableTypes = (appeal, appellantCase) => {
 	let validAppealTimetableType;
 
 	if (isGenericAppealType(appeal.appealType)) {
-		return [
-			'lpaQuestionnaireDueDate',
-			'lpaStatementDueDate',
-			'ipCommentsDueDate',
-			'finalCommentsDueDate',
-			'statementOfCommonGroundDueDate',
-			'planningObligationDueDate',
-			'proofOfEvidenceAndWitnessesDueDate',
-			'caseManagementConferenceDueDate'
-		];
+		return GENERIC_TIMETABLE_TYPES;
 	}
 
 	const caseType = appealTypeToAppealCaseTypeMapper(appeal.appealType);

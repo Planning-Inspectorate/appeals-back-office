@@ -33,8 +33,14 @@ import {
 } from '@pins/appeals/utils/appeal-type-checks.js';
 import { recalculateDateIfNotBusinessDay } from '@pins/appeals/utils/business-days.js';
 import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
+import { pick } from 'lodash-es';
 import { getAppellantCaseFromAppealId } from '../appellant-case/appellant-case.service.js';
-import { getIdText, mapEditTimetablePage } from '../timetable/timetable.mapper.js';
+import { createInquiry } from '../inquiry/setup/set-up-inquiry.service.js';
+import {
+	GENERIC_TIMETABLE_TYPES,
+	getIdText,
+	mapEditTimetablePage
+} from '../timetable/timetable.mapper.js';
 import { buildSessionDate } from '../timetable/timetable.validators.js';
 import {
 	changeDatePage,
@@ -357,12 +363,14 @@ const renderConfirmProcedure = async (request, response) => {
 	} = request;
 
 	const sessionValues = getSessionValuesForAppeal(request, 'startCaseAppealProcedure', appealId);
+	const inquirySessionValues = getSessionValuesForAppeal(request, 'setUpInquiry', appealId);
 
 	if (!sessionValues?.appealProcedure) {
 		return response.status(500).render('app/500.njk');
 	}
 
 	clearEditsForAppeal(request, 'startCaseAppealProcedure', appealId);
+	clearEditsForAppeal(request, 'setUpInquiry', appealId);
 
 	const showEmailPreviews = isAnyEnforcementAppealType(appealType);
 
@@ -398,7 +406,9 @@ const renderConfirmProcedure = async (request, response) => {
 		appealReference,
 		sessionValues?.appealProcedure,
 		appealType,
-		emailPreviews
+		emailPreviews,
+		sessionValues,
+		inquirySessionValues
 	);
 
 	return response.render('patterns/change-page.pattern.njk', {
@@ -442,16 +452,76 @@ export const postConfirmProcedure = async (request, response) => {
 		const inspectorName = await getInspectorFormattedEmailName(inspector, request);
 		const timetable = /** @type {any} */ (sessionValues)?.timetable;
 
-		await startCaseService.setStartDate(
-			request.apiClient,
-			appealId,
-			getTodaysISOString(),
-			sessionValues?.appealProcedure,
-			hearingStartTime,
-			hearingEstimatedDays,
-			inspectorName,
-			timetable
-		);
+		if (isGeneric && sessionValues.appealProcedure === APPEAL_CASE_PROCEDURE.INQUIRY) {
+			const inquirySessionValues = getSessionValuesForAppeal(request, 'setUpInquiry', appealId);
+			const inquiryStartTime = dayMonthYearHourMinuteToISOString({
+				day: inquirySessionValues['inquiry-date-day'],
+				month: inquirySessionValues['inquiry-date-month'],
+				year: inquirySessionValues['inquiry-date-year'],
+				hour: inquirySessionValues['inquiry-time-hour'],
+				minute: inquirySessionValues['inquiry-time-minute']
+			});
+
+			const submittedAddress =
+				inquirySessionValues.addressKnown === 'yes'
+					? {
+							address: {
+								...pick(inquirySessionValues, ['addressLine1', 'addressLine2', 'town', 'county']),
+								postcode: inquirySessionValues['postCode']
+							}
+						}
+					: {};
+
+			const inquiryRequest = {
+				inquiryStartTime,
+				...submittedAddress,
+				...(inquirySessionValues.inquiryEstimationYesNo === 'yes' && {
+					estimatedDays: inquirySessionValues.inquiryEstimationDays
+				}),
+				...(timetable?.lpaQuestionnaireDueDate && {
+					lpaQuestionnaireDueDate: timetable.lpaQuestionnaireDueDate
+				}),
+				...(timetable?.lpaStatementDueDate && {
+					statementDueDate: timetable.lpaStatementDueDate
+				}),
+				...(timetable?.ipCommentsDueDate && {
+					ipCommentsDueDate: timetable.ipCommentsDueDate
+				}),
+				...(timetable?.finalCommentsDueDate && {
+					finalCommentsDueDate: timetable.finalCommentsDueDate
+				}),
+				...(timetable?.statementOfCommonGroundDueDate && {
+					statementOfCommonGroundDueDate: timetable.statementOfCommonGroundDueDate
+				}),
+				...(timetable?.planningObligationDueDate && {
+					planningObligationDueDate: timetable.planningObligationDueDate
+				}),
+				...(timetable?.proofOfEvidenceAndWitnessesDueDate && {
+					proofOfEvidenceAndWitnessesDueDate: timetable.proofOfEvidenceAndWitnessesDueDate
+				}),
+				...(timetable?.caseManagementConferenceDueDate && {
+					caseManagementConferenceDueDate: timetable.caseManagementConferenceDueDate
+				}),
+				startDate: getTodaysISOString(),
+				isStartCase: true,
+				inspectorName
+			};
+
+			// @ts-ignore
+			await createInquiry(request, inquiryRequest);
+			delete request.session['setUpInquiry']?.[appealId];
+		} else {
+			await startCaseService.setStartDate(
+				request.apiClient,
+				appealId,
+				getTodaysISOString(),
+				sessionValues?.appealProcedure,
+				hearingStartTime,
+				hearingEstimatedDays,
+				inspectorName,
+				timetable
+			);
+		}
 
 		addNotificationBannerToSession({
 			session: request.session,
@@ -539,25 +609,15 @@ export const postStartCaseTimetable = async (request, response) => {
 
 	const { appealId } = request.currentAppeal;
 
+	applyEditsForAppeal(request, 'startCaseAppealProcedure', appealId);
+
 	request.session.startCaseAppealProcedure = request.session.startCaseAppealProcedure || {};
 	request.session.startCaseAppealProcedure[appealId] =
 		request.session.startCaseAppealProcedure[appealId] || {};
 
 	/** @type {Record<string, string>} */
 	const timetable = {};
-	/** @type {import('../timetable/timetable.mapper.js').AppealTimetableType[]} */
-	const timetableTypes = [
-		'lpaQuestionnaireDueDate',
-		'lpaStatementDueDate',
-		'ipCommentsDueDate',
-		'finalCommentsDueDate',
-		'statementOfCommonGroundDueDate',
-		'planningObligationDueDate',
-		'proofOfEvidenceAndWitnessesDueDate',
-		'caseManagementConferenceDueDate'
-	];
-
-	timetableTypes.forEach((timetableType) => {
+	GENERIC_TIMETABLE_TYPES.forEach((timetableType) => {
 		const idText = getIdText(timetableType);
 		const dateStr = buildSessionDate(request, idText);
 		if (dateStr) {
