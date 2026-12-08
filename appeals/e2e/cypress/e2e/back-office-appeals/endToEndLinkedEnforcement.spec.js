@@ -70,7 +70,7 @@ describe('Progress Enforcement Appeal to Decision', () => {
 	let appeal;
 
 	afterEach(() => {
-		//cy.deleteAppeals(appeal);
+		cy.deleteAppeals(appeal);
 	});
 
 	it(`Completes a Linked Enforcement Appeal to decision`, () => {
