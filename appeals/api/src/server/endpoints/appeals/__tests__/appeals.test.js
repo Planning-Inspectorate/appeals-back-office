@@ -15,6 +15,7 @@ import {
 	ERROR_MUST_BE_VALID_APPEAL_STATE,
 	ERROR_PAGENUMBER_AND_PAGESIZE_ARE_REQUIRED
 } from '@pins/appeals/constants/support.js';
+import { EventType } from '@pins/event-client';
 import {
 	APPEAL_CASE_STATUS,
 	APPEAL_CASE_SUB_TYPE,
@@ -1424,6 +1425,7 @@ describe('POST /appeals', () => {
 				})
 			})
 		);
+		expect(global.mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(123, EventType.Create);
 	});
 
 	test('returns 400 when caseType is missing or invalid', async () => {
@@ -1493,6 +1495,7 @@ describe('POST /appeals', () => {
 				})
 			})
 		);
+		expect(global.mockBroadcasters.broadcastAppeal).toHaveBeenCalledWith(124, EventType.Create);
 	});
 
 	test('returns 400 when caseType is ENV and caseSubType is missing or invalid', async () => {

@@ -16,6 +16,7 @@ import {
 	fetchBankHolidaysForDivision,
 	getNumberOfBankHolidaysBetweenDates
 } from '@pins/appeals/utils/business-days.js';
+import { EventType } from '@pins/event-client';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import { addBusinessDays } from 'date-fns';
 import { compact, uniq, uniqBy } from 'lodash-es';
@@ -271,6 +272,8 @@ const createGenericAppeal = async ({ caseType, submissionDate, caseSubType }) =>
 
 			return updatedAppeal;
 		});
+
+		await broadcasters.broadcastAppeal(result.id, EventType.Create);
 
 		return {
 			appealId: result.id,

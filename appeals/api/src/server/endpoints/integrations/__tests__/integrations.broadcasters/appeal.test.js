@@ -183,7 +183,7 @@ describe('broadcastAppeal', () => {
 		}
 	);
 
-	it('skips broadcast for generic appeal when no inspector decision or costs decision exists', async () => {
+	it('broadcasts generic appeal when no inspector decision exists', async () => {
 		const testCase = structuredClone(householdAppeal);
 		testCase.reference = '6000001';
 		testCase.appealType = { key: APPEAL_CASE_TYPE.TPO };
@@ -191,26 +191,6 @@ describe('broadcastAppeal', () => {
 
 		// @ts-ignore
 		databaseConnector.appeal.findUnique.mockResolvedValue(testCase);
-		// @ts-ignore
-		databaseConnector.document.findFirst.mockResolvedValue(null);
-
-		const result = await broadcastAppeal(123);
-
-		expect(result).toBe(true);
-		// @ts-ignore
-		expect(global.mockSendEvents).not.toHaveBeenCalled();
-	});
-
-	it('broadcasts generic appeal when inspector decision is null but costs decision exists', async () => {
-		const testCase = structuredClone(householdAppeal);
-		testCase.reference = '6000001';
-		testCase.appealType = { key: APPEAL_CASE_TYPE.TPO };
-		testCase.inspectorDecision = null;
-
-		// @ts-ignore
-		databaseConnector.appeal.findUnique.mockResolvedValue(testCase);
-		// @ts-ignore
-		databaseConnector.document.findFirst.mockResolvedValue({ id: 1, guid: 'abc-123' });
 
 		await broadcastAppeal(123);
 

@@ -12,11 +12,7 @@ import {
 } from '@pins/appeals/constants/support.js';
 import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { EventType } from '@pins/event-client';
-import {
-	APPEAL_CASE_STAGE,
-	APPEAL_CASE_TYPE,
-	APPEAL_DOCUMENT_TYPE
-} from '@planning-inspectorate/data-model';
+import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import { schemas, validateFromSchema } from '../integrations.validators.js';
 
 /**
@@ -112,16 +108,6 @@ export const broadcastAppeal = async (appealId, updateType = EventType.Update) =
 		return false;
 	}
 
-	if (isGenericAppealType(appeal.appealType?.key) && !appeal.inspectorDecision) {
-		const costsDecisionExists = await hasCostsDecision(appealId);
-		if (!costsDecisionExists) {
-			pino.info(
-				`Skipping broadcast for generic appeal ${appealId} as no appeal or costs decision has been issued.`
-			);
-			return true;
-		}
-	}
-
 	// get first rep by type for representation submission dates
 	//@ts-ignore
 	appeal.representations = (
@@ -215,26 +201,3 @@ function getTopicForCaseType(caseType) {
 			return producers.boCaseDataS78;
 	}
 }
-
-/**
- * @param {number} appealId
- * @returns {Promise<boolean>}
- */
-const hasCostsDecision = async (appealId) => {
-	const costsDocument = await databaseConnector.document.findFirst({
-		where: {
-			caseId: appealId,
-			isDeleted: false,
-			folder: {
-				path: {
-					in: [
-						`${APPEAL_CASE_STAGE.COSTS}/${APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_DECISION_LETTER}`,
-						`${APPEAL_CASE_STAGE.COSTS}/${APPEAL_DOCUMENT_TYPE.LPA_COSTS_DECISION_LETTER}`
-					]
-				}
-			}
-		}
-	});
-
-	return Boolean(costsDocument);
-};
