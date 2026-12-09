@@ -154,6 +154,7 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 - **Appeal type:**
 - **Notify Subject Template:** [enforcement-appeal-invalid-appellant](../appeals/api/src/server/notify/templates/enforcement-appeal-invalid-appellant.subject.md)
 - **Notify Content Template:** [enforcement-appeal-invalid-appellant](../appeals/api/src/server/notify/templates/enforcement-appeal-invalid-appellant.content.md)
+- **GOV notify template:** [Appeal invalid enforcement (appellant) - GOV.UK notify](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/05da4e79-4fd0-47b2-8f9e-969d0f8f99f8)
 - **Trigger:**
 
 ### Appeal invalid - enforcement - lpa
@@ -161,6 +162,7 @@ these [Notify Templates](../appeals/api/src/server/notify/templates):
 - **Appeal type:**
 - **Notify Subject Template:** [enforcement-appeal-invalid-lpa](../appeals/api/src/server/notify/templates/enforcement-appeal-invalid-lpa.subject.md)
 - **Notify Content Template:** [enforcement-appeal-invalid-lpa](../appeals/api/src/server/notify/templates/enforcement-appeal-invalid-lpa.content.md)
+- **GOV notify template:** [LPA - Appeal invalid (enforcement) - GOV.UK notify](https://www.notifications.service.gov.uk/services/c46d894e-d10e-4c46-a467-019576cd906a/templates/d30679aa-2c09-4635-86f5-5b290b9f531e)
 - **Trigger:**
 
 ### Enforcement notice invalid - enforcement - appellant
