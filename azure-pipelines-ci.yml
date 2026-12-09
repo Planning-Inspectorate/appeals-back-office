@@ -322,6 +322,27 @@ extends:
                 NODE_EXTRA_CA_CERTS: $(Build.SourcesDirectory)/certificate.pem
                 TZ: Europe/London
               condition: eq(variables['runE2E'], 'true')
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '**/cypress/reports/junit/*.xml'
+              mergeTestResults: true
+              testRunTitle: 'Appeals E2E - ${{ parameters.Environment }}'
+            displayName: "Publish Test Results"
+          - template: steps/node_script.yml@templates
+            parameters:
+              displayName: "Generate HTML Report"
+              nodeVersion: 22
+              script: npm run cy:report:generate
+              workingDirectory: $(System.DefaultWorkingDirectory)/appeals/e2e
+              condition: always()
+          - task: PublishBuildArtifacts@1
+            condition: always()
+            inputs:
+              pathToPublish: 'appeals/e2e/cypress/reports/html'
+              artifactName: 'TestReport'
+            displayName: "Publish HTML Report"
           - task: PublishBuildArtifacts@1
             condition: failed()
             inputs:
