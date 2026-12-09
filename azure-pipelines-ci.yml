@@ -322,6 +322,7 @@ extends:
                 NODE_EXTRA_CA_CERTS: $(Build.SourcesDirectory)/certificate.pem
                 TZ: Europe/London
               condition: eq(variables['runE2E'], 'true')
+              displayName: 'Run Cypress Tests'
           - task: PublishTestResults@2
             condition: always()
             inputs:
@@ -336,7 +337,7 @@ extends:
               nodeVersion: 22
               script: npm run cy:report:generate
               workingDirectory: $(System.DefaultWorkingDirectory)/appeals/e2e
-              condition: always()
+            condition: always()
           - task: PublishBuildArtifacts@1
             condition: always()
             inputs:
