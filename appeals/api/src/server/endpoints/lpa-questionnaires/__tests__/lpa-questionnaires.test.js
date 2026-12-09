@@ -2386,7 +2386,7 @@ describe('lpa questionnaires routes', () => {
 					expect.objectContaining({
 						where: { appealId: parentAppeal.id },
 						update: expect.objectContaining({
-							lpaQuestionnaireDueDate: expect.any(String)
+							lpaQuestionnaireDueDate: '2099-07-15T23:00:00.000Z'
 						})
 					})
 				);
@@ -2397,7 +2397,7 @@ describe('lpa questionnaires routes', () => {
 					expect.objectContaining({
 						where: { appealId: 101 },
 						update: expect.objectContaining({
-							lpaQuestionnaireDueDate: expect.any(String)
+							lpaQuestionnaireDueDate: '2099-07-15T23:00:00.000Z'
 						})
 					})
 				);
@@ -2407,7 +2407,7 @@ describe('lpa questionnaires routes', () => {
 					expect.objectContaining({
 						where: { appealId: 102 },
 						update: expect.objectContaining({
-							lpaQuestionnaireDueDate: expect.any(String)
+							lpaQuestionnaireDueDate: '2099-07-15T23:00:00.000Z'
 						})
 					})
 				);
