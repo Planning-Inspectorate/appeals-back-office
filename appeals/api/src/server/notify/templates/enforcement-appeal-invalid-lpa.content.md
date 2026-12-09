@@ -19,11 +19,12 @@ Enforcement notice reference: {{enforcement_reference}}
 {% if ground_a_barred -%}
 
 # Ground (a) barred
-We cannot consider ground (a) because the enforcement notice was issued:
-- after the appellant made a related planning application
-- within 2 years from the date the application or appeal made stopped being considered
+The appellant cannot appeal under ground (a):
+- if the enforcement notice was issued on or after 25 April 2024
+- if the appellant had already made a related planning application, and
+- if the enforcement notice was issued either within the time allowed for determining that application, or within 2 years of the date the application stopped being considered.
 
-The appeal does not meet the requirements for this ground from [section 174(2A to 2B) of the Town and Country Planning Act 1990](https://www.legislation.gov.uk/ukpga/1990/8/section/174).
+Find more detailed information about [ground (a) in the enforcement appeals procedural guide](https://www.gov.uk/government/publications/enforcement-appeals-procedural-guide).
 
 {% endif -%}
 
