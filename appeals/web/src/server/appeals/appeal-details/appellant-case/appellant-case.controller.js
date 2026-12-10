@@ -1,10 +1,7 @@
 import { getDocumentFileType } from '#appeals/appeal-documents/appeal.documents.service.js';
 import { addressToString } from '#lib/address-formatter.js';
 import { generateNotifyPreview } from '#lib/api/notify-preview.api.js';
-import {
-	dayMonthYearHourMinuteToDisplayDate,
-	dayMonthYearHourMinuteToISOString
-} from '#lib/dates.js';
+import { dayMonthYearHourMinuteToISOString } from '#lib/dates.js';
 import { getSessionValuesForAppeal } from '#lib/edit-utilities.js';
 import { getFeedbackLinkFromAppealTypeName } from '#lib/feedback-form-link.js';
 import logger from '#lib/logger.js';
@@ -824,10 +821,15 @@ const renderChangeToPart2CheckAndConfirm = async (request, response) => {
 		let emailPreviews;
 		const errorMessage = 'Failed to generate email preview';
 		try {
+			const updatedDueDateFormatted = dayMonthYearHourMinuteToISOString({
+				day: updatedDueDate['day'] || '',
+				month: updatedDueDate['month'] || '',
+				year: updatedDueDate['year'] || ''
+			});
 			const result = await getChangeToPart2NotifyPreviews(
 				request.apiClient,
 				currentAppeal.appealId,
-				dayMonthYearHourMinuteToDisplayDate(updatedDueDate),
+				updatedDueDateFormatted,
 				updatedProcedureType
 			);
 			emailPreviews = {
