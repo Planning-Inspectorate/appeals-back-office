@@ -324,9 +324,16 @@ extends:
               condition: eq(variables['runE2E'], 'true')
               displayName: 'Run Cypress Tests'
           - script: |
-              echo "Checking Mochawesome report files..."
-              find $(System.DefaultWorkingDirectory) -type f -name "*.json"
-            displayName: 'Debug Mochawesome JSON files'
+              echo "Current directory:"
+              pwd
+
+              echo "Generated Mochawesome config:"
+              cat cypress/.tmp/cypressMochawesomeReporterConfig.json
+
+              echo "JSON report files:"
+              find . -type f -path "*/.jsons/*.json"
+            workingDirectory: '$(Build.SourcesDirectory)/appeals/e2e'
+            displayName: 'Debug Mochawesome paths'
           - task: PublishTestResults@2
             condition: always()
             inputs:

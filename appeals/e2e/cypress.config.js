@@ -25,7 +25,7 @@ module.exports = defineConfig({
 			toConsole: false
 		},
 		cypressMochawesomeReporterReporterOptions: {
-			charts: true,
+			reportDir: 'cypress/reports/html',
 			reportPageTitle: 'Appeals Back Office E2E',
 			reportTitle: 'Appeals Back Office E2E',
 			reportFilename: 'appeals-back-office-e2e-[datetime]-report',
