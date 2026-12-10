@@ -54,6 +54,11 @@ app.use(
 	})
 );
 app.use(bodyParser.json({ limit: REQUEST_BODY_LIMIT }));
+// body-parser v2 leaves req.body undefined when the request has no parsed body. So add handling here
+app.use((req, res, next) => {
+	req.body ??= {};
+	next();
+});
 
 // Parse Cookie header and populate req.cookies with an object keyed by the cookie names.
 app.use(cookieParser());

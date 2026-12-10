@@ -23,6 +23,11 @@ const buildApp = (
 	}
 
 	app.use(bodyParser.json({ limit: config.requestSizeLimit }));
+	// body-parser v2 leaves req.body undefined when the request has no parsed body.
+	app.use((req, res, next) => {
+		req.body ??= {};
+		next();
+	});
 
 	app.use(compression());
 	app.use(morgan('combined'));

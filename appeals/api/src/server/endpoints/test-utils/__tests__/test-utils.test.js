@@ -37,6 +37,10 @@ jest.useFakeTimers({ doNotFake: ['performance'] }).setSystemTime(new Date(baseDa
 
 const app = express();
 app.use(bodyParser.json({ limit: config.requestSizeLimit }));
+app.use((req, res, next) => {
+	req.body ??= {};
+	next();
+});
 app.post('/:appealReference/start-appeal', simulateStartAppeal);
 app.post('/:appealReference/review-ip-comment', simulateReviewIpComment);
 app.post('/:appealReference/review-lpaq', simulateReviewLPAQ);
