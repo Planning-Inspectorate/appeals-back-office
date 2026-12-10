@@ -323,17 +323,6 @@ extends:
                 TZ: Europe/London
               condition: eq(variables['runE2E'], 'true')
               displayName: 'Run Cypress Tests'
-          - script: |
-              echo "Checking Mochawesome JSON directory"
-
-              if [ -d "cypress/reports/html/.jsons" ]; then
-                ls -lah cypress/reports/html/.jsons
-                find cypress/reports/html/.jsons -type f
-              else
-                echo "JSON directory does not exist"
-              fi
-            workingDirectory: '$(Build.SourcesDirectory)/appeals/e2e'
-            displayName: 'Check Mochawesome JSON files'
           - task: PublishTestResults@2
             condition: always()
             inputs:

@@ -32,7 +32,6 @@ module.exports = defineConfig({
 			timestamp: 'longDate',
 			embeddedScreenshots: true,
 			inlineAssets: true,
-			charts: true,
 			configOutput: true
 		}
 	},
