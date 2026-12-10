@@ -1,6 +1,6 @@
+import { transformAsync } from '@babel/core';
 import { loadBaseConfig } from '@pins/appeals.web/environment/base-config.js';
 import alias from '@rollup/plugin-alias';
-import { getBabelOutputPlugin } from '@rollup/plugin-babel';
 import rollupPluginBeep from '@rollup/plugin-beep';
 import rollupPluginCJS from '@rollup/plugin-commonjs';
 import nodeResolve from '@rollup/plugin-node-resolve';
@@ -31,6 +31,27 @@ const virtualImports = {
 		isProduction,
 		env: env || 'dev',
 		version: `v${new Date().toISOString().replace(/\D/g, '').slice(0, 12)}`
+	}
+};
+
+const babelOutputPlugin = {
+	name: 'babel-output',
+	async renderChunk(code, chunk, outputOptions) {
+		const result = await transformAsync(code, {
+			filename: chunk.fileName,
+			sourceType: outputOptions.format === 'es' ? 'module' : 'script',
+			sourceMaps: Boolean(outputOptions.sourcemap),
+			caller: {
+				name: 'appeals-web-rollup',
+				supportsStaticESM: outputOptions.format === 'es'
+			}
+		});
+
+		if (!result) {
+			return null;
+		}
+
+		return { code: result.code, map: result.map };
 	}
 };
 
@@ -68,10 +89,7 @@ async function build() {
 			}),
 			rollupPluginVirtual(buildVirtualJSON(virtualImports)),
 			rollupPluginBeep(),
-			getBabelOutputPlugin({
-				// babelHelpers: 'bundled',
-				exclude: 'node_modules/**'
-			}),
+			babelOutputPlugin,
 			alias({
 				entries: {}
 			}),

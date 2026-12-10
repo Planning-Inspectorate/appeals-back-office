@@ -4,7 +4,7 @@
   "private": true,
   "description": "PINS Back Office Appeals Web App",
   "engines": {
-    "node": ">=22 < 23"
+    "node": ">=22.18.0 < 23"
   },
   "type": "module",
   "scripts": {
@@ -80,11 +80,10 @@
     "figures": "^4.0.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.17.10",
+    "@babel/core": "^8.1.5",
     "@babel/preset-env": "^8.1.5",
     "@faker-js/faker": "10.5.0",
     "@rollup/plugin-alias": "^5.1.0",
-    "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-beep": "^1.0.3",
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-node-resolve": "^15.2.3",
