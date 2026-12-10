@@ -93,6 +93,7 @@ variable "apps_config" {
       featureFlagGenericCase                      = bool
       featureFlagShareMultipleCostDocs            = bool
       featureFlagChangeOfProcedurePart2           = bool
+      featureFlagRelevantAuthority                = bool
     })
 
     analytics = object({

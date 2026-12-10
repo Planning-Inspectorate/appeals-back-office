@@ -111,7 +111,10 @@ const { value, error } = schema.validate({
 			environment.FEATURE_FLAG_GENERIC_CASE && environment.FEATURE_FLAG_GENERIC_CASE === 'true',
 		featureFlagChangeOfProcedurePart2:
 			environment.FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2 &&
-			environment.FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2 === 'true'
+			environment.FEATURE_FLAG_CHANGE_OF_PROCEDURE_PART2 === 'true',
+		featureFlagRelevantAuthority:
+			environment.FEATURE_FLAG_RELEVANT_AUTHORITY &&
+			environment.FEATURE_FLAG_RELEVANT_AUTHORITY === 'true'
 	},
 	serviceBusEnabled: environment.SERVICE_BUS_ENABLED && environment.SERVICE_BUS_ENABLED === 'true',
 	enableTestEndpoints:
