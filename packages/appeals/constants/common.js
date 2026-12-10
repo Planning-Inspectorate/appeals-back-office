@@ -45,7 +45,8 @@ export const FEATURE_FLAG_NAMES = Object.freeze({
 	SHARE_MULTIPLE_DOCS: 'featureFlagShareMultipleDocs',
 	GENERIC_CASE: 'featureFlagGenericCase',
 	SHARE_MULTIPLE_COST_DOCS: 'featureFlagShareMultipleCostDocs',
-	CHANGE_OF_PROCEDURE_PART2: 'featureFlagChangeOfProcedurePart2'
+	CHANGE_OF_PROCEDURE_PART2: 'featureFlagChangeOfProcedurePart2',
+	RELEVANT_AUTHORITY: 'featureFlagRelevantAuthority'
 });
 
 export const APPEAL_TYPE = Object.freeze({

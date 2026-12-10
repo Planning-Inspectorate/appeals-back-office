@@ -83,6 +83,7 @@ apps_config = {
     featureFlagGenericCase                      = true
     featureFlagShareMultipleCostDocs            = true
     featureFlagChangeOfProcedurePart2           = true
+    featureFlagRelevantAuthority                = true
   }
 
   use_system_test_bc_for_change_lpa = true
