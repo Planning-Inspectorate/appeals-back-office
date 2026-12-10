@@ -27,8 +27,12 @@ module.exports = defineConfig({
 		cypressMochawesomeReporterReporterOptions: {
 			charts: true,
 			reportPageTitle: 'Appeals Back Office E2E',
+			reportTitle: 'Appeals Back Office E2E',
+			reportFilename: 'appeals-back-office-e2e-[datetime]-report',
+			timestamp: 'longDate',
 			embeddedScreenshots: true,
 			inlineAssets: true,
+			charts: true,
 			configOutput: true
 		}
 	},

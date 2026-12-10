@@ -335,8 +335,9 @@ extends:
             parameters:
               displayName: "Generate HTML Report"
               nodeVersion: 22
-              script: npm run cy:report:generate
-              workingDirectory: $(System.DefaultWorkingDirectory)/appeals/e2e
+              script: |
+                cd appeals/e2e
+                npm run cy:report:generate
               condition: always()
           - task: PublishBuildArtifacts@1
             condition: always()
