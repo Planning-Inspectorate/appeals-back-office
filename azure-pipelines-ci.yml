@@ -323,6 +323,10 @@ extends:
                 TZ: Europe/London
               condition: eq(variables['runE2E'], 'true')
               displayName: 'Run Cypress Tests'
+          - script: |
+              echo "Checking Mochawesome report files..."
+              find $(System.DefaultWorkingDirectory) -type f -name "*.json"
+              displayName: 'Debug Mochawesome JSON files'
           - task: PublishTestResults@2
             condition: always()
             inputs:
