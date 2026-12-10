@@ -115,7 +115,7 @@ export async function getChangeToPart2NotifyPreviews(
 		.post(`appeals/${appealId}/change-to-part-2/notify-preview`, {
 			json: {
 				...(updatedDueDate && { appealDueDate: updatedDueDate }),
-				...(procedureType && { procedureType })
+				...(procedureType && { appealProcedure: procedureType })
 			}
 		})
 		.json();

@@ -61,7 +61,7 @@ describe('appellant-case-change-to-part-2', () => {
 				nock('http://test/')
 					.post(`/appeals/${appealId}/change-to-part-2/notify-preview`, (body) => {
 						previewRequestBody = body;
-						return body.procedureType === procedureType;
+						return body.appealProcedure === procedureType;
 					})
 					.reply(200, {
 						appellant: '<p>Appellant email preview</p>',
@@ -72,8 +72,8 @@ describe('appellant-case-change-to-part-2', () => {
 
 				expect(response.statusCode).toBe(200);
 				expect(previewRequestBody).toEqual({
-					appealDueDate: '15 December 2999',
-					procedureType
+					appealDueDate: '2999-12-15T00:00:00.000Z',
+					appealProcedure: procedureType
 				});
 
 				const element = parseHtml(response.text);
