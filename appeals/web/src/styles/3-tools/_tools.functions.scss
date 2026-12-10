@@ -136,10 +136,8 @@
 			} @else if
 				(
 					map-get($config, "merge-lists") and
-						type-of(map-get($result, $key)) ==
-						list and
-						type-of($value) ==
-						list
+						type-of(map-get($result, $key)) == list and
+						type-of($value) == list
 				)
 			{
 				$result: map-merge(
