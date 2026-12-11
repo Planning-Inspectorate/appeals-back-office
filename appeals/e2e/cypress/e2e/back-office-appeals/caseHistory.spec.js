@@ -36,6 +36,7 @@ describe('Case History - Assign, validate, amend docs, update appellant case', (
 				appeal = caseObj;
 				happyPathHelper.advanceTo(caseObj, 'ASSIGN_CASE_OFFICER', 'READY_TO_START', 'HAS');
 				caseDetailsPage.getCaseOfficer().then((name) => {
+					cy.writeLog(`Case officer assigned: ${name}`);
 					officer = name;
 					caseDetailsPage.clickViewCaseHistory();
 					caseHistoryPage.verifyCaseHistoryValue(officer + ' was added to the team');
