@@ -1,5 +1,4 @@
 import pino from 'pino';
-import pinoHttp from 'pino-http';
 import config from '../config/config.js';
 
 const transport = {
@@ -23,7 +22,5 @@ const logger = pino({
 	// only pretty print in dev
 	transport: config.NODE_ENV === 'production' ? undefined : transport
 });
-
-export const httpLogger = pinoHttp({ logger });
 
 export default logger;
