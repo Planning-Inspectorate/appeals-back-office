@@ -1,9 +1,12 @@
 // @ts-nocheck
+import {
+	createGenericAppealData,
+	mockGenericAppealEndpoints
+} from '#testing/app/fixtures/generic-appeal.js';
 import { createTestEnvironment } from '#testing/index.js';
 import { APPEAL_TYPE, ENVIRONMENTAL_PERMITTING_TYPES } from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
 import {
-	APPEAL_CASE_STATUS,
 	APPEAL_CASE_SUB_TYPE,
 	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES
 } from '@planning-inspectorate/data-model';
@@ -16,62 +19,20 @@ const request = supertest(app);
 const appealId = 999;
 const baseUrl = `/appeals-service/appeal-details/${appealId}/environmental-permitting-type/change`;
 
-const environmentalPermittingAppealData = {
+const environmentalPermittingAppealData = createGenericAppealData({
 	appealId,
-	appealReference: 'APP/Q9999/W/generic/0000001',
-	appealStatus: APPEAL_CASE_STATUS.READY_TO_START,
 	appealType: APPEAL_TYPE.ENVIRONMENTAL,
 	caseSubType: APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING,
-	environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE,
-	createdAt: '2026-09-19T00:00:00.000Z',
-	localPlanningDepartment: '',
-	planningApplicationReference: null,
-	appealSite: {
-		addressId: 1,
-		addressLine1: '',
-		postCode: ''
-	},
-	appellant: null,
-	agent: null,
-	caseOfficer: null,
-	inspector: null,
-	assignedTeam: null,
-	documentationSummary: {
-		appellantCase: {
-			status: 'received',
-			receivedAt: '2026-09-19T00:00:00.000Z'
-		}
-	},
-	decision: {
-		folderId: 1,
-		path: 'appeal-decision/case-decision-letter'
-	}
-};
+	environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.CLOSURE_NOTICE
+});
 
 describe('environmental permitting type change page', () => {
 	beforeEach(() => {
 		installMockApi();
-		nock('http://test/')
-			.get(`/appeals/${appealId}`)
-			.query(true)
-			.reply(200, environmentalPermittingAppealData)
-			.persist();
-		nock('http://test/')
-			.get(`/appeals/${appealId}/page-details`)
-			.reply(200, {
-				...environmentalPermittingAppealData,
-				environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_REFUSAL
-			})
-			.persist();
-		nock('http://test/')
-			.get(`/appeals/${appealId}/exists`)
-			.reply(200, {
-				id: appealId,
-				appealId,
-				appealReference: environmentalPermittingAppealData.appealReference
-			})
-			.persist();
-		nock('http://test/').get(`/appeals/${appealId}/case-notes`).reply(200, []).persist();
+		mockGenericAppealEndpoints(environmentalPermittingAppealData, {
+			...environmentalPermittingAppealData,
+			environmentalPermitSubtypes: APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES.DEEMED_REFUSAL
+		});
 	});
 
 	afterEach(teardown);

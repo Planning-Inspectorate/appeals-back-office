@@ -296,7 +296,7 @@ export const createDateInputDateInPastValidator = (
 
 				return dateIsInThePast({ day: dayNumber, month: monthNumber, year: yearNumber });
 			})
-			.withMessage(`all-fields::The ${lowerCase(messageFieldNamePrefix || '')} must in the past`)
+			.withMessage(`all-fields::The ${lowerCase(messageFieldNamePrefix || '')} must be in the past`)
 	);
 
 export const createDateInputDateInFutureOfDateValidator = (
@@ -514,6 +514,47 @@ export const extractAndProcessDocumentDateErrors = () => {
 		}
 		return next();
 	};
+};
+
+/**
+ * Builds the standard middleware chain for validating a GOV.UK date input.
+ * @param {object} [options]
+ * @param {string} [options.fieldNamePrefix='date']
+ * @param {string} [options.messageFieldNamePrefix='Date']
+ * @param {string} [options.constraintMessageFieldNamePrefix]
+ * @param {'none' | 'past' | 'pastOrToday' | 'future'} [options.constraint='none']
+ * @param {boolean} [options.mustBeBusinessDay=false]
+ * @returns {import('express').RequestHandler[]}
+ */
+export const createDateInputValidatorChain = ({
+	fieldNamePrefix = 'date',
+	messageFieldNamePrefix = 'Date',
+	constraintMessageFieldNamePrefix = messageFieldNamePrefix,
+	constraint = 'none',
+	mustBeBusinessDay = false
+} = {}) => {
+	/** @type {Record<'none' | 'past' | 'pastOrToday' | 'future', () => import('express').RequestHandler | null>} */
+	const constraintValidators = {
+		past: () =>
+			createDateInputDateInPastValidator(fieldNamePrefix, constraintMessageFieldNamePrefix),
+		pastOrToday: () =>
+			createDateInputDateInPastOrTodayValidator(fieldNamePrefix, constraintMessageFieldNamePrefix),
+		future: () =>
+			createDateInputDateInFutureValidator(fieldNamePrefix, constraintMessageFieldNamePrefix),
+		none: () => null
+	};
+
+	const constraintValidator = constraintValidators[constraint]?.();
+
+	return [
+		createDateInputFieldsValidator(fieldNamePrefix, messageFieldNamePrefix),
+		createDateInputDateValidityValidator(fieldNamePrefix, messageFieldNamePrefix),
+		...(constraintValidator ? [constraintValidator] : []),
+		...(mustBeBusinessDay
+			? [createDateInputDateBusinessDayValidator(fieldNamePrefix, constraintMessageFieldNamePrefix)]
+			: []),
+		extractAndProcessDateErrors({ fieldNamePrefix })
+	];
 };
 
 /**
