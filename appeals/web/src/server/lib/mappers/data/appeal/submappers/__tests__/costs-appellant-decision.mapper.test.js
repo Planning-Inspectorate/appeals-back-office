@@ -1,5 +1,7 @@
 // @ts-nocheck
 import { mapCostsAppellantDecision } from '#lib/mappers/data/appeal/submappers/costs-appellant-decision.mapper.js';
+import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
+import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 
 describe('costs-appellant-decision.mapper', () => {
 	let data;
@@ -84,6 +86,36 @@ describe('costs-appellant-decision.mapper', () => {
 		it('when the appeal is withdrawn', () => {
 			data.appealDetails.completedStateList = [];
 			data.appealDetails.appealStatus = 'withdrawn';
+			const result = mapCostsAppellantDecision(data);
+			expect(result).toEqual({
+				id: 'appellant-costs-decision',
+				display: {
+					summaryListItem: {
+						actions: {
+							items: [
+								{
+									attributes: { 'data-cy': 'issue-appellant-costs-decision' },
+									href: '/test/issue-decision/issue-appellant-costs-decision-letter-upload?backUrl=%2Foriginal-url',
+									text: 'Issue',
+									visuallyHiddenText: 'Appellant costs decision'
+								}
+							]
+						},
+						classes: 'costs-appellant-decision',
+						key: {
+							text: 'Appellant costs decision'
+						},
+						value: {
+							text: 'Not issued'
+						}
+					}
+				}
+			});
+		});
+
+		it('when the appeal is a generic appeal type before awaiting_event', () => {
+			data.appealDetails.appealType = APPEAL_TYPE.TREE_PRESERVATION_ORDER;
+			data.appealDetails.completedStateList = [APPEAL_CASE_STATUS.READY_TO_START];
 			const result = mapCostsAppellantDecision(data);
 			expect(result).toEqual({
 				id: 'appellant-costs-decision',
