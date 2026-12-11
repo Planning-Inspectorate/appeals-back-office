@@ -39,7 +39,7 @@ describe('Issue decision', () => {
 			cy.get('@caseObjAlias').then((caseObj) => {
 				//Issue decision
 				happyPathHelper.viewCaseDetails(caseObj);
-				happyPathHelper.issueDecision(issueDecision, 'both costs');
+				happyPathHelper.issueDecision({ decision: issueDecision, costs: 'both costs' });
 
 				//Case details
 				caseDetailsPage.checkDecisionOutcome(`Decision: ${issueDecision}`);
@@ -75,7 +75,12 @@ describe('Issue decision', () => {
 			cy.get('@caseObjAlias').then((caseObj) => {
 				//Issue decision
 				happyPathHelper.viewCaseDetails(caseObj);
-				happyPathHelper.issueDecision('Allowed', 'both costs', appellant, lpa);
+				happyPathHelper.issueDecision({
+					decision: 'Allowed',
+					costs: 'both costs',
+					appellantCostsBool: appellant,
+					lpaCostsBool: lpa
+				});
 
 				//Case details
 				caseDetailsPage.checkDecisionOutcome(`Decision issued on ${formattedDate.date}`);
@@ -90,7 +95,12 @@ describe('Issue decision', () => {
 		cy.get('@caseObjAlias').then((caseObj) => {
 			//Issue decision without costs
 			happyPathHelper.viewCaseDetails(caseObj);
-			happyPathHelper.issueDecision('Allowed', 'both costs', false, false);
+			happyPathHelper.issueDecision({
+				decision: 'Allowed',
+				costs: 'both costs',
+				appellantCostsBool: false,
+				lpaCostsBool: false
+			});
 
 			//Case details
 			caseDetailsPage.checkDecisionOutcome(`Decision issued on ${formattedDate.date}`);
@@ -127,7 +137,7 @@ describe('Withdrawn costs', () => {
 			happyPathHelper.addLpaCostWithdrawal();
 
 			//Issue decision without costs
-			happyPathHelper.issueDecision('Allowed', 'appellant only');
+			happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'appellant only' });
 
 			//Case details
 			caseDetailsPage.checkDecisionOutcome('Decision: Allowed');
@@ -145,7 +155,7 @@ describe('Withdrawn costs', () => {
 			happyPathHelper.addLpaCostWithdrawal();
 
 			//Issue decision without costs
-			happyPathHelper.issueDecision('Allowed', 'no costs');
+			happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'no costs' });
 
 			//Case details
 			caseDetailsPage.checkDecisionOutcome('Decision: Allowed');
@@ -202,7 +212,12 @@ describe('Issue individual costs decision', () => {
 		cy.get('@caseObjAlias').then((caseObj) => {
 			//Issue decision without costs
 			happyPathHelper.viewCaseDetails(caseObj);
-			happyPathHelper.issueDecision('Allowed', 'both costs', false, false);
+			happyPathHelper.issueDecision({
+				decision: 'Allowed',
+				costs: 'both costs',
+				appellantCostsBool: false,
+				lpaCostsBool: false
+			});
 
 			//Upload decision letter
 			caseDetailsPage.clickIssueAppellantCostsDecision();
@@ -233,7 +248,12 @@ describe('Issue individual costs decision', () => {
 		cy.get('@caseObjAlias').then((caseObj) => {
 			//Issue decision without costs
 			happyPathHelper.viewCaseDetails(caseObj);
-			happyPathHelper.issueDecision('Allowed', 'both costs', false, false);
+			happyPathHelper.issueDecision({
+				decision: 'Allowed',
+				costs: 'both costs',
+				appellantCostsBool: false,
+				lpaCostsBool: false
+			});
 
 			//Upload decision letter
 			caseDetailsPage.clickIssueLpaCostsDecision();

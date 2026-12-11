@@ -189,9 +189,9 @@ describe('Expedited (part1)) appeals', () => {
 					cy.reload();
 				});
 
-				happyPathHelper.issueDecision('Allowed', 'no costs not withdrawn');
+				happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'no costs not withdrawn' });
 
-				caseHistoryPage.verifyCaseHistory('completedState', caseObj.reference);
+				caseHistoryPage.verifyCaseHistory('completedState', { caseRef: caseObj.reference });
 				caseDetailsPage.checkDecisionOutcome('Allowed');
 				caseDetailsPage.viewDecisionLetter('View decision');
 			});
@@ -381,9 +381,9 @@ describe('Expedited (part1)) appeals', () => {
 					cy.reload();
 				});
 
-				happyPathHelper.issueDecision('Allowed', 'no costs not withdrawn');
+				happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'no costs not withdrawn' });
 
-				caseHistoryPage.verifyCaseHistory('completedState', caseObj.reference);
+				caseHistoryPage.verifyCaseHistory('completedState', { caseRef: caseObj.reference });
 				caseDetailsPage.checkDecisionOutcome('Allowed');
 				caseDetailsPage.viewDecisionLetter('View decision');
 			});
@@ -578,9 +578,9 @@ describe('Expedited (part1)) appeals', () => {
 					cy.reload();
 				});
 
-				happyPathHelper.issueDecision('Allowed', 'no costs not withdrawn');
+				happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'no costs not withdrawn' });
 
-				caseHistoryPage.verifyCaseHistory('completedState', caseObj.reference);
+				caseHistoryPage.verifyCaseHistory('completedState', { caseRef: caseObj.reference });
 				caseDetailsPage.checkDecisionOutcome('Allowed');
 				caseDetailsPage.viewDecisionLetter('View decision');
 			});

@@ -96,7 +96,7 @@ describe('Progress S78 to decision', () => {
 			caseDetailsPage.clickButtonByText('Issue Decision');
 			caseDetailsPage.validateBannerMessage('Success', 'Decision issued');
 			caseDetailsPage.checkStatusOfCase('Complete', 0);
-			caseHistoryPage.verifyCaseHistory('completedState', caseObj.reference);
+			caseHistoryPage.verifyCaseHistory('completedState', { caseRef: caseObj.reference });
 			caseDetailsPage.checkDecisionOutcome('Allowed');
 			caseDetailsPage.viewDecisionLetter('View decision');
 		});
@@ -140,7 +140,7 @@ describe('Progress S78 to decision', () => {
 			caseDetailsPage.clickButtonByText('Issue Decision');
 			caseDetailsPage.validateBannerMessage('Success', 'Decision issued');
 			caseDetailsPage.checkStatusOfCase('Complete', 0);
-			caseHistoryPage.verifyCaseHistory('completedState', caseObj.reference);
+			caseHistoryPage.verifyCaseHistory('completedState', { caseRef: caseObj.reference });
 			caseDetailsPage.checkDecisionOutcome('Allowed');
 			caseDetailsPage.viewDecisionLetter('View decision');
 		});
