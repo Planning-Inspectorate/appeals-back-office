@@ -161,7 +161,7 @@ export const PROCEDURE_TYPE_NAME = Object.freeze({
 export const PROCEDURE_TYPE_LABEL = Object.freeze({
 	WRITTEN_PART_2: 'Written representations (part 2)',
 	WRITTEN_PART_1: 'Written representations (part 1)',
-	WRITTEN: 'Written representations',
+	WRITTEN: 'Written representation (part 2)',
 	HEARING: 'Hearing',
 	INQUIRY: 'Inquiry'
 });
