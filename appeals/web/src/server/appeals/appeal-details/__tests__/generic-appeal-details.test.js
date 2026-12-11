@@ -460,7 +460,9 @@ describe('generic appeal details', () => {
 		expect(submittedRow?.querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
 			'19 September 2026'
 		);
-		expect(submittedRow?.querySelector('.govuk-summary-list__actions a')).toBeNull();
+		const submittedAction = submittedRow?.querySelector('.govuk-summary-list__actions a');
+		expect(submittedAction?.innerHTML.trim()).toContain('Change');
+		expect(submittedAction?.getAttribute('href')).toContain('/appeal-submitted-date/change');
 
 		const validRow = timetable?.querySelector('.appeal-valid-date');
 		expect(validRow?.querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(

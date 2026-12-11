@@ -165,6 +165,7 @@ interface SingleAppealDetailsResponse {
 }
 
 interface UpdateAppealRequest {
+	caseCreatedDate?: string;
 	caseExtensionDate?: string;
 	caseStartedDate?: string;
 	caseValidDate?: string;
@@ -1199,6 +1200,7 @@ interface UpdateTimetableRequest {
 }
 
 interface UpdateAppealRequest {
+	createdAt?: string;
 	dueDate?: string;
 	startedAt?: string;
 	validAt?: string;

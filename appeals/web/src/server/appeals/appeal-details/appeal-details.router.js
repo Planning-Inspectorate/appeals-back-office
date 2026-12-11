@@ -17,6 +17,7 @@ import {
 	validateAppealForAppealDetailsPage,
 	validateAppealWithInclude
 } from './appeal-details.middleware.js';
+import appealSubmittedDateRouter from './appeal-submitted-date/appeal-submitted-date.router.js';
 import siteAddressRouter from './appellant-case/address/address.router.js';
 import appellantCaseRouter from './appellant-case/appellant-case.router.js';
 import assignUserRouter from './assign-user/assign-user.router.js';
@@ -163,6 +164,13 @@ if (isFeatureActive(FEATURE_FLAG_NAMES.SHARING_HEARING_DOCUMENTS)) {
 		hearingDocumentsRouter
 	);
 }
+
+router.use(
+	'/:appealId/appeal-submitted-date',
+	validateAppeal,
+	assertUserHasPermission(permissionNames.updateCase),
+	appealSubmittedDateRouter
+);
 
 router.use(
 	'/:appealId/environmental-appeal-type',
