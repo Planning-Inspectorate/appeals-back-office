@@ -1310,7 +1310,9 @@ describe('appellant-case-main', () => {
 			expect(unprettifiedElement.innerHTML).toContain(
 				'<span class="govuk-caption-l">Appeal 351062 - change to part 2</span>'
 			);
-			expect(unprettifiedElement.innerHTML).toContain('Appeal procedure</h1>');
+			expect(unprettifiedElement.innerHTML).toContain(
+				'What procedure do you want this case to follow</h1>'
+			);
 
 			expect(unprettifiedElement.innerHTML).toContain(
 				`<label class="govuk-label govuk-radios__label" for="appeal-procedure"> Written representations (Part 2)</label>`
