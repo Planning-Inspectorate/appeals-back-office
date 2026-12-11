@@ -26,9 +26,9 @@ module.exports = defineConfig({
 		},
 		cypressMochawesomeReporterReporterOptions: {
 			reportDir: 'cypress/reports/html',
-			reportPageTitle: 'Appeals Back Office E2E',
+			reportPageTitle: `Appeals Back Office E2E - ${process.env.REPORT_BUILD_NUMBER}`,
 			reportTitle: 'Appeals Back Office E2E',
-			reportFilename: 'appeals-back-office-e2e-[datetime]-report',
+			reportFilename: `appeals-back-office-e2e-[datetime]-${process.env.MODE}-${process.env.REPORT_BUILD_NUMBER}`,
 			timestamp: 'longDate',
 			embeddedScreenshots: true,
 			inlineAssets: true,
