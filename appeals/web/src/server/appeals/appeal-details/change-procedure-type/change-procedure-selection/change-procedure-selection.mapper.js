@@ -52,7 +52,9 @@ export const selectProcedurePage = (
 			radiosInput({
 				name: 'appealProcedure',
 				idPrefix: 'appeal-procedure',
-				legendText: 'Appeal procedure',
+				legendText: changeToPart2
+					? 'What procedure do you want this case to follow'
+					: 'Appeal procedure',
 				legendIsPageHeading: true,
 				items: radioItems,
 				errorMessage
