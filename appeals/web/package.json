@@ -30,8 +30,8 @@
     "watch:sass": "chokidar \"src/styles/**/*.scss\" --silent -c \"npm run sass\""
   },
   "dependencies": {
-    "@azure/msal-common": "16.17.0",
-    "@azure/msal-node": "^7.1.0",
+    "@azure/msal-common": "16.18.0",
+    "@azure/msal-node": "^7.2.4",
     "@azure/storage-blob": "^12.31.0",
     "@hapi/boom": "10.0.1",
     "@pins/appeals": "^0.0.0",
