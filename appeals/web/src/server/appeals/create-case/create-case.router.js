@@ -1,10 +1,9 @@
 import { assertUserHasPermission } from '#app/auth/auth.guards.js';
 import { permissionNames } from '#environment/permissions.js';
 import { saveBodyToSession } from '#lib/middleware/save-body-to-session.js';
-import { extractAndProcessDateErrors } from '#lib/validators/date-input.validator.js';
 import { asyncHandler } from '@pins/express';
 import { Router as createRouter } from 'express';
-import { fieldNameSubmissionDate, sessionKeyCreateCase } from './create-case.constants.js';
+import { sessionKeyCreateCase } from './create-case.constants.js';
 import * as controller from './create-case.controller.js';
 import * as validators from './create-case.validators.js';
 
@@ -63,11 +62,7 @@ router
 	)
 	.post(
 		assertUserHasPermission(permissionNames.updateCase),
-		validators.validateSubmissionDateFields,
-		validators.validateSubmissionDateValid,
-		validators.validateSubmissionDateInPastOrToday,
-		extractAndProcessDateErrors({ fieldNamePrefix: fieldNameSubmissionDate }),
-		validators.overrideDateErrorMessage,
+		...validators.validateSubmissionDate,
 		saveBodyToSession(sessionKeyCreateCase),
 		asyncHandler(controller.postSubmissionDate)
 	);

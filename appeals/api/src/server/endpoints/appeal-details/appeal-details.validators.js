@@ -11,6 +11,7 @@ import {
 	ENVIRONMENTAL_APPEAL_TYPES,
 	ENVIRONMENTAL_PERMITTING_TYPES
 } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { composeMiddleware } from '@pins/express';
 import { APPEAL_CASE_TYPE } from '@planning-inspectorate/data-model';
 import { body } from 'express-validator';
@@ -27,6 +28,16 @@ export const getAppealRefValidator = composeMiddleware(
 
 export const patchAppealValidator = composeMiddleware(
 	validateIdParameter('appealId'),
+	validateDateParameter({
+		parameterName: 'createdAt',
+		mustBeNotBeFutureDate: true,
+		customFn: (_, { req }) => {
+			if (!isGenericAppealType(req.appeal?.appealType?.key)) {
+				throw new Error('createdAt can only be updated for generic appeals');
+			}
+			return true;
+		}
+	}),
 	validateDateParameter({ parameterName: 'startedAt' }),
 	validateDateParameter({ parameterName: 'validAt', mustBeNotBeFutureDate: true }),
 	validateStringParameter('planningApplicationReference'),

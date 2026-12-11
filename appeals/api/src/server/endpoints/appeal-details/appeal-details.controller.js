@@ -45,6 +45,7 @@ const updateAppealById = async (req, res) => {
 			caseOfficerName,
 			inspectorName,
 			prevUserName,
+			createdAt,
 			startedAt,
 			validAt,
 			planningApplicationReference,
@@ -93,6 +94,7 @@ const updateAppealById = async (req, res) => {
 				{
 					appealId,
 					reference,
+					createdAt,
 					startedAt,
 					validAt,
 					planningApplicationReference,
@@ -169,6 +171,7 @@ const updateAppealById = async (req, res) => {
 		...(caseOfficerId !== undefined && { caseOfficerId }),
 		...(inspectorId !== undefined && { inspectorId }),
 		...(padsInspectorId !== undefined && { padsInspectorId }),
+		...(createdAt !== undefined && { createdAt }),
 		...(startedAt !== undefined && { startedAt }),
 		...(validAt !== undefined && { validAt }),
 		...(planningApplicationReference !== undefined && { planningApplicationReference }),

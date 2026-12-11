@@ -584,6 +584,7 @@ const deprecatedGetAppealByAppealReference = async (appealReference) => {
 const updateAppealById = (
 	id,
 	{
+		caseCreatedDate,
 		caseExtensionDate,
 		caseStartedDate,
 		caseValidDate,
@@ -604,6 +605,7 @@ const updateAppealById = (
 	databaseConnector.appeal.update({
 		where: { id },
 		data: {
+			...(caseCreatedDate && { caseCreatedDate }),
 			...(caseExtensionDate && { caseExtensionDate }),
 			...(caseStartedDate && { caseStartedDate }),
 			...(caseValidDate && { caseValidDate }),

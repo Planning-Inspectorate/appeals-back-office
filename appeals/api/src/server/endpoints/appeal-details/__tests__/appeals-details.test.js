@@ -1800,6 +1800,84 @@ describe('Appeal detail routes', () => {
 				expect(response.status).toEqual(400);
 				expect(response.body.errors.environmentalPermitSubtypes).toBeDefined();
 			});
+
+			test('updates createdAt on a generic appeal and logs audit trail', async () => {
+				const genericAppeal = {
+					...householdAppeal,
+					appealType: {
+						...householdAppeal.appealType,
+						key: APPEAL_CASE_TYPE.TPO
+					}
+				};
+				databaseConnector.appeal.findUnique.mockResolvedValueOnce(genericAppeal);
+				const updatedCreatedAt = '2025-05-10T00:00:00.000Z';
+
+				const response = await request
+					.patch(`/appeals/${genericAppeal.id}`)
+					.send({
+						createdAt: updatedCreatedAt
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(response.body).toEqual({
+					createdAt: updatedCreatedAt
+				});
+				expect(databaseConnector.appeal.update).toHaveBeenCalledWith(
+					expect.objectContaining({
+						where: { id: genericAppeal.id },
+						data: expect.objectContaining({
+							caseCreatedDate: updatedCreatedAt
+						})
+					})
+				);
+				expect(databaseConnector.auditTrail.create).toHaveBeenCalledWith(
+					expect.objectContaining({
+						data: expect.objectContaining({
+							appealId: genericAppeal.id,
+							details: 'Appeal submitted date updated'
+						})
+					})
+				);
+			});
+
+			test('returns 400 when createdAt is provided for a non-generic appeal', async () => {
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						createdAt: '2025-05-10T00:00:00.000Z'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body.errors.createdAt).toBe(
+					'createdAt can only be updated for generic appeals'
+				);
+			});
+
+			test('returns 400 when createdAt is in the future', async () => {
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						createdAt: '2099-01-01T00:00:00.000Z'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body.errors.createdAt).toBeDefined();
+			});
+
+			test('returns 400 when createdAt is not a valid ISO date', async () => {
+				const response = await request
+					.patch(`/appeals/${householdAppeal.id}`)
+					.send({
+						createdAt: 'not-a-date'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body.errors.createdAt).toBeDefined();
+			});
 		});
 	});
 

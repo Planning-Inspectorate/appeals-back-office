@@ -357,6 +357,7 @@ export const AUDIT_TRAIL_CASE_SUB_TYPE_UPDATED =
 	'Environmental appeal type updated to {replacement0}';
 export const AUDIT_TRAIL_ENVIRONMENTAL_PERMIT_SUBTYPES_UPDATED =
 	'Environmental permitting type updated to {replacement0}';
+export const AUDIT_TRAIL_CASE_CREATED_DATE_UPDATED = 'Appeal submitted date updated';
 
 export const DATABASE_ORDER_BY_ASC = 'asc';
 export const DATABASE_ORDER_BY_DESC = 'desc';

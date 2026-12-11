@@ -1,9 +1,9 @@
+import { appealSubmittedDatePage } from '#appeals/common/appeal-submitted-date.js';
 import { environmentalAppealTypeRadioPage } from '#appeals/common/environmental-appeal-type.js';
 import { environmentalPermittingTypeRadioPage } from '#appeals/common/environmental-permitting-type.js';
-import { dayMonthYearHourMinuteToDisplayDate, getExampleDateHint } from '#lib/dates.js';
+import { dayMonthYearHourMinuteToDisplayDate } from '#lib/dates.js';
 import { editLink } from '#lib/edit-utilities.js';
 import { checkYourAnswersComponent } from '#lib/mappers/components/page-components/check-your-answers.js';
-import { dateInput } from '#lib/mappers/components/page-components/date.js';
 import { radiosInput } from '#lib/mappers/components/page-components/radio.js';
 import {
 	ENVIRONMENTAL_APPEAL_TYPES,
@@ -93,29 +93,13 @@ export function environmentalPermittingTypePage(
  * @returns {PageContent}
  */
 export function submissionDatePage(backLinkUrl, submissionDate, errors) {
-	/** @type {PageContent} */
-	const pageContent = {
-		title: 'What date was the appeal submitted?',
+	return appealSubmittedDatePage({
+		fieldName: fieldNameSubmissionDate,
 		backLinkUrl,
 		preHeading: 'Create a case',
-		heading: 'What date was the appeal submitted?',
-		pageComponents: [
-			dateInput({
-				name: fieldNameSubmissionDate,
-				id: fieldNameSubmissionDate,
-				namePrefix: fieldNameSubmissionDate,
-				value: {
-					day: submissionDate?.day,
-					month: submissionDate?.month,
-					year: submissionDate?.year
-				},
-				hint: `For example, ${getExampleDateHint(3, false)}`,
-				errors
-			})
-		]
-	};
-
-	return pageContent;
+		submittedDate: submissionDate,
+		errors
+	});
 }
 
 /**
