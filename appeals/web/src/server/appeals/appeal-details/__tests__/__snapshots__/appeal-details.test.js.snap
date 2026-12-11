@@ -1185,6 +1185,63 @@ exports[`appeal-details GET /:appealId Hearing should render the hearing details
 </div>"
 `;
 
+exports[`appeal-details GET /:appealId Inquiry should render empty states for Hearing accordion when inquiry is not set up and user is read only 1`] = `
+"<div id="case-details-inquiry-section">
+    <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Date</dt>
+            <dd class="govuk-summary-list__value">9 October 2023</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Time</dt>
+            <dd class="govuk-summary-list__value">9:38am</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Do you know the estimated number of days needed to carry out the inquiry?</dt>
+            <dd             class="govuk-summary-list__value">No</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Do you know the address of where the inquiry will take place?</dt>
+            <dd             class="govuk-summary-list__value">Yes</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Address</dt>
+            <dd class="govuk-summary-list__value">96 The Avenue
+                <br>Maidstone
+                <br>Kent</dd>
+        </div>
+    </dl>
+    <h3 class="govuk-heading-m">Inquiry estimates</h3>
+    <p class="govuk-body govuk-!-margin-top-6 govuk-!-margin-bottom-2">Not set up</p>
+</div>"
+`;
+
+exports[`appeal-details GET /:appealId Inquiry should render no change links for Inquiry accordion when inquiry is set up and user is read only 1`] = `
+"<div id="case-details-inquiry-section">
+    <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Date</dt>
+            <dd class="govuk-summary-list__value">15 May 2025</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Time</dt>
+            <dd class="govuk-summary-list__value">1:00pm</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Do you know the estimated number of days needed to carry out the inquiry?</dt>
+            <dd             class="govuk-summary-list__value">Yes</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Estimated number of days needed to carry out inquiry</dt>
+            <dd             class="govuk-summary-list__value">6 Days</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Do you know the address of where the inquiry will take place?</dt>
+            <dd             class="govuk-summary-list__value">Yes</dd>
+        </div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Address</dt>
+            <dd class="govuk-summary-list__value">123 Main St
+                <br>Apt 1
+                <br>Anytown
+                <br>Anycounty
+                <br>AA1 1AA</dd>
+        </div>
+    </dl>
+    <h3 class="govuk-heading-m">Inquiry estimates</h3>
+    <p class="govuk-body govuk-!-margin-top-6 govuk-!-margin-bottom-2">Not set up</p>
+</div>"
+`;
+
 exports[`appeal-details GET /:appealId Inquiry should render the Inquiry accordion with the expected content for s78 cases with a procedureType of "Inquiry" 1`] = `
 "<div id="case-details-inquiry-section">
     <dl class="govuk-summary-list">
