@@ -13,8 +13,7 @@ import { startOfDay } from 'date-fns';
 export const getCaseInquiry = (mappedData, appealDetails, session) => {
 	if (
 		appealDetails.procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY ||
-		!appealDetails.startedAt ||
-		!mappedData.appeal.addInquiryEstimates.display.htmlItem
+		!appealDetails.startedAt
 	) {
 		return;
 	}

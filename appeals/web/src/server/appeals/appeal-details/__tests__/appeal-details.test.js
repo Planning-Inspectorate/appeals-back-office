@@ -7601,6 +7601,159 @@ describe('appeal-details', () => {
 				expect(unprettifiedHTML).not.toContain('Inquiry</h2>');
 			});
 
+			it('should render empty states for Inquiry accordion when inquiry is not set up and user is read only', async () => {
+				nock('http://test/')
+					.get(`/appeals/${appealId}/page-details`)
+					.reply(200, {
+						...appealDataFullPlanning,
+						appealId,
+						procedureType: APPEAL_CASE_PROCEDURE.INQUIRY,
+						hearing: null
+					});
+
+				const response = await readOnlyRequest.get(`${baseUrl}/${appealId}?include=all`);
+
+				expect(response.statusCode).toBe(200);
+
+				const unprettifiedHTML = parseHtml(response.text, { skipPrettyPrint: true }).innerHTML;
+
+				expect(unprettifiedHTML).toContain('Case details</h1>');
+				expect(unprettifiedHTML).toContain('<div id="case-details-inquiry-section">');
+				expect(unprettifiedHTML).toContain('Inquiry</h2>');
+
+				const inquirySectionHtml = parseHtml(response.text, {
+					rootElement: '#case-details-inquiry-section'
+				});
+
+				expect(inquirySectionHtml.innerHTML).toMatchSnapshot();
+
+				const button = inquirySectionHtml.querySelector(
+					'a.govuk-button:contains("Set up inquiry")'
+				);
+				expect(button).toBeFalsy();
+
+				const unprettifiedInquirySection = parseHtml(response.text, {
+					rootElement: '#case-details-inquiry-section',
+					skipPrettyPrint: true
+				});
+				const unprettifiedInquirySectionHtml = unprettifiedInquirySection.innerHTML;
+
+				expect(unprettifiedInquirySectionHtml).toContain('Inquiry estimates</h3>');
+
+				expect(
+					unprettifiedInquirySection.querySelectorAll('p.govuk-body')?.[0]?.innerHTML.trim()
+				).toBe('Not set up');
+			});
+
+			it('should render no change links for Inquiry accordion when inquiry is set up and user is read only', async () => {
+				nock('http://test/')
+					.get(`/appeals/${appealId}/page-details`)
+					.reply(200, {
+						...appealDataFullPlanning,
+						appealId,
+						procedureType: APPEAL_CASE_PROCEDURE.INQUIRY,
+						inquiry: {
+							inquiryId: '123',
+							inquiryStartTime: '2025-05-15T12:00:00.000Z',
+							estimatedDays: 6,
+							address: {
+								addressLine1: '123 Main St',
+								addressLine2: 'Apt 1',
+								town: 'Anytown',
+								county: 'Anycounty',
+								postcode: 'AA1 1AA'
+							}
+						}
+					});
+				nock('http://test/').get(`/appeals/${appealId}/case-notes`).reply(200, caseNotes);
+				nock('http://test/')
+					.get(new RegExp(`/appeals/${appealId}/reps\\?type=.*`))
+					.reply(200, { items: [], itemCount: 0 });
+				nock('http://test/')
+					.get(`/appeals/${appealId}/appellant-cases/0`)
+					.reply(200, { planningObligation: { hasObligation: false } });
+
+				const response = await readOnlyRequest.get(`${baseUrl}/${appealId}?include=all`);
+
+				expect(response.statusCode).toBe(200);
+
+				const unprettifiedHTML = parseHtml(response.text, { skipPrettyPrint: true }).innerHTML;
+
+				expect(unprettifiedHTML).toContain('Case details</h1>');
+				expect(unprettifiedHTML).toContain('<div id="case-details-inquiry-section">');
+				expect(unprettifiedHTML).toContain('Inquiry</h2>');
+
+				const inquirySectionHtml = parseHtml(response.text, {
+					rootElement: '#case-details-inquiry-section'
+				});
+
+				expect(inquirySectionHtml.innerHTML).toMatchSnapshot();
+
+				const button = inquirySectionHtml.querySelector(
+					'a.govuk-button:contains("Set up inquiry")'
+				);
+				expect(button).toBeFalsy();
+
+				const unprettifiedInquirySectionHtml = parseHtml(response.text, {
+					rootElement: '#case-details-inquiry-section',
+					skipPrettyPrint: true
+				});
+
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[0]
+						?.innerHTML.trim()
+				).toEqual('15 May 2025');
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[1]
+						?.innerHTML.trim()
+				).toEqual(dateISOStringToDisplayTime12hr('2025-05-15T12:00:00.000Z'));
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[2]
+						?.innerHTML.trim()
+				).toEqual('Yes');
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[3]
+						?.innerHTML.trim()
+				).toEqual('6 Days');
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[4]
+						?.innerHTML.trim()
+				).toEqual('Yes');
+				expect(
+					unprettifiedInquirySectionHtml
+						.querySelectorAll('dd.govuk-summary-list__value')?.[5]
+						?.innerHTML.split('<br>')
+						.map((line) => line.trim())
+				).toEqual(['123 Main St', 'Apt 1', 'Anytown', 'Anycounty', 'AA1 1AA']);
+
+				expect(
+					unprettifiedInquirySectionHtml.querySelector('a[data-cy="change-date"]')
+				).toBeFalsy();
+				expect(
+					unprettifiedInquirySectionHtml.querySelector('a[data-cy="change-time"]')
+				).toBeFalsy();
+				expect(
+					unprettifiedInquirySectionHtml.querySelector(
+						'a[data-cy="change-whether-the-estimated-number-of-days-is-known-or-not"]'
+					)
+				).toBeFalsy();
+				expect(
+					unprettifiedInquirySectionHtml.querySelector('a[data-cy="change-estimated-days"]')
+				).toBeFalsy();
+				expect(
+					unprettifiedInquirySectionHtml.querySelector(
+						'a[data-cy="change-whether-the-address-is-known-or-not"]'
+					)
+				).toBeFalsy();
+				expect(
+					unprettifiedInquirySectionHtml.querySelector('a[data-cy="change-address"]')
+				).toBeFalsy();
+			});
 			it('should render the inquiry details summary list when inquiry is present with address', async () => {
 				const appealId = 3;
 				nock('http://test/')
