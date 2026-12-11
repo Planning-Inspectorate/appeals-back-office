@@ -20,7 +20,7 @@
 	"dependencies": {
 		"@pins/appeals": "^0.0.0",
 		"@pins/platform": "^0.0.0",
-		"applicationinsights": "*",
+		"applicationinsights": "^3.17.1",
 		"body-parser": "^2.4.0",
 		"cors": "^2.8.6",
 		"date-fns": "^2.30.0",
