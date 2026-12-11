@@ -29,7 +29,7 @@ module.exports = defineConfig({
 			reportPageTitle: `Appeals Back Office E2E - ${process.env.REPORT_BUILD_NUMBER}`,
 			reportTitle: `Appeals Back Office E2E - ${process.env.REPORT_BUILD_NUMBER}`,
 			reportFilename: `appeals-back-office-e2e-[datetime]-${process.env.MODE}-${process.env.REPORT_BUILD_NUMBER}`,
-			timestamp: 'shortDate',
+			timestamp: 'dd-mm-yyyy',
 			embeddedScreenshots: true,
 			inlineAssets: true,
 			configOutput: true
