@@ -127,13 +127,20 @@ const sessionValuesToDateTime = (sessionValues) => {
 };
 
 /**
+ * @param {import('#appeals/appeal-details/appeal-details.types.js').WebAppeal} appeal
+ * @returns {boolean}
+ */
+const isStartCaseInquiryFlow = (appeal) =>
+	!appeal.startedAt || appeal.procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY;
+
+/**
  * @param {import('@pins/express/types/express.js').Request} request
  * @param {'setup' | 'change'} action
  * @returns {string}
  */
 const getInquiryCheckDetailsUrl = (request, action) => {
-	const { appealId, appealType, procedureType } = request.currentAppeal;
-	const isStartCase = procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY;
+	const { appealId, appealType } = request.currentAppeal;
+	const isStartCase = isStartCaseInquiryFlow(request.currentAppeal);
 	if (action === 'setup' && isStartCase && isGenericAppealType(appealType)) {
 		return `/appeals-service/appeal-details/${appealId}/start-case/select-procedure/check-and-confirm`;
 	}
@@ -385,9 +392,9 @@ export const postInquiryAddress = async (request, response) => {
 		return renderInquiryAddress(request, response, 'setup');
 	}
 
-	const { appealId, procedureType } = request.currentAppeal;
+	const { appealId } = request.currentAppeal;
 
-	const isStartCase = procedureType.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY;
+	const isStartCase = isStartCaseInquiryFlow(request.currentAppeal);
 
 	if (request.body.addressKnown === 'yes') {
 		return response.redirect(
@@ -474,8 +481,9 @@ export const postInquiryAddressDetails = async (request, response) => {
 	}
 
 	const { appealId } = request.currentAppeal;
+	const isStartCase = isStartCaseInquiryFlow(request.currentAppeal);
 
-	if (request.currentAppeal.procedureType.toLowerCase() === APPEAL_CASE_PROCEDURE.INQUIRY) {
+	if (!isStartCase) {
 		applyEditsForAppeal(request, 'setUpInquiry', appealId);
 	}
 
@@ -492,7 +500,7 @@ export const postInquiryAddressDetails = async (request, response) => {
 	return response.redirect(
 		preserveQueryString(
 			request,
-			request.currentAppeal.procedureType.toLowerCase() === APPEAL_CASE_PROCEDURE.INQUIRY
+			!isStartCase
 				? `/appeals-service/appeal-details/${appealId}/inquiry/setup/check-details`
 				: `/appeals-service/appeal-details/${appealId}/inquiry/setup/timetable-due-dates`
 		)
@@ -749,10 +757,9 @@ export const getInquiryCheckDetails = async (request, response) => {
 
 	const appellantCase = await addAppellantCaseToLocals(request);
 
-	if (
-		!session.startCaseAppealProcedure?.[appealId]?.appealProcedure &&
-		procedureType.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY
-	) {
+	const isStartCase = isStartCaseInquiryFlow(request.currentAppeal);
+
+	if (!session.startCaseAppealProcedure?.[appealId]?.appealProcedure && isStartCase) {
 		return response.status(500).render('app/500.njk');
 	}
 
@@ -763,7 +770,7 @@ export const getInquiryCheckDetails = async (request, response) => {
 	/** @type {string} */
 	let lpaPreview = '';
 
-	if (procedureType.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY) {
+	if (isStartCase) {
 		const errorMessage = 'Failed to generate email preview';
 		try {
 			const inspectorName = await getInspectorFormattedEmailName(inspector, request);
@@ -902,7 +909,7 @@ export const getChangeInquiryCheckDetails = async (request, response) => {
 export const postInquiryCheckDetails = async (request, response) => {
 	try {
 		const {
-			currentAppeal: { appealId, procedureType, inspector }
+			currentAppeal: { appealId, inspector }
 		} = request;
 
 		const { session } = request;
@@ -913,7 +920,7 @@ export const postInquiryCheckDetails = async (request, response) => {
 			return renderAlreadySubmittedError(request, response);
 		}
 
-		const isStartCase = procedureType.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY;
+		const isStartCase = isStartCaseInquiryFlow(request.currentAppeal);
 
 		if (!session.startCaseAppealProcedure?.[appealId]?.appealProcedure && isStartCase) {
 			return response.status(500).render('app/500.njk');
