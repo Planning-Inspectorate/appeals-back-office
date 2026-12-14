@@ -502,5 +502,13 @@ function mapBannerKeysToNotificationBanners(bannerDefinitionKey, appealDetails, 
 				pageComponents: bannerContentPageComponents
 			});
 		}
+		case 'procedureTypeChangedAwaitingDocuments':
+			return createNotificationBanner({
+				bannerDefinitionKey,
+				html: `<h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1></br><a class="govuk-notification-banner__link" href="${addBackLinkQueryToUrl(
+					request,
+					`/appeals-service/appeal-details/${appealDetails.appealId}/appellant-case/`
+				)}" data-cy="refresh-page" >Documents received complete validation</a>`
+			});
 	}
 }

@@ -5802,6 +5802,20 @@ data-index="0">
 </div>"
 `;
 
+exports[`appeal-details GET /:appealId Notification banners Important banners should render a "Change procedure - awaiting documents" important notification banner when the appeal status is "validation" and the procedure type has been set via the change-to-part-2 route 1`] = `
+"<div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
+aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
+data-index="0">
+    <div class="govuk-notification-banner__header">
+        <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
+    </div>
+    <div class="govuk-notification-banner__content">
+        <h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1><a class="govuk-notification-banner__link" href="/appeals-service/appeal-details/2/appellant-case/?backUrl=%2Fappeals-service%2Fappeal-details%2F2"
+        data-cy="refresh-page">Documents received complete validation</a>
+    </div>
+</div>"
+`;
+
 exports[`appeal-details GET /:appealId Notification banners Important banners should render a "LPA questionnaire ready for review" important notification banner with a link to review the questionnaire when the appeal status is "lpa_questionnaire" and the appeal has an LPA questionnaire ID 1`] = `
 "<div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
 aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
@@ -8339,6 +8353,21 @@ exports[`appeal-details GET /:appealId should render a page not found when the a
 exports[`appeal-details GET /:appealId should render the appellant case status as "Incomplete" if the appellant case validation status is incomplete, and the due date is in the future 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
     <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
+            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
+            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
+            data-index="0">
+                <div class="govuk-notification-banner__header">
+                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
+                </div>
+                <div class="govuk-notification-banner__content">
+                    <h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1><a class="govuk-notification-banner__link" href="/appeals-service/appeal-details/1/appellant-case/?backUrl=%2Fappeals-service%2Fappeal-details%2F2"
+                    data-cy="refresh-page">Documents received complete validation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-xl govuk-!-margin-bottom-3">Case details</h1>
         </div>
@@ -8696,6 +8725,21 @@ exports[`appeal-details GET /:appealId should render the appellant case status a
 
 exports[`appeal-details GET /:appealId should render the appellant case status as "Incomplete" if the appellant case validation status is incomplete, and the due date is today 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
+            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
+            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
+            data-index="0">
+                <div class="govuk-notification-banner__header">
+                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
+                </div>
+                <div class="govuk-notification-banner__content">
+                    <h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1><a class="govuk-notification-banner__link" href="/appeals-service/appeal-details/1/appellant-case/?backUrl=%2Fappeals-service%2Fappeal-details%2F2"
+                    data-cy="refresh-page">Documents received complete validation</a>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-xl govuk-!-margin-bottom-3">Case details</h1>

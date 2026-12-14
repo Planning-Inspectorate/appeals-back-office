@@ -645,6 +645,12 @@ function mapRequiredActionToPersonalListActionHtml(
 		case 'appealValidated': {
 			return 'Appeal valid';
 		}
+		case 'procedureTypeChangedAwaitingDocuments': {
+			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
+				request,
+				`/appeals-service/appeal-details/${appealId}/appellant-case`
+			)}">Awaiting appellant update<span class="govuk-visually-hidden"></span></a>`;
+		}
 		default: {
 			return '';
 		}

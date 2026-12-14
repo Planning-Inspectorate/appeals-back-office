@@ -788,6 +788,7 @@ export const postChangeToPart2CheckAndConfirm = async (request, response) => {
 		await appellantCaseService.setAppealProcedureWithDueDate(request.apiClient, appealId, {
 			// @ts-ignore
 			appealDueDate: updatedDueDateFormatted,
+			changedToPart2ViaAppellantCaseRoute: true,
 			...sessionValues
 		});
 
