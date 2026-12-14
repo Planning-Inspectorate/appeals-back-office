@@ -5333,6 +5333,17 @@ export const appealDataToGetRequiredActions = {
 				enforcementNoticeInvalid: 'yes'
 			}
 		}
+	},
+	procedureTypeChangedAwaitingDocuments: {
+		...baseAppealDataToGetRequiredActions,
+		appealStatus: APPEAL_CASE_STATUS.VALIDATION,
+		procedureType: APPEAL_CASE_PROCEDURE.WRITTEN,
+		documentationSummary: {
+			appellantCase: {
+				dueDate: futureDate,
+				status: DOCUMENT_STATUS_RECEIVED
+			}
+		}
 	}
 };
 

@@ -212,6 +212,7 @@ describe('required actions', () => {
 		describe('when appeal status is "VALIDATION"', () => {
 			const appealDataWithValidationStatus = {
 				...appealData,
+				procedureType: null,
 				appealStatus: APPEAL_CASE_STATUS.VALIDATION
 			};
 			it.each([
@@ -347,7 +348,8 @@ describe('required actions', () => {
 							...{
 								...appealDataEnforcementNotice,
 								enforcementNoticeInvalid: 'yes',
-								appealStatus: APPEAL_CASE_STATUS.VALIDATION
+								appealStatus: APPEAL_CASE_STATUS.VALIDATION,
+								procedureType: null
 							},
 							documentationSummary: {
 								...appealDataWithValidationStatus.documentationSummary,
@@ -361,6 +363,26 @@ describe('required actions', () => {
 						'detail'
 					)
 				).toEqual(['enforcementNoticeAppealIncomplete']);
+			});
+
+			it('should return "procedureTypeChangedAwaitingDocuments" if the appeal procedure type has been changed via the appellant case route', () => {
+				expect(
+					getRequiredActionsForAppeal(
+						{
+							...appealDataWithValidationStatus,
+							procedureType: APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+							documentationSummary: {
+								...appealDataWithValidationStatus.documentationSummary,
+								appellantCase: {
+									...appealDataWithValidationStatus.documentationSummary.appellantCase,
+									dueDate: futureDate,
+									status: 'Received'
+								}
+							}
+						},
+						'detail'
+					)
+				).toEqual(['procedureTypeChangedAwaitingDocuments']);
 			});
 		});
 
