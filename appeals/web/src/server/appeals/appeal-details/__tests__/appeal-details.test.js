@@ -1422,6 +1422,7 @@ describe('appeal-details', () => {
 							...appealData,
 							appealId,
 							appealStatus: 'validation',
+							procedureType: null,
 							documentationSummary: {
 								...appealData.documentationSummary,
 								appellantCase: {
@@ -1447,6 +1448,43 @@ describe('appeal-details', () => {
 					expect(notificationBannerElementHTML).toContain('data-cy="validate-appeal"');
 					expect(notificationBannerElementHTML).toContain(
 						'Validate <span class="govuk-visually-hidden">appeal</span></a>'
+					);
+				});
+
+				it('should render a "Change procedure - awaiting documents" important notification banner when the appeal status is "validation" and the procedure type has been set via the change-to-part-2 route', async () => {
+					const appealId = 2;
+
+					nock('http://test/')
+						.get(`/appeals/${appealId}/page-details`)
+						.reply(200, {
+							...appealData,
+							appealId,
+							appealStatus: 'validation',
+							procedureType: 'written_representations',
+							documentationSummary: {
+								...appealData.documentationSummary,
+								appellantCase: {
+									...appealData.documentationSummary.appellantCase,
+									dueDate: futureDate,
+									status: 'received'
+								}
+							}
+						});
+					nock('http://test/').get(`/appeals/${appealId}/appellant-cases/${appealId}`).reply(200, {
+						appealId,
+						procedureType: 'written_representations'
+					});
+					nock('http://test/').get(`/appeals/${appealId}/case-notes`).reply(200, caseNotes);
+					const response = await request.get(`${baseUrl}/${appealId}`);
+
+					expect(response.statusCode).toBe(200);
+					const notificationBannerElementHTML = parseHtml(response.text, {
+						rootElement: '.govuk-notification-banner'
+					}).innerHTML;
+					expect(notificationBannerElementHTML).toMatchSnapshot();
+					expect(notificationBannerElementHTML).toContain('Important</h3>');
+					expect(notificationBannerElementHTML).toContain(
+						'Change procedure - awaiting documents</h1>'
 					);
 				});
 

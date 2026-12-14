@@ -143,8 +143,8 @@ export async function appellantCasePage(
 			};
 	if (
 		reviewOutcomeRadiosInputInstruction &&
-		appealDetails.appealStatus === APPEAL_CASE_STATUS.VALIDATION &&
-		appealDetails.documentationSummary?.appellantCase?.status?.toLowerCase() !== 'valid' &&
+		appealDetails?.appealStatus === APPEAL_CASE_STATUS.VALIDATION &&
+		appealDetails?.documentationSummary?.appellantCase?.status?.toLowerCase() !== 'valid' &&
 		userHasPermission(permissionNames.setStageOutcome, session)
 	) {
 		if (!appellantCaseData.isEnforcementChild) {
@@ -202,7 +202,8 @@ export async function appellantCasePage(
 			? appellantCaseData.validation?.invalidReasons || []
 			: appellantCaseData.validation?.incompleteReasons || [],
 		appealDetails?.appealId,
-		appealDetails?.documentationSummary.appellantCase?.dueDate
+		appealDetails?.documentationSummary?.appellantCase?.dueDate,
+		appealDetails?.appealStatus
 	);
 
 	const shortAppealReference = appealShortReference(appealDetails.appealReference);
@@ -706,6 +707,7 @@ export function checkAndConfirmChangePart2Page({
  * @param {IncompleteInvalidReasonsResponse[]} notValidReasons
  * @param {number} appealId
  * @param {string|null} [appealDueDate]
+ * @param {string} [appealStatus]
  * @returns {PageComponent[]}
  */
 export function mapAppellantCaseNotificationBanners(
@@ -714,7 +716,8 @@ export function mapAppellantCaseNotificationBanners(
 	validationOutcome,
 	notValidReasons,
 	appealId,
-	appealDueDate
+	appealDueDate,
+	appealStatus
 ) {
 	const banners = mapNotificationBannersFromSession(session, 'appellantCase', appealId);
 
@@ -840,6 +843,17 @@ export function mapAppellantCaseNotificationBanners(
 				})
 			);
 		}
+	}
+
+	const changedToPart2ViaAppellantCase =
+		appealStatus === APPEAL_CASE_STATUS.VALIDATION && appellantCaseData.procedureType;
+
+	if (changedToPart2ViaAppellantCase) {
+		banners.push(
+			createNotificationBanner({
+				bannerDefinitionKey: 'procedureTypeChangedAwaitingDocuments'
+			})
+		);
 	}
 
 	return sortNotificationBanners(banners);
