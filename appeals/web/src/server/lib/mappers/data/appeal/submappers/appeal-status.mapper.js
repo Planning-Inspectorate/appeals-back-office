@@ -2,7 +2,6 @@ import { mapStatusText } from '#lib/appeal-status.js';
 
 /**
  * @typedef {import('#appeals/appeal-details/appeal-details.types.js').WebAppeal} WebAppeal
- * @typedef {import('#app/auth/auth-session.service.js').SessionWithAuth} SessionWithAuth
  */
 
 /** @type {import('../mapper.js').SubMapper} */

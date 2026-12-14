@@ -1,5 +1,6 @@
 import { databaseConnector } from '#utils/database-connector.js';
 import { getSkipValue } from '#utils/database-pagination.js';
+import { GENERIC_APPEAL_CASE_TYPES } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 
 /** @typedef {import('@pins/appeals.api').Schema.PersonalList} PersonalList */
@@ -164,7 +165,25 @@ const getPersonalList = async (userId, pageNumber, pageSize, status, leadAppealI
 			AND: [
 				{
 					...(leadAppealId ? { leadAppealId: leadAppealId } : {}),
-					dueDate: { not: null }
+					OR: [
+						{ dueDate: { not: null } },
+						{
+							appeal: {
+								is: {
+									appealType: { key: { in: [...GENERIC_APPEAL_CASE_TYPES] } },
+									currentStatus: {
+										notIn: [
+											APPEAL_CASE_STATUS.COMPLETE,
+											APPEAL_CASE_STATUS.INVALID,
+											APPEAL_CASE_STATUS.WITHDRAWN,
+											APPEAL_CASE_STATUS.CLOSED,
+											APPEAL_CASE_STATUS.TRANSFERRED
+										]
+									}
+								}
+							}
+						}
+					]
 				},
 				{
 					appeal: {

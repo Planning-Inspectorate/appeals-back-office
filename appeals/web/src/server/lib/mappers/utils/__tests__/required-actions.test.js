@@ -2258,6 +2258,15 @@ describe('required actions', () => {
 			).toEqual(['issueDecision']);
 		});
 
+		it('should return ["actionRequired"] for summary view (personal list) when non-terminal and decision has no outcome', () => {
+			expect(
+				getRequiredActionsForAppeal(
+					{ ...genericAppeal, appealStatus: APPEAL_CASE_STATUS.STATEMENTS },
+					'summary'
+				)
+			).toEqual(['actionRequired']);
+		});
+
 		it('should return [] when decision has an outcome', () => {
 			expect(
 				getRequiredActionsForAppeal(

@@ -1166,4 +1166,57 @@ describe('generic appeal details', () => {
 			expect(costsTable.innerHTML).toContain('LPA application');
 		});
 	});
+
+	describe('manual case status change link', () => {
+		it('should not display Change link next to status tag when generic appeal has not been started', async () => {
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			const changeLink = html.querySelector(
+				'a[href="/appeals-service/appeal-details/999/change-status"]'
+			);
+			expect(changeLink).toBeNull();
+		});
+
+		it('should display Change link next to status tag when generic appeal has been started', async () => {
+			const startedGenericAppealData = {
+				...genericAppealData,
+				appealStatus: APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE,
+				startedAt: '2026-10-01T00:00:00.000Z'
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/')
+				.get('/appeals/999/page-details')
+				.reply(200, startedGenericAppealData)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999')
+				.query(true)
+				.reply(200, startedGenericAppealData)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999/exists')
+				.reply(200, {
+					id: 999,
+					appealId: 999,
+					appealReference: startedGenericAppealData.appealReference
+				})
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			const changeLink = html.querySelector(
+				'a[href="/appeals-service/appeal-details/999/change-status"]'
+			);
+			expect(changeLink).not.toBeNull();
+			expect(changeLink?.textContent?.trim()).toBe('Change case status');
+			expect(html.querySelector('.appeal-appeal-status')).toBeNull();
+		});
+	});
 });

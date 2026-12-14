@@ -71,33 +71,19 @@ const transitionState = async (appealId, azureAdUserId, trigger, options = {}) =
 
 	const isGeneric = isGenericAppealType(appealType?.type || appealType?.key);
 
-	if (isGeneric) {
-		if (
-			[
-				APPEAL_CASE_STATUS.ISSUE_DETERMINATION,
-				APPEAL_CASE_STATUS.COMPLETE,
-				APPEAL_CASE_STATUS.INVALID,
-				APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE
-			].includes(/** @type {any} */ (trigger))
-		) {
-			const newState = trigger;
-			if (newState !== currentState) {
-				await appealStatusRepository.updateAppealStatusByAppealId(appealId, newState);
-				if (newState === APPEAL_CASE_STATUS.ISSUE_DETERMINATION) {
-					azureAdUserId = AUDIT_TRIAL_AUTOMATIC_EVENT_UUID;
-				}
-				await createAuditTrail({
-					appealId,
-					azureAdUserId,
-					details: stringTokenReplacement(AUDIT_TRAIL_PROGRESSED_TO_STATUS, [newState])
-				});
-				if (!isChildAppeal(appeal)) {
-					await setPersonalList({ appealId });
-				}
-				return true;
-			}
-			return false;
+	if (isGeneric && Object.values(APPEAL_CASE_STATUS).includes(/** @type {any} */ (trigger))) {
+		const newState = trigger;
+		if (newState !== currentState) {
+			await appealStatusRepository.updateAppealStatusByAppealId(appealId, newState);
+			await createAuditTrail({
+				appealId,
+				azureAdUserId,
+				details: stringTokenReplacement(AUDIT_TRAIL_PROGRESSED_TO_STATUS, [newState])
+			});
+			await setPersonalList({ appealId });
+			return true;
 		}
+		return false;
 	}
 
 	if (!procedureType) {
