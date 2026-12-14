@@ -160,7 +160,7 @@ describe('isS78ExpeditedAppealType', () => {
 		).toBe(false);
 	});
 
-	it('returns true if appealType is S78, planning application is MINOR_COMMERCIAL_DEVELOPMENT, and decision is granted', () => {
+	it('returns true if appealType is S78, planning application is MINOR_COMMERCIAL_DEVELOPMENT, date is after 2026-04-01, and decision is granted', () => {
 		expect(
 			isS78ExpeditedAppealType(
 				APPEAL_TYPE.S78,
@@ -171,7 +171,7 @@ describe('isS78ExpeditedAppealType', () => {
 		).toBe(true);
 	});
 
-	it('returns false if appealType is S78, planning application is MINOR_COMMERCIAL_DEVELOPMENT, and decision is refused', () => {
+	it('returns true if appealType is S78, planning application is MINOR_COMMERCIAL_DEVELOPMENT, date is after 2026-04-01, and decision is refused', () => {
 		expect(
 			isS78ExpeditedAppealType(
 				APPEAL_TYPE.S78,
@@ -179,7 +179,7 @@ describe('isS78ExpeditedAppealType', () => {
 				'refused',
 				APPEAL_TYPE_OF_PLANNING_APPLICATION.MINOR_COMMERCIAL_DEVELOPMENT
 			)
-		).toBe(false);
+		).toBe(true);
 	});
 
 	it('returns true if appealType is S78, planning application is HOUSEHOLDER_PLANNING, and decision is granted', () => {

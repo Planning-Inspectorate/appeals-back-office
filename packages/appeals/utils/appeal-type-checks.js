@@ -88,12 +88,7 @@ export const isS78ExpeditedAppealType = (
 		return false;
 	}
 
-	const isHasOrCas =
-		typeOfPlanningApplication ===
-			APPEAL_TYPE_OF_PLANNING_APPLICATION.MINOR_COMMERCIAL_DEVELOPMENT ||
-		typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.HOUSEHOLDER_PLANNING;
-
-	if (isHasOrCas) {
+	if (typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.HOUSEHOLDER_PLANNING) {
 		return applicationDecision === APPEAL_APPLICATION_DECISION.GRANTED;
 	}
 
@@ -108,7 +103,8 @@ export const isS78ExpeditedAppealType = (
 		typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.PRIOR_APPROVAL ||
 		typeOfPlanningApplication ===
 			APPEAL_TYPE_OF_PLANNING_APPLICATION.REMOVAL_OR_VARIATION_OF_CONDITIONS ||
-		typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.PERMISSION_IN_PRINCIPLE;
+		typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.PERMISSION_IN_PRINCIPLE ||
+		typeOfPlanningApplication === APPEAL_TYPE_OF_PLANNING_APPLICATION.MINOR_COMMERCIAL_DEVELOPMENT;
 
 	return isEligibleDecision && isEligiblePlanningApplication;
 };
