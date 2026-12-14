@@ -1,15 +1,16 @@
+import { actionsHtml } from '#lib/mappers/components/instructions/folder.js';
 import {
-	dateISOStringToDayMonthYearHourMinute,
-	dateISOStringToDisplayDate,
-	dateIsInThePast
-} from '#lib/dates.js';
+	documentCountText,
+	finalCommentsReceivedText,
+	finalCommentsStatusText
+} from '#lib/mappers/data/appeal/common.js';
 import { documentationFolderTableItem } from '#lib/mappers/index.js';
-import {
-	mapFinalCommentRepresentationStatusToLabelText,
-	mapRepresentationDocumentSummaryActionLink
-} from '#lib/representation-utilities.js';
-import { APPEAL_REPRESENTATION_STATUS } from '@pins/appeals/constants/common.js';
+import { mapRepresentationDocumentSummaryActionLink } from '#lib/representation-utilities.js';
+import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { displayFinalComments } from '@pins/appeals/utils/business-rules.js';
+
+/** @typedef {import('#appeals/appeal-details/appeal-details.types.d.ts').WebDocumentationSummaryEntry} WebDocumentationSummaryEntry */
 
 /**
  * @typedef {import('#appeals/appeal-details/appeal-details.types.js').WebAppeal} WebAppeal
@@ -17,48 +18,6 @@ import { displayFinalComments } from '@pins/appeals/utils/business-rules.js';
 
 /** @type {import('../mapper.js').SubMapper} */
 export const mapAppellantFinalComments = ({ appealDetails, currentRoute, request }) => {
-	const { status, isRedacted } = appealDetails.documentationSummary?.appellantFinalComments ?? {};
-
-	const statusText = (() => {
-		if (!appealDetails.startedAt) {
-			return 'Awaiting start date';
-		}
-
-		if (status === 'not_received') {
-			return appealDetails.appealTimetable?.finalCommentsDueDate &&
-				dateIsInThePast(
-					dateISOStringToDayMonthYearHourMinute(appealDetails.appealTimetable.finalCommentsDueDate)
-				)
-				? 'No final comments'
-				: 'Awaiting final comments';
-		}
-
-		return mapFinalCommentRepresentationStatusToLabelText(
-			appealDetails.documentationSummary?.appellantFinalComments?.representationStatus,
-			isRedacted
-		);
-	})();
-
-	const receivedText = (() => {
-		const { status, representationStatus, receivedAt } =
-			appealDetails.documentationSummary?.appellantFinalComments ?? {};
-
-		if (!appealDetails.startedAt) {
-			return 'Not applicable';
-		}
-
-		if (
-			status === 'not_received' ||
-			representationStatus === APPEAL_REPRESENTATION_STATUS.AWAITING_REVIEW
-		) {
-			return `Due by ${dateISOStringToDisplayDate(
-				appealDetails.appealTimetable?.finalCommentsDueDate
-			)}`;
-		}
-
-		return dateISOStringToDisplayDate(receivedAt);
-	})();
-
 	if (
 		!displayFinalComments(
 			appealDetails.appealType ?? undefined,
@@ -67,21 +26,51 @@ export const mapAppellantFinalComments = ({ appealDetails, currentRoute, request
 	) {
 		const id = 'start-case-date';
 		return { id, display: {} };
-	} else {
-		return documentationFolderTableItem({
-			id: 'appellant-final-comments',
-			text: 'Appellant final comments',
-			statusText,
-			receivedText,
-			actionHtml: mapRepresentationDocumentSummaryActionLink(
+	}
+
+	const summary = /** @type {Partial<WebDocumentationSummaryEntry>} */ (
+		appealDetails.documentationSummary?.appellantFinalComments ?? {}
+	);
+	const isGenericAppeal = isGenericAppealType(appealDetails.appealType);
+
+	const statusText = isGenericAppeal
+		? documentCountText(summary.documentCount ?? 0)
+		: finalCommentsStatusText(appealDetails, summary);
+	const receivedText = isGenericAppeal
+		? undefined
+		: finalCommentsReceivedText(appealDetails, summary);
+
+	const basePath = `${currentRoute}/final-comments/appellant`;
+	const hasDocuments =
+		appealDetails.documentationSummary?.appellantFinalComments?.status === 'received';
+	const id = 'appellant-final-comments';
+	const text = 'Appellant final comments';
+
+	const actionHtml = isGenericAppeal
+		? actionsHtml({
+				id,
+				text,
+				hasDocuments,
+				link: basePath,
+				editable: true,
+				manageLink: addBackLinkQueryToUrl(request, `${basePath}/manage-documents`),
+				addLink: addBackLinkQueryToUrl(request, `${basePath}/add-document`)
+			})
+		: mapRepresentationDocumentSummaryActionLink(
 				currentRoute,
-				appealDetails?.documentationSummary?.appellantFinalComments?.status,
-				appealDetails?.documentationSummary?.appellantFinalComments?.representationStatus,
+				summary?.status,
+				summary?.representationStatus,
 				'appellant-final-comments',
 				request,
 				undefined,
 				appealDetails.appealTimetable?.finalCommentsDueDate || ''
-			)
-		});
-	}
+			);
+
+	return documentationFolderTableItem({
+		id: 'appellant-final-comments',
+		text: 'Appellant final comments',
+		statusText,
+		receivedText,
+		actionHtml
+	});
 };

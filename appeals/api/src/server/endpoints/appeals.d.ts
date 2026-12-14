@@ -1004,6 +1004,8 @@ interface DocumentationSummaryEntry {
 	isRedacted?: boolean;
 	organisationName?: string;
 	rule6PartyId?: number;
+	documentCount?: number | null;
+	folderId?: number | null;
 }
 
 interface FolderInfo {
@@ -1210,9 +1212,11 @@ interface UpdateAppealRequest {
 	caseSubType?: string;
 	environmentalPermitSubtypes?: string | null;
 }
+
 interface UpdateAsssignedTeamRequest {
 	teamId: string;
 }
+
 interface UpdateAsssignedTeamResponse {
 	teamId: number;
 }

@@ -4,6 +4,7 @@ import { saveBackUrl } from '#lib/middleware/save-back-url.js';
 import { asyncHandler } from '@pins/express';
 import { Router as createRouter } from 'express';
 import { validateAppeal } from '../../appeal-details.middleware.js';
+import manageDocumentsRouter from '../document-attachments/manage-documents.router.js';
 import addIpCommentRouter from './add-ip-comment/add-ip-comment.router.js';
 import editIpCommentRouter from './edit-ip-comment/edit-ip-comment.router.js';
 import * as controller from './interested-party-comments.controller.js';
@@ -31,6 +32,13 @@ router.use(
 	validateComment,
 	getRepresentationAttachmentsFolder,
 	viewAndReviewIpCommentRouter
+);
+
+router.use(
+	'/manage-documents',
+	validateAppeal,
+	getRepresentationAttachmentsFolder,
+	manageDocumentsRouter
 );
 
 // Redirect as shared manage documents routes return to the wrong page after a successful delete
