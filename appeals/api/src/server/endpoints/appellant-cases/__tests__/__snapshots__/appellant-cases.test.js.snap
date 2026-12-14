@@ -1713,32 +1713,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Valid",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -1748,6 +1755,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -1973,32 +1981,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -2008,6 +2023,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -2015,6 +2031,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": "2024-03-25T23:59:59.999Z",
         "representationStatus": "valid",
@@ -2024,6 +2042,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -2247,32 +2267,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Incomplete",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -2282,6 +2309,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -2289,6 +2317,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": "2024-03-25T23:59:59.999Z",
         "representationStatus": "valid",
@@ -2298,6 +2328,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -2539,32 +2571,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Invalid",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -2574,6 +2613,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -2581,6 +2621,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": "2024-03-25T23:59:59.999Z",
         "representationStatus": "valid",
@@ -2590,6 +2632,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -3653,32 +3697,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Valid",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -3688,6 +3739,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -3695,6 +3747,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -3704,6 +3758,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -3928,32 +3984,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -3963,6 +4026,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -3970,6 +4034,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -3979,6 +4045,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4201,32 +4269,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Incomplete",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -4236,6 +4311,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -4243,6 +4319,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4252,6 +4330,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4492,32 +4572,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Invalid",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -4527,6 +4614,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -4534,6 +4622,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4543,6 +4633,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4783,32 +4875,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -4818,6 +4917,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -4825,6 +4925,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -4834,6 +4936,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5055,32 +5159,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -5090,6 +5201,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -5097,6 +5209,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5106,6 +5220,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5328,32 +5444,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Incomplete",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -5363,6 +5486,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -5370,6 +5494,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5379,6 +5505,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5619,32 +5747,39 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "Invalid",
     },
     "appellantFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "appellantStatement": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "ipComments": {
       "counts": {},
+      "documentCount": 0,
+      "folderId": null,
       "isRedacted": false,
       "receivedAt": null,
       "status": "not_received",
     },
     "lpaFinalComments": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
     },
     "lpaProofOfEvidence": {
+      "documentCount": 0,
       "receivedAt": null,
       "representationStatus": null,
       "status": "not_received",
@@ -5654,6 +5789,7 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
       "status": "received",
     },
     "lpaStatement": {
+      "documentCount": 0,
       "isRedacted": false,
       "receivedAt": null,
       "representationStatus": null,
@@ -5661,6 +5797,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyProofs": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,
@@ -5670,6 +5808,8 @@ exports[`appellant cases routes /appeals/:appealId/appellant-cases/:appellantCas
     },
     "rule6PartyStatements": {
       "1": {
+        "documentCount": 0,
+        "folderId": null,
         "isRedacted": false,
         "receivedAt": null,
         "representationStatus": null,

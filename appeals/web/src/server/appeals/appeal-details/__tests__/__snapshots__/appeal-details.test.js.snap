@@ -202,7 +202,12 @@ exports[`appeal-details GET /:appealId Documentation Appellant statement should 
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Appellant statement</th>
@@ -271,7 +276,12 @@ exports[`appeal-details GET /:appealId Documentation Appellant statement should 
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Appellant statement</th>
@@ -353,7 +363,12 @@ exports[`appeal-details GET /:appealId Documentation Hearing documents should re
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">LPA statement</th>
@@ -414,7 +429,12 @@ exports[`appeal-details GET /:appealId Documentation Hearing documents should re
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Hearing documents</th>
@@ -474,7 +494,12 @@ exports[`appeal-details GET /:appealId Documentation Inquiry documents should re
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">LPA statement</th>
@@ -535,7 +560,12 @@ exports[`appeal-details GET /:appealId Documentation Inquiry documents should re
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Inquiry documents</th>
@@ -622,7 +652,12 @@ exports[`appeal-details GET /:appealId Documentation Inquiry event documents sho
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">LPA statement</th>
@@ -683,7 +718,12 @@ exports[`appeal-details GET /:appealId Documentation Inquiry event documents sho
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Inquiry documents</th>
@@ -770,7 +810,12 @@ exports[`appeal-details GET /:appealId Documentation Rule 6 party statements and
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Inquiry documents</th>
@@ -873,7 +918,12 @@ exports[`appeal-details GET /:appealId Documentation Rule 6 party statements and
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
             <tr class="govuk-table__row">
                 <th scope="row" class="govuk-table__header">Inquiry documents</th>
@@ -1521,7 +1571,12 @@ exports[`appeal-details GET /:appealId Linked appeals should not render Environm
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -1746,7 +1801,12 @@ exports[`appeal-details GET /:appealId Linked appeals should not render a "Appea
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -2049,7 +2109,12 @@ exports[`appeal-details GET /:appealId Linked appeals should not render action l
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -2390,7 +2455,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render a child tag 
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -2687,7 +2757,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render a lead tag n
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -3103,7 +3178,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render an action li
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -3522,7 +3602,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render an action li
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -3939,7 +4024,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render the case ref
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -4356,7 +4446,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render the lead or 
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -4787,7 +4882,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render the received
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/3/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -5145,7 +5245,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render the received
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/1/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -5562,7 +5667,12 @@ exports[`appeal-details GET /:appealId Linked appeals should render the received
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -6098,7 +6208,12 @@ exports[`appeal-details GET /:appealId Notification banners Important banners sh
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -7058,7 +7173,12 @@ exports[`appeal-details GET /:appealId should render a Decision inset panel when
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -7423,7 +7543,12 @@ exports[`appeal-details GET /:appealId should render a Decision inset panel when
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -7788,7 +7913,12 @@ exports[`appeal-details GET /:appealId should render a Decision inset panel when
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -8147,7 +8277,12 @@ exports[`appeal-details GET /:appealId should render a Decision inset panel when
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -8517,7 +8652,12 @@ exports[`appeal-details GET /:appealId should render the appellant case status a
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -8875,7 +9015,12 @@ exports[`appeal-details GET /:appealId should render the appellant case status a
                 <th scope="row" class="govuk-table__header">Supporting documents</th>
                 <td class="govuk-table__cell">No documents</td>
                 <td class="govuk-table__cell">Not applicable</td>
-                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                    <ul class="govuk-summary-list__actions-list">
+                        <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                        </li>
+                    </ul>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -9668,7 +9813,12 @@ exports[`appeal-details should not render a back button 1`] = `
                             <th scope="row" class="govuk-table__header">Supporting documents</th>
                             <td class="govuk-table__cell">No documents</td>
                             <td class="govuk-table__cell">Not applicable</td>
-                            <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter"></td>
+                            <td class="govuk-table__cell govuk-!-text-align-right govuk-!-width-one-quarter">
+                                <ul class="govuk-summary-list__actions-list">
+                                    <li class="govuk-summary-list__actions-list-item"><a class="govuk-link" data-cy="add-supporting-documents" href="/appeals-service/appeal-details/2/supporting-documents/upload-documents/undefined">Add<span class="govuk-visually-hidden"> Supporting documents</span></a>
+                                    </li>
+                                </ul>
+                            </td>
                         </tr>
                     </tbody>
                 </table>

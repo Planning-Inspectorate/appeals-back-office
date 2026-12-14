@@ -16,6 +16,7 @@ import { redactionStatusKeyToId } from '#lib/redaction-statuses.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { preserveQueryString } from '#lib/url-utilities.js';
 import config from '@pins/appeals.web/environment/config.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS, APPEAL_REDACTED_STATUS } from '@planning-inspectorate/data-model';
 import { getAttachmentsFolder } from '../../document-attachments/attachments-service.js';
 import { postRepresentation } from '../../representations.service.js';
@@ -28,7 +29,7 @@ import {
 	uploadPage
 } from './add-ip-comment.mapper.js';
 
-/** @typedef {import("../../../appeal-details.types.js").WebAppeal} Appeal */
+/** @typedef {import('../../../appeal-details.types.js').WebAppeal} Appeal */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').Representation} Representation */
 /** @typedef {import('#appeals/appeal-documents/appeal-documents.types').FileUploadInfoItem} FileUploadInfoItem */
 
@@ -142,7 +143,6 @@ export async function renderUpload(request, response) {
  * */
 export async function postUpload(request, response) {
 	const { currentAppeal } = request;
-
 	request.currentFolder = await getAttachmentsFolder(request.apiClient, currentAppeal.appealId);
 
 	await postDocumentUpload({
@@ -309,10 +309,13 @@ export async function postIPComment(request, response) {
 			throw new Error('Default redaction status not found.');
 		}
 
+		const isGenericAppeal = isGenericAppealType(request.currentAppeal.appealType);
+
 		const payload = mapSessionToRepresentationRequest(
 			request.session?.addIpComment,
 			request.session?.fileUploadInfo,
-			redactionStatuses
+			redactionStatuses,
+			isGenericAppeal
 		);
 
 		/** @type {import('@pins/appeals/index.js').AddDocumentsRequest} */
@@ -436,7 +439,7 @@ export async function renderCheckYourAnswers(request, response) {
 		baseUrl,
 		redactionStatuses
 	);
-
+	const isGenericAppeal = isGenericAppealType(request.currentAppeal.appealType);
 	return renderCheckYourAnswersComponent(
 		{
 			title: 'Check details and add interested party comment',
@@ -445,40 +448,42 @@ export async function renderCheckYourAnswers(request, response) {
 			backLinkUrl: `/appeals-service/appeal-details/${appealId}/interested-party-comments/add/add-document-details`,
 			submitButtonText: 'Add comment',
 			responses: {
-				'Contact details': {
-					html: `${firstName || ''} ${lastName || ''}<br>${emailAddress || ''}`,
-					actions: {
-						Change: {
-							href: editLink(baseUrl, 'ip-details'),
-							visuallyHiddenText: 'Contact details'
-						}
-					}
-				},
-				'Address Provided': {
-					html: addressProvided === 'no' ? 'No' : 'Yes',
-					actions: {
-						Change: {
-							href: editLink(baseUrl, 'check-address'),
-							visuallyHiddenText: 'Address'
-						}
-					}
-				},
-				...(addressProvided !== 'no' && {
-					Address: {
-						html: addressToMultilineStringHtml({
-							addressLine1,
-							addressLine2,
-							town,
-							county,
-							postCode
-						}),
+				...(!isGenericAppeal && {
+					'Contact details': {
+						html: `${firstName || ''} ${lastName || ''}<br>${emailAddress || ''}`,
 						actions: {
 							Change: {
-								href: editLink(baseUrl, 'ip-address'),
-								visuallyHiddenText: 'Address provided'
+								href: editLink(baseUrl, 'ip-details'),
+								visuallyHiddenText: 'Contact details'
 							}
 						}
-					}
+					},
+					'Address Provided': {
+						html: addressProvided === 'no' ? 'No' : 'Yes',
+						actions: {
+							Change: {
+								href: editLink(baseUrl, 'check-address'),
+								visuallyHiddenText: 'Address'
+							}
+						}
+					},
+					...(addressProvided !== 'no' && {
+						Address: {
+							html: addressToMultilineStringHtml({
+								addressLine1,
+								addressLine2,
+								town,
+								county,
+								postCode
+							}),
+							actions: {
+								Change: {
+									href: editLink(baseUrl, 'ip-address'),
+									visuallyHiddenText: 'Address provided'
+								}
+							}
+						}
+					})
 				})
 			},
 			after: commentPageComponents

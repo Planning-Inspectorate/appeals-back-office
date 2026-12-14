@@ -1,12 +1,13 @@
 /**
- *
  * @param {Object} options
  * @param {string} options.id
  * @param {string} options.text
  * @param {boolean} [options.hasDocuments]
  * @param {string} options.link
  * @param {boolean} [options.editable]
- * @param {number | undefined} options.folderId
+ * @param {number | null | undefined} [options.folderId]
+ * @param {string} [options.manageLink] defaults to `${link}/manage-documents/${folderId}`
+ * @param {string} [options.addLink] defaults to `${link}/upload-documents/${folderId}`
  * @returns {string}
  */
 export function actionsHtml({
@@ -15,15 +16,17 @@ export function actionsHtml({
 	hasDocuments = false,
 	link,
 	editable = false,
-	folderId
+	folderId,
+	manageLink = `${link}/manage-documents/${folderId}`,
+	addLink = `${link}/upload-documents/${folderId}`
 }) {
 	let actionsHtmls = `<ul class="govuk-summary-list__actions-list">`;
 
 	if (hasDocuments) {
-		actionsHtmls += listItemLink(link + '/manage-documents/' + folderId, 'Manage', text);
+		actionsHtmls += listItemLink(manageLink, 'Manage', text);
 	}
 	if (editable) {
-		actionsHtmls += listItemLink(link + '/upload-documents/' + folderId, 'Add', text, 'add-' + id);
+		actionsHtmls += listItemLink(addLink, 'Add', text, 'add-' + id);
 	}
 	actionsHtmls += `</ul>`;
 	return actionsHtmls;
@@ -85,7 +88,7 @@ export function costsFolderTableItem({
  * @param {string} [options.textClasses]
  * @param {string} options.statusText
  * @param {string} [options.statusTextClasses]
- * @param {string} options.receivedText
+ * @param {string} [options.receivedText]
  * @param {string} [options.receivedTextClasses]
  * @param {string} options.actionHtml
  * @param {string} [options.actionHtmlClasses]
@@ -118,12 +121,14 @@ export function documentationFolderTableItem({
 						classes: statusTextClasses
 					})
 				},
-				{
-					text: receivedText,
-					...(receivedTextClasses && {
-						classes: receivedTextClasses
-					})
-				},
+				...(receivedText !== undefined
+					? [
+							{
+								text: receivedText,
+								...(receivedTextClasses && { classes: receivedTextClasses })
+							}
+						]
+					: []),
 				{
 					html: actionHtml,
 					classes: `govuk-!-text-align-right${actionHtmlClasses ? ` ${actionHtmlClasses}` : ''}`

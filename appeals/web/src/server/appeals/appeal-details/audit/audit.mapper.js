@@ -14,6 +14,7 @@ import {
 	AUDIT_TRIAL_AUTOMATIC_EVENT_UUID,
 	AUDIT_TRIAL_RULE_6_PARTY_ID
 } from '@pins/appeals/constants/support.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	APPEAL_CASE_STAGE,
 	APPEAL_DOCUMENT_TYPE,
@@ -42,7 +43,13 @@ export const mapMessageContent = async (appeal, log, docInfo, session, apiClient
 	result = getLPAQuestionnaireLink(appeal, result);
 
 	result = tryMapDocumentRedactionStatus(result);
-	result = tryMapDocument(appeal.appealId, result, docInfo, appeal?.lpaQuestionnaireId || null);
+	result = tryMapDocument(
+		appeal.appealId,
+		result,
+		docInfo,
+		appeal?.lpaQuestionnaireId || null,
+		appeal.appealType
+	);
 
 	result = tryMapRepresentationType(appeal.appealId, result);
 	result = tryMapStatus(result, appeal.appealType, appeal.procedureType);
@@ -123,9 +130,10 @@ export const getLPAQuestionnaireLink = (appeal, log) => {
  * @param {string} log
  * @param {DocInfo | undefined } docInfo
  * @param {number | null} lpaqId
+ * @param {string|null} [appealType]
  * @returns {string}
  */
-export const tryMapDocument = (appealId, log, docInfo, lpaqId) => {
+export const tryMapDocument = (appealId, log, docInfo, lpaqId, appealType) => {
 	if (!docInfo) {
 		return log;
 	}
@@ -237,15 +245,21 @@ export const tryMapDocument = (appealId, log, docInfo, lpaqId) => {
 				? ['appellant', 'lpa'].find((s) => repType.includes(s))
 				: undefined;
 			const isIpComment = !source && repType.includes('comment');
+			const isProofsEvidence = !source && repType.includes('proofs_evidence');
 			const base = isIpComment
 				? 'interested-party-comments'
 				: repType.replace(source ? `${source}_` : '', '').replace(/_/g, '-');
 
-			const representationPath = isIpComment
-				? `${base}/${docInfo?.representationId}`
-				: source
-					? `${base}s/${source}`
-					: base;
+			const representationPath =
+				isProofsEvidence && /^(appellant|lpa)_/.test(repType)
+					? `proof-of-evidence/${repType.split('_')[0]}`
+					: isIpComment
+						? isGenericAppealType(appealType)
+							? base
+							: `${base}/${docInfo?.representationId}`
+						: source
+							? `${base}s/${source}`
+							: base;
 
 			const url = `/appeals-service/appeal-details/${appealId}/${representationPath}/manage-documents/${folderId}`;
 			return log.replace(

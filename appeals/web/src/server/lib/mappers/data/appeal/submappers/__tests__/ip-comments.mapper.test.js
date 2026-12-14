@@ -112,4 +112,22 @@ describe('ip-comments.mapper', () => {
 		);
 		expect(result.display.tableItem[3].html).not.toContain('>View<');
 	});
+	it.each([
+		[0, 'No documents'],
+		[1, '1 document'],
+		[2, '2 documents']
+	])('shows %s generic IP-comment documents', (count, expectedText) => {
+		data.appealDetails.appealType = 'G';
+		data.appealDetails.documentationSummary.ipComments.documentCount = count;
+
+		const result = mapIpComments(data);
+		const actions = result.display.tableItem[2].html;
+
+		expect(result.display.tableItem[1].text).toBe(expectedText);
+		expect(actions).toContain(
+			'href="/appeals-service/appeal-details/1/interested-party-comments/add-document"'
+		);
+		expect(actions.includes('>Manage<span')).toBe(count > 0);
+		expect(actions).not.toContain('>Review<span');
+	});
 });

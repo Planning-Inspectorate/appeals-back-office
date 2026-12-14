@@ -61,8 +61,7 @@ describe('lpa-final-comments.mapper', () => {
 	test.each([
 		[APPEAL_TYPE.ENFORCEMENT_NOTICE],
 		[APPEAL_TYPE.ENFORCEMENT_LISTED_BUILDING],
-		[APPEAL_TYPE.LAWFUL_DEVELOPMENT_CERTIFICATE],
-		[APPEAL_TYPE.DISCONTINUANCE_NOTICE]
+		[APPEAL_TYPE.LAWFUL_DEVELOPMENT_CERTIFICATE]
 	])(
 		`should display appellant final comments row if the procedure type is hearing - %s`,
 		(appealType) => {
@@ -85,4 +84,20 @@ describe('lpa-final-comments.mapper', () => {
 			});
 		}
 	);
+
+	test.each([
+		[APPEAL_TYPE.DISCONTINUANCE_NOTICE],
+		[APPEAL_TYPE.TREE_PRESERVATION_ORDER],
+		[APPEAL_TYPE.TREE_REPLACEMENT_NOTICE],
+		[APPEAL_TYPE.HIGH_HEDGES],
+		[APPEAL_TYPE.HEDGEROWS],
+		[APPEAL_TYPE.ENVIRONMENTAL]
+	])('should display generic LPA final comments row for case type %s', (appealType) => {
+		data.appealDetails.procedureType = 'Hearing';
+		data.appealDetails.appealType = appealType;
+		const result = mapLPAFinalComments(data);
+		expect(result.id).toBe('lpa-final-comments');
+		expect(result.display.tableItem[1]).toEqual({ text: 'No documents' });
+		expect(result.display.tableItem[1]).not.toEqual({ text: expect.stringContaining('Date') });
+	});
 });

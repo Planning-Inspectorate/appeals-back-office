@@ -753,6 +753,7 @@ async function getAppellantCaseDetails(request, response, appealDetails) {
 		)
 		.catch((error) => logger.error(error));
 }
+
 /** @type {import('@pins/express').RequestHandler<Response>} */
 export const getChangeToPart2CheckAndConfirm = async (request, response) => {
 	renderChangeToPart2CheckAndConfirm(request, response);

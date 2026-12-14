@@ -72,7 +72,9 @@ describe('mapDocumentationSummary', () => {
 			status: DOCUMENT_STATUS_RECEIVED,
 			counts: { valid: 1, awaiting_review: 1 },
 			isRedacted: true, // One comment is redacted
-			receivedAt: date2.toISOString() // Most recent date
+			receivedAt: date2.toISOString(), // Most recent date
+			documentCount: 0,
+			folderId: null
 		});
 	});
 
@@ -95,7 +97,8 @@ describe('mapDocumentationSummary', () => {
 			status: 'received',
 			representationStatus: 'valid',
 			receivedAt: expect.any(String),
-			isRedacted: true
+			isRedacted: true,
+			documentCount: 0
 		});
 	});
 
@@ -143,7 +146,9 @@ describe('mapDocumentationSummary', () => {
 			status: DOCUMENT_STATUS_RECEIVED,
 			representationStatus: 'valid',
 			receivedAt: expect.any(String),
-			isRedacted: true // Dependent on LPA statement redaction flag AND presence of redacted content
+			isRedacted: true, // Dependent on LPA statement redaction flag AND presence of redacted content
+			documentCount: 0,
+			folderId: null
 		});
 	});
 
@@ -173,7 +178,9 @@ describe('mapDocumentationSummary', () => {
 			status: DOCUMENT_STATUS_RECEIVED,
 			representationStatus: 'valid',
 			receivedAt: expect.any(String),
-			isRedacted: true
+			isRedacted: true,
+			documentCount: 0,
+			folderId: null
 		});
 	});
 
@@ -201,13 +208,15 @@ describe('mapDocumentationSummary', () => {
 		expect(result.lpaFinalComments).toEqual({
 			status: DOCUMENT_STATUS_RECEIVED,
 			receivedAt: expect.any(String),
-			representationStatus: 'valid'
+			representationStatus: 'valid',
+			documentCount: 0
 		});
 
 		expect(result.appellantFinalComments).toEqual({
 			status: DOCUMENT_STATUS_RECEIVED,
 			receivedAt: expect.any(String),
-			representationStatus: 'valid'
+			representationStatus: 'valid',
+			documentCount: 0
 		});
 	});
 
@@ -219,13 +228,15 @@ describe('mapDocumentationSummary', () => {
 					representationType: APPEAL_REPRESENTATION_TYPE.LPA_PROOFS_EVIDENCE,
 					status: 'valid',
 					dateCreated: new Date(),
-					redactedRepresentation: 'redacted'
+					redactedRepresentation: 'redacted',
+					documentCount: 0
 				},
 				{
 					representationType: APPEAL_REPRESENTATION_TYPE.APPELLANT_PROOFS_EVIDENCE,
 					status: 'valid',
 					dateCreated: new Date(),
-					redactedRepresentation: 'redacted'
+					redactedRepresentation: 'redacted',
+					documentCount: 0
 				}
 			]
 		};
@@ -235,13 +246,15 @@ describe('mapDocumentationSummary', () => {
 		expect(result.lpaProofOfEvidence).toEqual({
 			status: DOCUMENT_STATUS_RECEIVED,
 			representationStatus: 'valid',
-			receivedAt: expect.any(String)
+			receivedAt: expect.any(String),
+			documentCount: 0
 		});
 
 		expect(result.appellantProofOfEvidence).toEqual({
 			status: DOCUMENT_STATUS_RECEIVED,
 			representationStatus: 'valid',
-			receivedAt: expect.any(String)
+			receivedAt: expect.any(String),
+			documentCount: 0
 		});
 	});
 
@@ -263,7 +276,8 @@ describe('mapDocumentationSummary', () => {
 		expect(result.appellantStatement).toEqual({
 			status: DOCUMENT_STATUS_RECEIVED,
 			representationStatus: 'valid',
-			receivedAt: expect.any(String)
+			receivedAt: expect.any(String),
+			documentCount: 0
 		});
 	});
 });

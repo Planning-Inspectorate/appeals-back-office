@@ -278,4 +278,34 @@ describe('interested-party-comments', () => {
 			);
 		});
 	});
+	describe('generic appeal routes', () => {
+		beforeEach(() => {
+			nock('http://test/')
+				.get('/appeals/3?include=all')
+				.reply(200, {
+					...appealDataFullPlanning,
+					appealId: 3,
+					appealType: 'G',
+					appealStatus: 'statements'
+				});
+		});
+
+		it('redirects the landing page to the shared folder', async () => {
+			const response = await request.get(`${baseUrl}/3/interested-party-comments`);
+
+			expect(response.statusCode).toBe(302);
+			expect(response.headers.location).toBe(
+				`${baseUrl}/3/interested-party-comments/manage-documents`
+			);
+		});
+
+		it.each(['/123/view', '/123/review', '/123/edit', '/123/redact'])(
+			'blocks the per-comment route %s',
+			async (path) => {
+				const response = await request.get(`${baseUrl}/3/interested-party-comments${path}`);
+
+				expect(response.statusCode).toBe(404);
+			}
+		);
+	});
 });

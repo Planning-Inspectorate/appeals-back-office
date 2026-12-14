@@ -1,13 +1,17 @@
+import { actionsHtml } from '#lib/mappers/components/instructions/folder.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
 import {
 	APPEAL_REPRESENTATION_STATUS,
 	APPEAL_REPRESENTATION_TYPES_PATHS
 } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import { isStatePassed } from './appeal-status.js';
 import { dateIsInThePastIsoString } from './dates.js';
 
 /** @typedef {import('#appeals/appeal-details/appeal-details.types.d.ts').WebAppeal} WebAppeal */
+
+/** @typedef {{ id: number, serviceUser: { organisationName: string }, folderId?: number | null }} Rule6Party */
 
 /**
  * @param {string} representationStatus
@@ -25,7 +29,7 @@ export function isRepresentationReviewRequired(representationStatus) {
  * @param {string|null|undefined} representationStatus
  * @param {RepresentationType} representationType
  * @param {import('@pins/express/types/express.js').Request} request
- * @param {{ id: number, serviceUser: { organisationName: string } }} [rule6Party]
+ * @param {Rule6Party} [rule6Party]
  * @param {string} [representationDueDate]
  * @returns {string} action link html
  */
@@ -38,47 +42,79 @@ export function mapRepresentationDocumentSummaryActionLink(
 	rule6Party,
 	representationDueDate
 ) {
-	const reviewRequired = (() => {
-		if (typeof representationStatus === 'string') {
-			return [
-				APPEAL_REPRESENTATION_STATUS.AWAITING_REVIEW,
-				![
-					'appellant-proofs-evidence',
-					'lpa-proofs-evidence',
-					'rule-6-party-proofs-evidence'
-				].includes(representationType)
-					? APPEAL_REPRESENTATION_STATUS.INCOMPLETE
-					: ''
-			].includes(representationStatus);
+	const visuallyHiddenText = getRepresentationVisuallyHiddenText(representationType, rule6Party);
+	const isGenericAppeal = isGenericAppealType(request.currentAppeal?.appealType);
+	if (isGenericAppeal && representationType === 'rule-6-party-proofs-evidence') {
+		if (documentationStatus !== 'received') {
+			return mapAddRepresentationSummaryActionLink(
+				currentRoute,
+				representationType,
+				request,
+				rule6Party
+			);
+		}
+		const href = getRepresentationHref(representationType, currentRoute, false, rule6Party);
+		return actionsHtml({
+			id: representationType,
+			text: visuallyHiddenText,
+			hasDocuments: true,
+			link: href,
+			editable: true,
+			folderId: rule6Party?.folderId,
+			manageLink: `${href}/manage-documents/${rule6Party?.folderId}`,
+			addLink: `${href}/add-document`
+		});
+	} else {
+		const reviewRequired = (() => {
+			if (typeof representationStatus === 'string') {
+				return [
+					APPEAL_REPRESENTATION_STATUS.AWAITING_REVIEW,
+					![
+						'appellant-proofs-evidence',
+						'lpa-proofs-evidence',
+						'rule-6-party-proofs-evidence'
+					].includes(representationType)
+						? APPEAL_REPRESENTATION_STATUS.INCOMPLETE
+						: ''
+				].includes(representationStatus);
+			}
+
+			return false;
+		})();
+
+		const href = getRepresentationHref(
+			representationType,
+			currentRoute,
+			reviewRequired,
+			rule6Party
+		);
+		const link = (/** @type {string} */ linkHref, /** @type {string} */ action) =>
+			`<a href="${linkHref}" data-cy="${action.toLowerCase()}-${representationType}" class="govuk-link">${action}<span class="govuk-visually-hidden"> ${visuallyHiddenText}</span></a>`;
+		documentationStatus === 'received'
+			? link(addBackLinkQueryToUrl(request, `${href}/manage-documents`), 'Manage')
+			: link(`${href}/add-document`, 'Add');
+		const addLink = link(`${href}/add-document`, 'Add');
+		const reviewViewLink = link(
+			addBackLinkQueryToUrl(request, href),
+			reviewRequired ? 'Review' : 'View'
+		);
+
+		if (!manuallyAddRepTypes.has(representationType) && documentationStatus !== 'received') {
+			return addLink;
 		}
 
-		return false;
-	})();
+		if (documentationStatus !== 'received') {
+			return representationDueDate != undefined &&
+				dateIsInThePastIsoString(representationDueDate) &&
+				isInCorrectCaseStatusOrLater(request.currentAppeal, representationType)
+				? addLink
+				: '';
+		} else if (representationStatus === APPEAL_REPRESENTATION_STATUS.INVALID) {
+			return `${addLink} | ${reviewViewLink}`;
+		}
 
-	const visuallyHiddenText = getRepresentationVisuallyHiddenText(representationType, rule6Party);
-	const href = getRepresentationHref(representationType, currentRoute, reviewRequired, rule6Party);
-	const addLink = `<a href="${href}/add-document" data-cy="add-${representationType}" class="govuk-link">Add<span class="govuk-visually-hidden"> ${visuallyHiddenText}</span></a>`;
-	const reviewViewLink = `<a href="${addBackLinkQueryToUrl(request, href)}" data-cy="${
-		reviewRequired ? 'review' : 'view'
-	}-${representationType}" class="govuk-link">${
-		reviewRequired ? 'Review' : 'View'
-	}<span class="govuk-visually-hidden"> ${visuallyHiddenText}</span></a>`;
-
-	if (!manuallyAddRepTypes.has(representationType) && documentationStatus !== 'received') {
-		return addLink;
+		return reviewViewLink;
 	}
-
-	if (documentationStatus !== 'received') {
-		return representationDueDate != undefined &&
-			dateIsInThePastIsoString(representationDueDate) &&
-			isInCorrectCaseStatusOrLater(request.currentAppeal, representationType)
-			? addLink
-			: '';
-	} else if (representationStatus === APPEAL_REPRESENTATION_STATUS.INVALID) {
-		return `${addLink} | ${reviewViewLink}`;
-	}
-
-	return reviewViewLink;
 }
 
 /**
@@ -158,27 +194,22 @@ export function mapAddRepresentationSummaryActionLink(
 	request,
 	rule6Party
 ) {
-	/** @type {Record<string, string>} */
-	const visuallyHiddenTexts = {
-		'appellant-proofs-evidence': 'Appellant proof of evidence',
-		'lpa-proofs-evidence': 'LPA proof of evidence',
-		'rule-6-party-proofs-evidence': `${rule6Party?.serviceUser?.organisationName} proof of evidence`,
-		'appellant-statement': 'Appellant statement'
-	};
+	const visuallyHiddenText = getRepresentationVisuallyHiddenText(representationType, rule6Party);
 
 	/** @type {Record<string, string>} */
 	const hrefs = {
 		'appellant-proofs-evidence': `${currentRoute}/proof-of-evidence/appellant/add-representation`,
 		'lpa-proofs-evidence': `${currentRoute}/proof-of-evidence/lpa/add-representation`,
 		'rule-6-party-proofs-evidence': `${currentRoute}/proof-of-evidence/rule-6-party/${rule6Party?.id}/add-representation`,
-		'appellant-statement': `${currentRoute}/appellant-statement`
+		'appellant-statement': `${currentRoute}/appellant-statement`,
+		'lpa-statement': `${currentRoute}/lpa-statement`
 	};
 
 	return `<a href="${addBackLinkQueryToUrl(
 		request,
 		hrefs[representationType]
 	)}" data-cy="add-${representationType}" class="govuk-link">Add<span class="govuk-visually-hidden"> ${
-		visuallyHiddenTexts[representationType]
+		visuallyHiddenText
 	}</span></a>`;
 }
 

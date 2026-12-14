@@ -20,6 +20,7 @@ import {
 	DOCUMENTS_PAGE_SIZE,
 	FRONT_OFFICE_DASHBOARD_PATH_STUBS
 } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_REDACTED_STATUS } from '@planning-inspectorate/data-model';
 import { addWeeks, format } from 'date-fns';
 import {
@@ -48,7 +49,7 @@ import {
 /** @typedef {'all-fields-day' | 'day-month' | 'month-year' | 'day-year' | 'day' | 'month' | 'year'} DateFieldKey */
 
 /**
- * @param {import("@pins/express").ValidationErrors | undefined} errors
+ * @param {import('@pins/express').ValidationErrors | undefined} errors
  * @returns {Record<string, { path: string; [key: string]: any; }> | undefined}
  */
 export const mapErrorsForDocumentDates = (errors) => {
@@ -67,7 +68,7 @@ export const mapErrorsForDocumentDates = (errors) => {
 	};
 
 	return Object.entries(errors).reduce(
-		(/**@type {import("@pins/express").ValidationErrors} */ newErrors, [key, error]) => {
+		(/**@type {import('@pins/express').ValidationErrors} */ newErrors, [key, error]) => {
 			const { path } = error;
 
 			if (path in dateFields) {
@@ -327,6 +328,10 @@ export const renderManageFolder = async ({
 		return response.status(404).render('app/404.njk');
 	}
 
+	const shareAllLink = isGenericAppealType(request.currentAppeal?.appealType)
+		? undefined
+		: shareAllLinkUrl;
+
 	const mappedPageContent = manageFolderPage({
 		backLinkUrl,
 		viewAndEditUrl,
@@ -340,7 +345,7 @@ export const renderManageFolder = async ({
 		editable: userHasPermission(permissionNames.updateCase, request.session),
 		currentPageNumber,
 		canShare,
-		shareAllLinkUrl
+		shareAllLinkUrl: shareAllLink
 	});
 
 	const urlWithoutQuery = stripQueryString(originalUrl);

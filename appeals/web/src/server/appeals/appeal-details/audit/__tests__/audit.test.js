@@ -122,6 +122,31 @@ describe('audit', () => {
 			}
 		);
 
+		it('on generic appeals - links IP comment documents to the shared folder', () => {
+			const result = tryMapDocument(1, auditTrailEntryText, docInfo, null, 'G');
+			expect(result).toContain(
+				'/appeals-service/appeal-details/1/interested-party-comments/manage-documents/61306'
+			);
+		});
+
+		it.each(['appellant', 'lpa'])(
+			'links %s proof of evidence documents to the correct folder',
+			(type) => {
+				const docInfo = {
+					name: 'evidence.pdf',
+					documentGuid: 'efac1b7f-71c6-4780-bf22-edd0b0531914',
+					stage: 'representation',
+					folderId: 13259,
+					documentType: 'representationAttachments',
+					representationType: `${type}_proofs_evidence`
+				};
+
+				expect(tryMapDocument(157, 'Document evidence.pdf uploaded', docInfo, null)).toBe(
+					`Document <a class="govuk-link" href="/appeals-service/appeal-details/157/proof-of-evidence/${type}/manage-documents/13259">evidence.pdf</a> uploaded`
+				);
+			}
+		);
+
 		it('should include the redaction status in the audit log display text for a supporting document', async () => {
 			const result = await tryMapDocument(1, auditTrailEntryText, docInfo, null);
 			expect(result).toMatch(/unredacted|no redaction required|redacted/);

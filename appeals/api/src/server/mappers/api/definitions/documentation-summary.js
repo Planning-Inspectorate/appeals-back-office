@@ -23,6 +23,14 @@ const commonDocumentationSummaryProperties = {
 	isRedacted: {
 		type: 'boolean',
 		nullable: true
+	},
+	documentCount: {
+		type: 'number',
+		nullable: true
+	},
+	folderId: {
+		type: 'number',
+		nullable: true
 	}
 };
 
@@ -55,6 +63,45 @@ const documentationSummary = {
 			}
 		},
 		rule6PartyStatements: {
+			type: 'object',
+			additionalProperties: {
+				type: 'object',
+				properties: {
+					...commonDocumentationSummaryProperties
+				}
+			}
+		},
+		lpaFinalComments: {
+			type: 'object',
+			properties: {
+				...commonDocumentationSummaryProperties
+			}
+		},
+		appellantFinalComments: {
+			type: 'object',
+			properties: {
+				...commonDocumentationSummaryProperties
+			}
+		},
+		appellantProofOfEvidence: {
+			type: 'object',
+			properties: {
+				...commonDocumentationSummaryProperties
+			}
+		},
+		lpaProofOfEvidence: {
+			type: 'object',
+			properties: {
+				...commonDocumentationSummaryProperties
+			}
+		},
+		appellantStatement: {
+			type: 'object',
+			properties: {
+				...commonDocumentationSummaryProperties
+			}
+		},
+		rule6PartyProofs: {
 			type: 'object',
 			additionalProperties: {
 				type: 'object',
