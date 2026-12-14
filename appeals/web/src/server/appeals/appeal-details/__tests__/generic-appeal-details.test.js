@@ -1,4 +1,8 @@
 // @ts-nocheck
+import {
+	genericAppealData,
+	mockGenericAppealEndpoints
+} from '#testing/app/fixtures/generic-appeal.js';
 import { fileUploadInfo } from '#testing/app/fixtures/referencedata.js';
 import { createTestEnvironment } from '#testing/index.js';
 import {
@@ -19,65 +23,12 @@ import supertest from 'supertest';
 const { app, installMockApi, teardown } = createTestEnvironment();
 const request = supertest(app);
 
-const genericAppealData = {
-	appealId: 999,
-	appealReference: 'APP/Q9999/W/generic/0000001',
-	appealStatus: APPEAL_CASE_STATUS.READY_TO_START,
-	appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER,
-	createdAt: '2026-09-19T00:00:00.000Z',
-	localPlanningDepartment: '',
-	planningApplicationReference: null,
-	appealSite: {
-		addressId: 1,
-		addressLine1: '',
-		postCode: ''
-	},
-	appellant: null,
-	agent: null,
-	caseOfficer: null,
-	inspector: null,
-	assignedTeam: null,
-	documentationSummary: {
-		appellantCase: {
-			status: 'received',
-			receivedAt: '2026-09-19T00:00:00.000Z'
-		}
-	},
-	appellantCaseFolder: {
-		folderId: 101,
-		path: 'appellant-case/appellantCase',
-		documentCount: 0
-	},
-	lpaQuestionnaireFolder: {
-		folderId: 102,
-		path: 'lpa-questionnaire/lpaQuestionnaire',
-		documentCount: 0
-	},
-	decision: {
-		folderId: 1,
-		path: 'appeal-decision/case-decision-letter'
-	}
-};
-
 describe('generic appeal details', () => {
 	beforeEach(installMockApi);
 	afterEach(teardown);
 
 	beforeEach(() => {
-		nock('http://test/').get('/appeals/999/page-details').reply(200, genericAppealData).persist();
-
-		nock('http://test/').get('/appeals/999').query(true).reply(200, genericAppealData).persist();
-
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, {
-				id: 999,
-				appealId: 999,
-				appealReference: genericAppealData.appealReference
-			})
-			.persist();
-
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(genericAppealData);
 	});
 
 	it('should display the generated case reference at the top of the page (Scenario 2)', async () => {
@@ -100,20 +51,7 @@ describe('generic appeal details', () => {
 			status: APPEAL_CASE_STATUS.READY_TO_START
 		});
 
-		nock('http://test/').get('/appeals/999/page-details').reply(200, genericAppealData).persist();
-
-		nock('http://test/').get('/appeals/999').query(true).reply(200, genericAppealData).persist();
-
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, {
-				id: 999,
-				appealId: 999,
-				appealReference: genericAppealData.appealReference
-			})
-			.persist();
-
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(genericAppealData);
 
 		await request.post('/appeals-service/create-a-case/select-case-type').send({
 			caseType: APPEAL_CASE_TYPE.TPO
@@ -234,13 +172,7 @@ describe('generic appeal details', () => {
 
 		nock.cleanAll();
 		installMockApi();
-		nock('http://test/').get('/appeals/999/page-details').reply(200, appealWithDocs).persist();
-		nock('http://test/').get('/appeals/999').query(true).reply(200, appealWithDocs).persist();
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, { id: 999, appealId: 999, appealReference: appealWithDocs.appealReference })
-			.persist();
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(appealWithDocs);
 
 		const response = await request.get('/appeals-service/appeal-details/999');
 		const html = parseHtml(response.text);
@@ -357,17 +289,7 @@ describe('generic appeal details', () => {
 
 		nock.cleanAll();
 		installMockApi();
-
-		nock('http://test/').get('/appeals/999/page-details').reply(200, populatedData).persist();
-
-		nock('http://test/').get('/appeals/999').query(true).reply(200, populatedData).persist();
-
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, { id: 999, appealId: 999, appealReference: populatedData.appealReference })
-			.persist();
-
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(populatedData);
 
 		const response = await request.get('/appeals-service/appeal-details/999');
 		const html = parseHtml(response.text);
@@ -460,7 +382,9 @@ describe('generic appeal details', () => {
 		expect(submittedRow?.querySelector('.govuk-summary-list__value')?.innerHTML.trim()).toBe(
 			'19 September 2026'
 		);
-		expect(submittedRow?.querySelector('.govuk-summary-list__actions a')).toBeNull();
+		const submittedAction = submittedRow?.querySelector('.govuk-summary-list__actions a');
+		expect(submittedAction?.innerHTML.trim()).toContain('Change');
+		expect(submittedAction?.getAttribute('href')).toContain('/appeal-submitted-date/change');
 
 		const validRow = timetable?.querySelector('.appeal-valid-date');
 		expect(validRow?.querySelector('.govuk-summary-list__key')?.innerHTML.trim()).toBe(
@@ -494,14 +418,7 @@ describe('generic appeal details', () => {
 
 		nock.cleanAll();
 		installMockApi();
-
-		nock('http://test/').get('/appeals/999/page-details').reply(200, populatedData).persist();
-		nock('http://test/').get('/appeals/999').query(true).reply(200, populatedData).persist();
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, { id: 999, appealId: 999, appealReference: populatedData.appealReference })
-			.persist();
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(populatedData);
 
 		const response = await request.get('/appeals-service/appeal-details/999');
 		expect(response.statusCode).toBe(200);
@@ -544,14 +461,7 @@ describe('generic appeal details', () => {
 
 		nock.cleanAll();
 		installMockApi();
-
-		nock('http://test/').get('/appeals/999/page-details').reply(200, rule6Data).persist();
-		nock('http://test/').get('/appeals/999').query(true).reply(200, rule6Data).persist();
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, { id: 999, appealId: 999, appealReference: rule6Data.appealReference })
-			.persist();
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+		mockGenericAppealEndpoints(rule6Data);
 
 		const response = await request.get('/appeals-service/appeal-details/999');
 		expect(response.statusCode).toBe(200);
@@ -607,25 +517,7 @@ describe('generic appeal details', () => {
 
 				nock.cleanAll();
 				installMockApi();
-
-				nock('http://test/')
-					.get('/appeals/888/page-details')
-					.reply(200, nonGenericAppealData)
-					.persist();
-				nock('http://test/')
-					.get('/appeals/888')
-					.query(true)
-					.reply(200, nonGenericAppealData)
-					.persist();
-				nock('http://test/')
-					.get('/appeals/888/exists')
-					.reply(200, {
-						id: 888,
-						appealId: 888,
-						appealReference: nonGenericAppealData.appealReference
-					})
-					.persist();
-				nock('http://test/').get('/appeals/888/case-notes').reply(200, []).persist();
+				mockGenericAppealEndpoints(nonGenericAppealData);
 
 				const response = await request.get('/appeals-service/appeal-details/888');
 				expect(response.statusCode).toBe(200);
@@ -748,14 +640,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-
-			nock('http://test/').get('/appeals/999/page-details').reply(200, startedBlankData).persist();
-			nock('http://test/').get('/appeals/999').query(true).reply(200, startedBlankData).persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, { id: 999, appealId: 999, appealReference: startedBlankData.appealReference })
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(startedBlankData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -812,25 +697,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-
-			nock('http://test/')
-				.get('/appeals/999/page-details')
-				.reply(200, startedPopulatedData)
-				.persist();
-			nock('http://test/')
-				.get('/appeals/999')
-				.query(true)
-				.reply(200, startedPopulatedData)
-				.persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, {
-					id: 999,
-					appealId: 999,
-					appealReference: startedPopulatedData.appealReference
-				})
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(startedPopulatedData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -872,14 +739,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-
-			nock('http://test/').get('/appeals/999/page-details').reply(200, hearingData).persist();
-			nock('http://test/').get('/appeals/999').query(true).reply(200, hearingData).persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, { id: 999, appealId: 999, appealReference: hearingData.appealReference })
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(hearingData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -904,14 +764,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-
-			nock('http://test/').get('/appeals/999/page-details').reply(200, inquiryData).persist();
-			nock('http://test/').get('/appeals/999').query(true).reply(200, inquiryData).persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, { id: 999, appealId: 999, appealReference: inquiryData.appealReference })
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(inquiryData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -1191,13 +1044,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-			nock('http://test/').get('/appeals/999/page-details').reply(200, envAppealData).persist();
-			nock('http://test/').get('/appeals/999').query(true).reply(200, envAppealData).persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, { id: 999, appealId: 999, appealReference: envAppealData.appealReference })
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(envAppealData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -1247,13 +1094,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-			nock('http://test/').get('/appeals/999/page-details').reply(200, permitAppealData).persist();
-			nock('http://test/').get('/appeals/999').query(true).reply(200, permitAppealData).persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, { id: 999, appealId: 999, appealReference: permitAppealData.appealReference })
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(permitAppealData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);
@@ -1293,24 +1134,7 @@ describe('generic appeal details', () => {
 
 			nock.cleanAll();
 			installMockApi();
-			nock('http://test/')
-				.get('/appeals/999/page-details')
-				.reply(200, nonPermitEnvAppealData)
-				.persist();
-			nock('http://test/')
-				.get('/appeals/999')
-				.query(true)
-				.reply(200, nonPermitEnvAppealData)
-				.persist();
-			nock('http://test/')
-				.get('/appeals/999/exists')
-				.reply(200, {
-					id: 999,
-					appealId: 999,
-					appealReference: nonPermitEnvAppealData.appealReference
-				})
-				.persist();
-			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+			mockGenericAppealEndpoints(nonPermitEnvAppealData);
 
 			const response = await request.get('/appeals-service/appeal-details/999');
 			expect(response.statusCode).toBe(200);

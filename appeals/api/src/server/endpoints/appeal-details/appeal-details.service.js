@@ -278,6 +278,7 @@ const getDefaultAuditDetail = (updatedProperty) => {
  * @param {Object} params
  * @param {number} params.appealId
  * @param {string | undefined} params.reference
+ * @param {string | null} [params.createdAt]
  * @param {string | null} params.startedAt
  * @param {string | null} params.validAt
  * @param {string} params.planningApplicationReference
@@ -291,6 +292,7 @@ const updateAppealDetails = async (
 	{
 		appealId,
 		reference,
+		createdAt,
 		startedAt,
 		validAt,
 		planningApplicationReference,
@@ -321,6 +323,7 @@ const updateAppealDetails = async (
 		caseSubType !== undefined && caseSubType !== APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING;
 
 	const body = {
+		...(createdAt && { caseCreatedDate: createdAt }),
 		...(startedAt && { caseStartedDate: startedAt }),
 		...(validAt && { caseValidDate: validAt }),
 		...(planningApplicationReference && { applicationReference: planningApplicationReference }),
