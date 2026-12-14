@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* eslint-disable jest/expect-expect */
 import { appealData, appealDataEnforcementNotice } from '#testing/app/fixtures/referencedata.js';
-import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
+import { APPEAL_TYPE, PROCEDURE_TYPE_ID_MAP } from '@pins/appeals/constants/common.js';
 import { APPEAL_CASE_PROCEDURE, APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import { addDays } from 'date-fns';
 import { canDisplayAction, getRequiredActionsForAppeal } from '../required-actions.js';
@@ -214,6 +214,75 @@ describe('required actions', () => {
 				...appealData,
 				appealStatus: APPEAL_CASE_STATUS.VALIDATION
 			};
+			it.each([
+				['hearing', PROCEDURE_TYPE_ID_MAP.hearing],
+				['inquiry', PROCEDURE_TYPE_ID_MAP.inquiry],
+				['written Part 2', PROCEDURE_TYPE_ID_MAP.writtenPart2]
+			])(
+				'should return "awaitingAppellantUpdate" for an eligible expedited appeal changed to %s',
+				(_, procedureTypeId) => {
+					expect(
+						getRequiredActionsForAppeal(
+							{
+								...appealDataWithValidationStatus,
+								isS78Expedited: true,
+								procedureTypeId,
+								documentationSummary: {
+									...appealDataWithValidationStatus.documentationSummary,
+									appellantCase: {
+										...appealDataWithValidationStatus.documentationSummary.appellantCase,
+										dueDate: futureDate,
+										status: 'received'
+									}
+								}
+							},
+							'detail'
+						)
+					).toEqual(['awaitingAppellantUpdate']);
+				}
+			);
+
+			it('should return "reviewAppellantCase" for an appeal that is not eligible for expedited processing and has not gone through the change to part 2 flow', () => {
+				expect(
+					getRequiredActionsForAppeal(
+						{
+							...appealDataWithValidationStatus,
+							isS78Expedited: true,
+							procedureTypeId: null,
+							documentationSummary: {
+								...appealDataWithValidationStatus.documentationSummary,
+								appellantCase: {
+									...appealDataWithValidationStatus.documentationSummary.appellantCase,
+									dueDate: futureDate,
+									status: 'received'
+								}
+							}
+						},
+						'detail'
+					)
+				).toEqual(['reviewAppellantCase']);
+			});
+
+			it('should return "reviewAppellantCase" for an appeal that is not eligible for expedited processing', () => {
+				expect(
+					getRequiredActionsForAppeal(
+						{
+							...appealDataWithValidationStatus,
+							isS78Expedited: false,
+							procedureTypeId: null,
+							documentationSummary: {
+								...appealDataWithValidationStatus.documentationSummary,
+								appellantCase: {
+									...appealDataWithValidationStatus.documentationSummary.appellantCase,
+									dueDate: futureDate,
+									status: 'received'
+								}
+							}
+						},
+						'detail'
+					)
+				).toEqual(['reviewAppellantCase']);
+			});
 
 			it('should return "appellantCaseOverdue" if the appellant case due date has passed', () => {
 				expect(

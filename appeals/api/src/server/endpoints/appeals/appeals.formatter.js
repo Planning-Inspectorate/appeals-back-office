@@ -84,6 +84,7 @@ const formatPersonalListItem = async ({
 		appellantCase,
 		hearing,
 		procedureType,
+		procedureTypeId,
 		appealType,
 		inquiry
 	} = appeal;
@@ -98,6 +99,7 @@ const formatPersonalListItem = async ({
 		completedStateList: completedStateList(appeal),
 		appealType: appealType?.type,
 		procedureType: mapProcedureType({ appeal: { procedureType: procedureType } }),
+		procedureTypeId: procedureTypeId ?? null,
 		lpaQuestionnaireId: lpaQuestionnaire?.id ?? null,
 		documentationSummary: formatDocumentationSummary(appeal),
 		dueDate: dueDate?.toISOString(),

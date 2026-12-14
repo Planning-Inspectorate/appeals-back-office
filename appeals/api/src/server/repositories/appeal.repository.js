@@ -1233,6 +1233,7 @@ export const appealDetailsPageDisplaySelect = /** @type {Object} */ {
 			name: true
 		}
 	},
+	procedureTypeId: true,
 	parentAppeals: {
 		select: {
 			id: true,

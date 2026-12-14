@@ -7,7 +7,8 @@ import {
 	APPEAL_PROOF_OF_EVIDENCE_STATUS,
 	APPEAL_REPRESENTATION_STATUS,
 	APPEAL_TYPE,
-	FEATURE_FLAG_NAMES
+	FEATURE_FLAG_NAMES,
+	PROCEDURE_TYPE_ID_MAP
 } from '@pins/appeals/constants/common.js';
 import {
 	DOCUMENT_STATUS_NOT_RECEIVED,
@@ -215,7 +216,20 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 					actions.push('awaitingAppellantUpdate');
 				}
 			} else if (appellantCaseReceived) {
-				actions.push('reviewAppellantCase');
+				if (
+					featureFlags.isFeatureActive(FEATURE_FLAG_NAMES.CHANGE_OF_PROCEDURE_PART2) &&
+					appealDetails.isS78Expedited === true &&
+					typeof appealDetails.procedureTypeId === 'number' &&
+					[
+						PROCEDURE_TYPE_ID_MAP.hearing,
+						PROCEDURE_TYPE_ID_MAP.inquiry,
+						PROCEDURE_TYPE_ID_MAP.writtenPart2
+					].includes(appealDetails.procedureTypeId)
+				) {
+					actions.push('awaitingAppellantUpdate');
+				} else {
+					actions.push('reviewAppellantCase');
+				}
 			}
 
 			break;
