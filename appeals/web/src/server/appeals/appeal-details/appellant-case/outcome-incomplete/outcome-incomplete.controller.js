@@ -118,11 +118,19 @@ const renderIncompleteReason = async (request, response) => {
 const renderUpdateDueDate = async (request, response) => {
 	const { body, currentAppeal, errors } = request;
 	let dueDateDay, dueDateMonth, dueDateYear;
-
-	if (request.session.webAppellantCaseReviewOutcome?.updatedDueDate) {
-		dueDateDay = request.session.webAppellantCaseReviewOutcome.updatedDueDate.day;
-		dueDateMonth = request.session.webAppellantCaseReviewOutcome.updatedDueDate.month;
-		dueDateYear = request.session.webAppellantCaseReviewOutcome.updatedDueDate.year;
+	if (
+		request.session?.webAppellantCaseReviewOutcome?.updatedDueDate ||
+		request.session?.updatedDueDate
+	) {
+		dueDateDay =
+			request.session?.webAppellantCaseReviewOutcome?.updatedDueDate.day ||
+			request.session?.updatedDueDate.day;
+		dueDateMonth =
+			request.session?.webAppellantCaseReviewOutcome?.updatedDueDate.month ||
+			request.session?.updatedDueDate.month;
+		dueDateYear =
+			request.session?.webAppellantCaseReviewOutcome?.updatedDueDate.year ||
+			request.session?.updatedDueDate.year;
 	} else {
 		const appellantCase = await appellantCaseService
 			.getAppellantCaseFromAppealId(
