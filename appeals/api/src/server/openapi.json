@@ -18202,6 +18202,14 @@
 							"isRedacted": {
 								"type": "boolean",
 								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -18231,6 +18239,14 @@
 							},
 							"isRedacted": {
 								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
 								"nullable": true
 							}
 						}
@@ -18262,6 +18278,14 @@
 							"isRedacted": {
 								"type": "boolean",
 								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -18291,6 +18315,14 @@
 							},
 							"isRedacted": {
 								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
 								"nullable": true
 							}
 						}
@@ -18323,6 +18355,245 @@
 								},
 								"isRedacted": {
 									"type": "boolean",
+									"nullable": true
+								},
+								"documentCount": {
+									"type": "number",
+									"nullable": true
+								},
+								"folderId": {
+									"type": "number",
+									"nullable": true
+								}
+							}
+						}
+					},
+					"lpaFinalComments": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"dueDate": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"receivedAt": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"representationStatus": {
+								"type": "string",
+								"nullable": true
+							},
+							"counts": {
+								"type": "object",
+								"nullable": true
+							},
+							"isRedacted": {
+								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
+							}
+						}
+					},
+					"appellantFinalComments": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"dueDate": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"receivedAt": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"representationStatus": {
+								"type": "string",
+								"nullable": true
+							},
+							"counts": {
+								"type": "object",
+								"nullable": true
+							},
+							"isRedacted": {
+								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
+							}
+						}
+					},
+					"appellantProofOfEvidence": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"dueDate": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"receivedAt": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"representationStatus": {
+								"type": "string",
+								"nullable": true
+							},
+							"counts": {
+								"type": "object",
+								"nullable": true
+							},
+							"isRedacted": {
+								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
+							}
+						}
+					},
+					"lpaProofOfEvidence": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"dueDate": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"receivedAt": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"representationStatus": {
+								"type": "string",
+								"nullable": true
+							},
+							"counts": {
+								"type": "object",
+								"nullable": true
+							},
+							"isRedacted": {
+								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
+							}
+						}
+					},
+					"appellantStatement": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"dueDate": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"receivedAt": {
+								"type": "string",
+								"format": "date-time",
+								"nullable": true
+							},
+							"representationStatus": {
+								"type": "string",
+								"nullable": true
+							},
+							"counts": {
+								"type": "object",
+								"nullable": true
+							},
+							"isRedacted": {
+								"type": "boolean",
+								"nullable": true
+							},
+							"documentCount": {
+								"type": "number",
+								"nullable": true
+							},
+							"folderId": {
+								"type": "number",
+								"nullable": true
+							}
+						}
+					},
+					"rule6PartyProofs": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "object",
+							"properties": {
+								"status": {
+									"type": "string"
+								},
+								"dueDate": {
+									"type": "string",
+									"format": "date-time",
+									"nullable": true
+								},
+								"receivedAt": {
+									"type": "string",
+									"format": "date-time",
+									"nullable": true
+								},
+								"representationStatus": {
+									"type": "string",
+									"nullable": true
+								},
+								"counts": {
+									"type": "object",
+									"nullable": true
+								},
+								"isRedacted": {
+									"type": "boolean",
+									"nullable": true
+								},
+								"documentCount": {
+									"type": "number",
+									"nullable": true
+								},
+								"folderId": {
+									"type": "number",
 									"nullable": true
 								}
 							}

@@ -1,5 +1,7 @@
 import { dateISOStringToDisplayDate } from '#lib/dates.js';
+import { documentCountText } from '#lib/mappers/data/appeal/common.js';
 import { actionsHtml, documentationFolderTableItem } from '#lib/mappers/index.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 
 /** @type {import('../mapper.js').SubMapper} */
 export const mapEnvironmentalAssessment = (data) => {
@@ -7,17 +9,16 @@ export const mapEnvironmentalAssessment = (data) => {
 	const { eiaScreeningRequired, environmentalAssessment } = appealDetails;
 	const screeningOpinionIndicatesEiaRequired =
 		data.appellantCase?.screeningOpinionIndicatesEiaRequired;
-
+	const isGeneric = isGenericAppealType(appealDetails.appealType);
 	const id = 'environmental-assessment';
-
 	if (
-		!environmentalAssessment ||
-		(!eiaScreeningRequired && !screeningOpinionIndicatesEiaRequired)
+		!isGeneric &&
+		(!environmentalAssessment || (!eiaScreeningRequired && !screeningOpinionIndicatesEiaRequired))
 	) {
 		return { id, display: {} };
 	}
 
-	const documents = environmentalAssessment?.documents.filter(
+	const documents = environmentalAssessment?.documents?.filter(
 		(doc) => !doc.latestDocumentVersion?.isDeleted
 	);
 
@@ -35,17 +36,19 @@ export const mapEnvironmentalAssessment = (data) => {
 	);
 
 	const text = 'Environmental services team review';
+	const receivedText = isGeneric
+		? undefined
+		: documents?.length && latestReceivedDocument?.createdAt
+			? dateISOStringToDisplayDate(latestReceivedDocument.createdAt)
+			: 'Not applicable';
+
+	const statusText = documentCountText(environmentalAssessment?.documentCount ?? 0);
 
 	return documentationFolderTableItem({
 		id,
 		text,
-		statusText: environmentalAssessment.documentCount
-			? `${environmentalAssessment.documentCount} document${environmentalAssessment.documentCount === 1 ? '' : 's'}`
-			: 'No documents',
-		receivedText:
-			documents?.length && latestReceivedDocument?.createdAt
-				? dateISOStringToDisplayDate(latestReceivedDocument.createdAt)
-				: 'Not applicable',
+		statusText,
+		receivedText,
 		actionHtml: actionsHtml({
 			id,
 			text,

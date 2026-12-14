@@ -4018,6 +4018,8 @@ export interface DocumentationSummary {
 		representationStatus?: string | null;
 		counts?: object | null;
 		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
 	};
 	lpaQuestionnaire?: {
 		status?: string;
@@ -4028,6 +4030,8 @@ export interface DocumentationSummary {
 		representationStatus?: string | null;
 		counts?: object | null;
 		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
 	};
 	ipComments?: {
 		status?: string;
@@ -4038,6 +4042,8 @@ export interface DocumentationSummary {
 		representationStatus?: string | null;
 		counts?: object | null;
 		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
 	};
 	lpaStatement?: {
 		status?: string;
@@ -4048,6 +4054,8 @@ export interface DocumentationSummary {
 		representationStatus?: string | null;
 		counts?: object | null;
 		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
 	};
 	rule6PartyStatements?: Record<
 		string,
@@ -4060,6 +4068,83 @@ export interface DocumentationSummary {
 			representationStatus?: string | null;
 			counts?: object | null;
 			isRedacted?: boolean | null;
+			documentCount?: number | null;
+			folderId?: number | null;
+		}
+	>;
+	lpaFinalComments?: {
+		status?: string;
+		/** @format date-time */
+		dueDate?: string | null;
+		/** @format date-time */
+		receivedAt?: string | null;
+		representationStatus?: string | null;
+		counts?: object | null;
+		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
+	};
+	appellantFinalComments?: {
+		status?: string;
+		/** @format date-time */
+		dueDate?: string | null;
+		/** @format date-time */
+		receivedAt?: string | null;
+		representationStatus?: string | null;
+		counts?: object | null;
+		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
+	};
+	appellantProofOfEvidence?: {
+		status?: string;
+		/** @format date-time */
+		dueDate?: string | null;
+		/** @format date-time */
+		receivedAt?: string | null;
+		representationStatus?: string | null;
+		counts?: object | null;
+		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
+	};
+	lpaProofOfEvidence?: {
+		status?: string;
+		/** @format date-time */
+		dueDate?: string | null;
+		/** @format date-time */
+		receivedAt?: string | null;
+		representationStatus?: string | null;
+		counts?: object | null;
+		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
+	};
+	appellantStatement?: {
+		status?: string;
+		/** @format date-time */
+		dueDate?: string | null;
+		/** @format date-time */
+		receivedAt?: string | null;
+		representationStatus?: string | null;
+		counts?: object | null;
+		isRedacted?: boolean | null;
+		documentCount?: number | null;
+		folderId?: number | null;
+	};
+	rule6PartyProofs?: Record<
+		string,
+		{
+			status?: string;
+			/** @format date-time */
+			dueDate?: string | null;
+			/** @format date-time */
+			receivedAt?: string | null;
+			representationStatus?: string | null;
+			counts?: object | null;
+			isRedacted?: boolean | null;
+			documentCount?: number | null;
+			folderId?: number | null;
 		}
 	>;
 }

@@ -1,4 +1,6 @@
 import { actionsHtml, documentationFolderTableItem } from '#lib/mappers/index.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import { documentCountText } from '../common.js';
 
 /**
  * @typedef {import('#appeals/appeal-details/appeal-details.types.js').WebAppeal} WebAppeal
@@ -8,14 +10,10 @@ import { actionsHtml, documentationFolderTableItem } from '#lib/mappers/index.js
 export const mapInquiryDocuments = ({ appealDetails, currentRoute }) => {
 	const documentCount = appealDetails?.inquiryDocuments?.documentCount ?? 0;
 	const hasDocuments = documentCount > 0;
-	const hasMultipleDocuments = documentCount > 1;
-	const statusText = hasDocuments
-		? hasMultipleDocuments
-			? `${documentCount} documents`
-			: '1 document'
-		: 'No documents';
+	const isGenericAppeal = isGenericAppealType(appealDetails.appealType);
 
-	const receivedText = 'Not applicable';
+	const statusText = documentCountText(documentCount);
+	const receivedText = isGenericAppeal ? undefined : 'Not applicable';
 
 	const actionHtml = actionsHtml({
 		id: 'inquiry-documents',
