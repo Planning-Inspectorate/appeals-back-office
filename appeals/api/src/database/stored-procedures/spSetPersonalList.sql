@@ -132,6 +132,7 @@ BEGIN
 		-- old regs: 1 True - Enforcement, Enforcement Listed Building, LDC or Full Advertisement
 		-- new regs: 0 default - everything else, eg Full Planning S78, HAS, CAS Planning, CAS Adverts, PLanning LB etc
 		legislationTypeOldRegs				BIT             NOT NULL      DEFAULT(0),
+		isGenericAppeal						BIT             NOT NULL      DEFAULT(0),
 
 		PRIMARY KEY (appealId)
 	);
@@ -291,6 +292,10 @@ BEGIN
 	UPDATE  #personal
 	SET     legislationTypeOldRegs = 1
 	WHERE	appealTypeId IN (@APPEAL_TYPE_ENFORCEMENT, @APPEAL_TYPE_ENFORCEMENT_LISTED_BUILDING, @APPEAL_TYPE_LDC, @APPEAL_TYPE_ADVERTISEMENT);
+
+	UPDATE  #personal
+	SET     isGenericAppeal = 1
+	WHERE   appealTypeId IN (SELECT id FROM AppealType WHERE [key] IN ('G', 'L', 'Q', 'TPO', 'TRN', 'HH', 'HR', 'ENV'));
 
 
 
@@ -464,6 +469,40 @@ BEGIN
 							ELSE NULL
 							END
 	WHERE   status = @STATUS_WITHDRAWN;
+
+	-- Generic appeals: keep standard dueDate for validation & ready_to_start;
+	-- use real timetable/event/site-visit dates elsewhere (NULL if unset)
+	UPDATE  #personal
+	SET     dueDate = CASE  WHEN status = @STATUS_LPA_QUESTIONNAIRE THEN lpaQuestionnaireDueDate
+							WHEN status = @STATUS_STATEMENTS THEN
+								CASE WHEN lpaStatementDueDate IS NOT NULL AND ipCommentsDueDate IS NOT NULL AND lpaStatementDueDate < ipCommentsDueDate THEN lpaStatementDueDate
+									 WHEN lpaStatementDueDate IS NOT NULL AND ipCommentsDueDate IS NOT NULL AND lpaStatementDueDate >= ipCommentsDueDate THEN ipCommentsDueDate
+									 WHEN lpaStatementDueDate IS NOT NULL THEN lpaStatementDueDate
+									 WHEN ipCommentsDueDate IS NOT NULL THEN ipCommentsDueDate
+									 ELSE NULL
+								END
+							WHEN status = @STATUS_FINAL_COMMENTS THEN finalCommentsDueDate
+							WHEN status = @STATUS_EVIDENCE THEN proofOfEvidenceAndWitnessesDueDate
+							WHEN status = @STATUS_EVENT THEN
+								COALESCE(
+									proofOfEvidenceAndWitnessesDueDate,
+									finalCommentsDueDate,
+									lpaStatementDueDate,
+									lpaQuestionnaireDueDate
+								)
+							WHEN status = @STATUS_AWAITING_EVENT THEN
+								CASE WHEN procedureTypeKey = @PROCTYPE_HEARING THEN hearingStartTime
+									 WHEN procedureTypeKey = @PROCTYPE_INQUIRY THEN inquiryStartTime
+									 ELSE siteVisitDate
+								END
+							WHEN status = @STATUS_ISSUE_DETERMINATION THEN
+								CASE WHEN siteVisitDate IS NOT NULL AND siteVisitEndTime IS NOT NULL THEN siteVisitEndTime
+									 ELSE siteVisitDate
+								END
+							ELSE NULL
+					  END
+	WHERE   isGenericAppeal = 1
+	AND     status NOT IN (@STATUS_VALIDATION, @STATUS_READY_TO_START);
 
 	-- --------------------------------------------------------------------------------------------------------------
 	-- Finally update the PersonalList table for all linked appeals, copying the parent due date to all children
