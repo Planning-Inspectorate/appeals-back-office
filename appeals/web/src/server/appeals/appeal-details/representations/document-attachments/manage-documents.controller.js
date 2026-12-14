@@ -19,7 +19,7 @@ import { getDocumentFileType } from '#appeals/appeal-documents/appeal.documents.
 import logger from '#lib/logger.js';
 import { constructUrl } from '#lib/mappers/utils/url.mapper.js';
 
-/** @typedef {import("../../appeal-details.types.js").WebAppeal} Appeal */
+/** @typedef {import('../../appeal-details.types.js').WebAppeal} Appeal */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').Representation} Representation */
 
 /**
@@ -36,14 +36,17 @@ export const getManageFolder = async (request, response) => {
 	const manageFolderBaseUrl = request.baseUrl;
 
 	const representationBackLinkUrlSegments = manageFolderBaseUrl.split('/').slice(0, -1);
+	const isGenericIpComments = response.locals.isGenericIpCommentFolder;
 
-	const backLinkUrl = query.backUrl
-		? constructUrl(String(query.backUrl), currentAppeal.appealId)
-		: representationBackLinkUrlSegments.includes('interested-party-comments')
-			? representationBackLinkUrlSegments
-					.toSpliced(representationBackLinkUrlSegments.length, 0, 'view')
-					.join('/')
-			: representationBackLinkUrlSegments.join('/');
+	const backLinkUrl = isGenericIpComments
+		? `/appeals-service/appeal-details/${currentAppeal.appealId}`
+		: query.backUrl
+			? constructUrl(String(query.backUrl), currentAppeal.appealId)
+			: representationBackLinkUrlSegments.includes('interested-party-comments')
+				? representationBackLinkUrlSegments
+						.toSpliced(representationBackLinkUrlSegments.length, 0, 'view')
+						.join('/')
+				: representationBackLinkUrlSegments.join('/');
 
 	const addButtonUrl = manageFolderBaseUrl.replace('manage-documents', 'add-document');
 
@@ -137,10 +140,14 @@ export const postDeleteDocumentPage = async (request, response) => {
 		basePath = baseUrl.split('/').slice(0, -1).join('/');
 	}
 
+	const returnUrl = response.locals.isGenericIpCommentFolder
+		? `${baseUrl}/${request.params.folderId}`
+		: basePath;
+
 	await postDeleteDocument({
 		request,
 		response,
-		returnUrl: basePath,
+		returnUrl,
 		cancelUrl: `${baseUrl}/{{folderId}}/{{documentId}}`,
 		uploadNewDocumentUrl: `${basePath}/add-document`
 	});

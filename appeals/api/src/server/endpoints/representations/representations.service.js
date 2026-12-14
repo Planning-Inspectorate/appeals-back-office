@@ -33,6 +33,7 @@ import {
 } from '@pins/appeals/constants/support.js';
 import {
 	isEnforcementCaseType,
+	isGenericAppealType,
 	isLdcOrEnforcementCaseType
 } from '@pins/appeals/utils/appeal-type-checks.js';
 import formatDate, {
@@ -186,6 +187,7 @@ export const getRepStatusAuditLogDetails = (
  * @property {string} [appellantId]
  * @property {string} [representationText]
  * @property {number} [representedId]
+ * @property {string} [appealType]
  **/
 
 /**
@@ -194,6 +196,7 @@ export const getRepStatusAuditLogDetails = (
  * @param {boolean} shouldAutoPublish
  * @param {string} appealStatus
  * @param {CreateRepresentationInput} input
+ * @param {string} [appealType]
  * @returns {Promise<import('@pins/appeals.api').Schema.Representation>}
  **/
 export const createRepresentation = async (
@@ -201,13 +204,18 @@ export const createRepresentation = async (
 	azureAdUserId,
 	shouldAutoPublish,
 	appealStatus,
-	input
+	input,
+	appealType
 ) => {
+	const isGenericComment =
+		input.representationType === APPEAL_REPRESENTATION_TYPE.COMMENT &&
+		isGenericAppealType(appealType);
 	let representedId;
-	let status = shouldAutoPublish
-		? APPEAL_REPRESENTATION_STATUS.PUBLISHED
-		: APPEAL_REPRESENTATION_STATUS.VALID;
-	if (input.representationType === APPEAL_REPRESENTATION_TYPE.COMMENT) {
+	let status =
+		!isGenericComment && shouldAutoPublish
+			? APPEAL_REPRESENTATION_STATUS.PUBLISHED
+			: APPEAL_REPRESENTATION_STATUS.VALID;
+	if (input.representationType === APPEAL_REPRESENTATION_TYPE.COMMENT && !isGenericComment) {
 		const { ipDetails, ipAddress } = input;
 		const address =
 			ipAddress?.addressLine1 &&
@@ -240,7 +248,7 @@ export const createRepresentation = async (
 		representedId = Number(input.representedId);
 	}
 
-	const representation = await representationRepository.createRepresentation({
+	const representationData = {
 		appealId,
 		representedId,
 		representationType: input.representationType,
@@ -249,7 +257,14 @@ export const createRepresentation = async (
 		status,
 		lpaCode: input.lpaCode,
 		originalRepresentation: input.representationText
-	});
+	};
+
+	const { representation, created } = isGenericComment
+		? await representationRepository.findOrCreateSharedComment(representationData)
+		: {
+				representation: await representationRepository.createRepresentation(representationData),
+				created: true
+			};
 
 	if (input.attachments.length > 0) {
 		const documents = await documentRepository.getDocumentsByIds(input.attachments);
@@ -272,26 +287,31 @@ export const createRepresentation = async (
 		}
 	}
 
-	await broadcasters.broadcastRepresentation(representation.id, EventType.Create);
+	await broadcasters.broadcastRepresentation(
+		representation.id,
+		created ? EventType.Create : EventType.Update
+	);
 	await broadcasters.broadcastAppeal(Number(appealId));
 
-	const auditTrailType = shouldAutoPublish
-		? AUDIT_TRAIL_REP_MANUALLY_ADDED_AND_SHARED
-		: AUDIT_TRAIL_REP_MANUALLY_ADDED;
+	const auditTrailType =
+		!isGenericComment && shouldAutoPublish
+			? AUDIT_TRAIL_REP_MANUALLY_ADDED_AND_SHARED
+			: AUDIT_TRAIL_REP_MANUALLY_ADDED;
 
 	// Convert snake_case appealStatus to normal case (e.g., final_comments -> final comments)
 	const formattedAppealStatus =
 		typeof appealStatus === 'string' ? appealStatus.replace(/_/g, ' ') : '';
-
-	await createAuditTrail({
-		appealId,
-		azureAdUserId,
-		details: stringTokenReplacement(auditTrailType, [
-			getRepresentationLabel(input.representationType),
-			formattedAppealStatus
-		]),
-		representationId: representation.id
-	});
+	if (!isGenericComment) {
+		await createAuditTrail({
+			appealId,
+			azureAdUserId,
+			details: stringTokenReplacement(auditTrailType, [
+				getRepresentationLabel(input.representationType),
+				formattedAppealStatus
+			]),
+			representationId: representation.id
+		});
+	}
 
 	return representation;
 };
@@ -468,10 +488,14 @@ export async function publishStatements(appeal, azureAdUserId, notifyClient, ins
 						in: [APPEAL_REPRESENTATION_STATUS.VALID, APPEAL_REPRESENTATION_STATUS.INCOMPLETE]
 					}
 				},
-				{
-					representationType: APPEAL_REPRESENTATION_TYPE.COMMENT,
-					status: APPEAL_REPRESENTATION_STATUS.VALID
-				}
+				...(!isGenericAppealType(appeal.appealType?.key)
+					? [
+							{
+								representationType: APPEAL_REPRESENTATION_TYPE.COMMENT,
+								status: APPEAL_REPRESENTATION_STATUS.VALID
+							}
+						]
+					: [])
 			]
 		},
 		{

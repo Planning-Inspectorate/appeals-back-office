@@ -431,6 +431,8 @@ export interface WebDocumentationSummaryEntry extends DocumentationSummaryEntry 
 	isRedacted?: boolean;
 	organisationName?: string;
 	rule6PartyId?: number;
+	documentCount?: number | null;
+	folderId?: number | null;
 }
 
 export interface WebDocumentationSummary extends DocumentationSummary {

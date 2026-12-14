@@ -5,18 +5,29 @@ import {
 	dateISOStringToDisplayDate,
 	dateIsInThePast
 } from '#lib/dates.js';
+import { actionsHtml } from '#lib/mappers/components/instructions/folder.js';
+import { documentCountText } from '#lib/mappers/data/appeal/common.js';
 import { documentationFolderTableItem } from '#lib/mappers/index.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
 import { APPEAL_REPRESENTATION_STATUS } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
+
+/** @typedef {import('#appeals/appeal-details/appeal-details.types.d.ts').WebDocumentationSummaryEntry} WebDocumentationSummaryEntry */
 
 /** @type {import('../mapper.js').SubMapper} */
 export const mapIpComments = ({ appealDetails, currentRoute, request }) => {
+	const isGenericAppeal = isGenericAppealType(appealDetails.appealType);
+
 	const statementsCompleted =
 		!APPEAL_CASE_PRE_STATEMENTS_STATUS.includes(appealDetails?.appealStatus) ||
 		isStatePassed(appealDetails, APPEAL_CASE_STATUS.STATEMENTS);
 
-	const { status, counts, receivedAt } = appealDetails?.documentationSummary?.ipComments ?? {};
+	const { status, counts, receivedAt, documentCount, folderId } =
+		/** @type {Partial<WebDocumentationSummaryEntry>} */ (
+			appealDetails?.documentationSummary?.ipComments ?? {}
+		);
+
 	const publishedCount = counts?.[APPEAL_REPRESENTATION_STATUS.PUBLISHED] ?? 0;
 	const noPublishedCommentsAfterStatements =
 		status === 'received' && statementsCompleted && publishedCount === 0;
@@ -33,6 +44,9 @@ export const mapIpComments = ({ appealDetails, currentRoute, request }) => {
 	})();
 
 	const statusText = (() => {
+		if (isGenericAppeal) {
+			return documentCountText(documentCount ?? 0);
+		}
 		if (!appealDetails.startedAt) {
 			return 'Awaiting start date';
 		}
@@ -64,6 +78,9 @@ export const mapIpComments = ({ appealDetails, currentRoute, request }) => {
 	})();
 
 	const receivedText = (() => {
+		if (isGenericAppeal) {
+			return undefined;
+		}
 		if (!appealDetails.startedAt) {
 			return 'Not applicable';
 		}
@@ -90,16 +107,29 @@ export const mapIpComments = ({ appealDetails, currentRoute, request }) => {
 		return 'Not applicable';
 	})();
 
+	const actionHtml = isGenericAppeal
+		? actionsHtml({
+				id: 'ip-comments',
+				text: 'Interested party comments',
+				hasDocuments: (documentCount ?? 0) > 0,
+				link: `${currentRoute}/interested-party-comments`,
+				manageLink: addBackLinkQueryToUrl(request, `${currentRoute}/interested-party-comments`),
+				addLink: `${currentRoute}/interested-party-comments/add-document`,
+				editable: true,
+				folderId
+			})
+		: `<a href="${addBackLinkQueryToUrl(
+				request,
+				`${currentRoute}/interested-party-comments${
+					noPublishedCommentsAfterStatements || status === 'not_received' ? '/add/ip-details' : ''
+				}`
+			)}" data-cy="review-ip-comments" class="govuk-link">${actionText}<span class="govuk-visually-hidden"> interested party comments</span></a>`;
+
 	return documentationFolderTableItem({
 		id: 'ip-comments',
 		text: 'Interested party comments',
 		statusText,
 		receivedText,
-		actionHtml: `<a href="${addBackLinkQueryToUrl(
-			request,
-			`${currentRoute}/interested-party-comments${
-				noPublishedCommentsAfterStatements || status === 'not_received' ? '/add/ip-details' : ''
-			}`
-		)}" data-cy="review-ip-comments" class="govuk-link">${actionText}<span class="govuk-visually-hidden"> interested party comments</span></a>`
+		actionHtml
 	});
 };

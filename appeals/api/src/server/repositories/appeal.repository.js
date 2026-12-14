@@ -1475,7 +1475,14 @@ export const appealDetailsPageDisplaySelect = /** @type {Object} */ {
 			dateCreated: true,
 			isRedacted: true,
 			representedId: true,
-			status: true
+			status: true,
+			_count: {
+				select: {
+					attachments: {
+						where: { documentVersion: { isDeleted: false, document: { isDeleted: false } } }
+					}
+				}
+			}
 		}
 	},
 	hearingEstimate: {

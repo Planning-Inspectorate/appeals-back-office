@@ -142,6 +142,8 @@ export interface DocumentationSummaryEntry {
 	isRedacted?: boolean;
 	organisationName?: string;
 	rule6PartyId?: number;
+	documentCount?: number | null;
+	folderId?: number | null;
 }
 
 export interface AppealTimetable {

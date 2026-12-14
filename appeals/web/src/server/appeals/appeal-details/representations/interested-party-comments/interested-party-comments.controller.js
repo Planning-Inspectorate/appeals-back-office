@@ -2,6 +2,7 @@ import { APPEAL_CASE_PRE_STATEMENTS_STATUS } from '#appeals/appeal.constants.js'
 import { isStatePassed } from '#lib/appeal-status.js';
 import { getSavedBackUrl } from '#lib/middleware/save-back-url.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import {
 	interestedPartyCommentsPage,
@@ -29,6 +30,9 @@ export const handleInterestedPartyComments = (request, response) => {
 		!APPEAL_CASE_PRE_STATEMENTS_STATUS.includes(request.currentAppeal?.appealStatus) ||
 		isStatePassed(request.currentAppeal, APPEAL_CASE_STATUS.STATEMENTS);
 
+	if (isGenericAppealType(request.currentAppeal.appealType)) {
+		return response.redirect(`${request.baseUrl}/manage-documents`);
+	}
 	return (
 		statementsCompleted ||
 			(request.currentAppeal?.documentationSummary?.ipComments?.counts?.published ?? 0) > 0
