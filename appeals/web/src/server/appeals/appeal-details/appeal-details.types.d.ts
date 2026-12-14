@@ -477,6 +477,7 @@ export interface WebAppeal extends SingleAppealDetailsResponse {
 	inquiryEventDocuments?: FolderInfo | null;
 	eiaEnvironmentalStatementAppellant?: FolderInfo | null;
 	procedureType?: string | undefined;
+	procedureTypeId?: number | null;
 	appealRule6Parties?: AppealRule6Party[] | null;
 	isS78Expedited?: boolean;
 	inquiryDocuments?: FolderInfo | null;

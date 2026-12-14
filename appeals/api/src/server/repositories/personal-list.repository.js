@@ -35,6 +35,7 @@ const personalListSelect = {
 			caseExtensionDate: true,
 			currentStatus: true,
 			caseCreatedDate: true,
+			procedureTypeId: true,
 			appealStatus: {
 				select: {
 					status: true,

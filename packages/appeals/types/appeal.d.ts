@@ -102,6 +102,7 @@ export interface PersonalListItem {
 	completedStateList: string[];
 	appealType?: string;
 	procedureType?: string;
+	procedureTypeId: number | null;
 	lpaQuestionnaireId?: number | null;
 	documentationSummary: DocumentationSummary;
 	dueDate?: string | null;

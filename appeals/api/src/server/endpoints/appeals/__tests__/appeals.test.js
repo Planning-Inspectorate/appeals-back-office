@@ -1075,7 +1075,12 @@ describe('appeals list routes', () => {
 			caseManagementConferenceDueDate: new Date('2025-11-10T00:00:00.000Z'),
 			s106ObligationDueDate: new Date('2025-11-09T00:00:00.000Z')
 		};
-		const appeal = { id: 1, appealTimetable, appealType: { key: APPEAL_CASE_TYPE.W } };
+		const appeal = {
+			id: 1,
+			appealTimetable,
+			appealType: { key: APPEAL_CASE_TYPE.W },
+			procedureTypeId: 1
+		};
 
 		beforeEach(() => {
 			databaseConnector.personalList.findMany
@@ -1117,6 +1122,7 @@ describe('appeals list routes', () => {
 						{
 							appealId: 3,
 							procedureType: 'Written',
+							procedureTypeId: 1,
 							completedStateList: householdAppeal.completedStateList,
 							lpaQuestionnaireId: null,
 							documentationSummary: {
@@ -1191,6 +1197,7 @@ describe('appeals list routes', () => {
 						{
 							appealId: 4,
 							procedureType: 'Written',
+							procedureTypeId: 1,
 							completedStateList: householdAppeal.completedStateList,
 							lpaQuestionnaireId: null,
 							documentationSummary: {
