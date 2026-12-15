@@ -216,13 +216,9 @@ export const isPart2EligibleAppealType = (appealType) => {
 		return false;
 	}
 
-	const isHasOrCasOrS78 =
-		appealType === APPEAL_TYPE.HOUSEHOLDER ||
-		appealType === APPEAL_TYPE.CAS_PLANNING ||
-		appealType === APPEAL_TYPE.CAS_ADVERTISEMENT ||
+	return (
 		appealType === APPEAL_TYPE.PLANNED_LISTED_BUILDING ||
 		appealType === APPEAL_TYPE.S78 ||
-		appealType === APPEAL_TYPE.ADVERTISEMENT;
-
-	return isHasOrCasOrS78;
+		appealType === APPEAL_TYPE.ADVERTISEMENT
+	);
 };
