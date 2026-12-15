@@ -204,6 +204,7 @@ describe('getStartCaseNotifyParams Unit Tests', () => {
 		test.each([
 			[APPEAL_CASE_PROCEDURE.WRITTEN, true, true],
 			[APPEAL_CASE_PROCEDURE.WRITTEN_PART_1, true, true],
+			[APPEAL_CASE_PROCEDURE.WRITTEN_PART_2, true, true],
 			[APPEAL_CASE_PROCEDURE.HEARING, false, false],
 			[APPEAL_CASE_PROCEDURE.INQUIRY, false, false]
 		])(
