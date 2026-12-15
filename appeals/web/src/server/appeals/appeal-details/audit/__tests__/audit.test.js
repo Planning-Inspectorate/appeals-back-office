@@ -22,7 +22,12 @@ import {
 	AUDIT_TRIAL_RULE_6_PARTY_ID
 } from '@pins/appeals/constants/support.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
-import { APPEAL_DOCUMENT_TYPE, APPEAL_REDACTED_STATUS } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_STAGE,
+	APPEAL_CASE_TYPE,
+	APPEAL_DOCUMENT_TYPE,
+	APPEAL_REDACTED_STATUS
+} from '@planning-inspectorate/data-model';
 import nock from 'nock';
 import supertest from 'supertest';
 
@@ -211,6 +216,37 @@ describe('audit', () => {
 			expect(result).toEqual(
 				`Document <a class="govuk-link" href="/appeals-service/appeal-details/1/supporting-documents/manage-documents/88888/c3d4e5f6-a7b8-4780-bf22-edd0b0531914">supporting-evidence.pdf</a> uploaded (version 1, ${randomRedactStatus})`
 			);
+		});
+	});
+
+	describe('tryMapDocument - LPA questionnaire documents', () => {
+		const docInfo = {
+			name: 'lpaq-document.pdf',
+			documentGuid: 'efac1b7f-71c6-4780-bf22-edd0b0531914',
+			stage: APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE,
+			folderId: 12345,
+			documentType: APPEAL_DOCUMENT_TYPE.LPA_QUESTIONNAIRE
+		};
+		const auditTrailEntryText =
+			'Document lpaq-document.pdf uploaded (version 1, no redaction required)';
+
+		it('should return audit trail entry with generic LPAQ link for generic appeal types without lpaqId', () => {
+			const result = tryMapDocument(1, auditTrailEntryText, docInfo, null, APPEAL_CASE_TYPE.TPO);
+			expect(result).toEqual(
+				'Document <a class="govuk-link" href="/appeals-service/appeal-details/1/lpa-questionnaire/manage-documents/12345/efac1b7f-71c6-4780-bf22-edd0b0531914">lpaq-document.pdf</a> uploaded (version 1, no redaction required)'
+			);
+		});
+
+		it('should return audit trail entry with LPAQ ID link for non-generic appeal types when lpaqId is present', () => {
+			const result = tryMapDocument(1, auditTrailEntryText, docInfo, 42, APPEAL_CASE_TYPE.W);
+			expect(result).toEqual(
+				'Document <a class="govuk-link" href="/appeals-service/appeal-details/1/lpa-questionnaire/42/manage-documents/12345/efac1b7f-71c6-4780-bf22-edd0b0531914">lpaq-document.pdf</a> uploaded (version 1, no redaction required)'
+			);
+		});
+
+		it('should return unlinked audit trail entry for non-generic appeal types when lpaqId is null', () => {
+			const result = tryMapDocument(1, auditTrailEntryText, docInfo, null, APPEAL_CASE_TYPE.W);
+			expect(result).toEqual(auditTrailEntryText);
 		});
 	});
 
