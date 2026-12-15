@@ -188,7 +188,8 @@ const getStartCaseNotifyParams = async ({
 	const isWrittenReps =
 		!procedureType ||
 		procedureType === APPEAL_CASE_PROCEDURE.WRITTEN ||
-		procedureType === APPEAL_CASE_PROCEDURE.WRITTEN_PART_1;
+		procedureType === APPEAL_CASE_PROCEDURE.WRITTEN_PART_1 ||
+		procedureType === APPEAL_CASE_PROCEDURE.WRITTEN_PART_2;
 
 	// Note that those properties not used within the specified template will be ignored
 	const commonEmailVariables = {

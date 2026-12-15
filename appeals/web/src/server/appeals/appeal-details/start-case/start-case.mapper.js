@@ -137,15 +137,8 @@ export function selectProcedurePage(
 			appellantCase.typeOfPlanningApplication
 		);
 	const isGeneric = isGenericAppealType(appealType);
-	const part2AppealTypes = [
-		APPEAL_TYPE.HOUSEHOLDER,
-		APPEAL_TYPE.CAS_PLANNING,
-		APPEAL_TYPE.CAS_ADVERTISEMENT,
-		APPEAL_TYPE.PLANNED_LISTED_BUILDING,
-		APPEAL_TYPE.S78,
-		APPEAL_TYPE.ADVERTISEMENT
-	];
 	const showPart2 = isPart2EligibleAppealType(appealType);
+	const enabledAppealTypes = getEnabledAppealTypes();
 	const dataMappers = [
 		...(showPart1
 			? [
@@ -160,14 +153,14 @@ export function selectProcedurePage(
 			? [
 					{
 						case: APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
-						appeals: part2AppealTypes
+						appeals: [appealType]
 					}
 				]
 			: []),
 		{
 			case: APPEAL_CASE_PROCEDURE.WRITTEN,
-			appeals: getEnabledAppealTypes().filter(
-				(/** @type {string} */ appealType) => !part2AppealTypes.includes(appealType)
+			appeals: enabledAppealTypes.filter(
+				(/** @type {string} */ type) => !isPart2EligibleAppealType(type)
 			)
 		},
 		{
