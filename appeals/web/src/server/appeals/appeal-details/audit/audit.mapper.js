@@ -14,6 +14,7 @@ import {
 	AUDIT_TRIAL_AUTOMATIC_EVENT_UUID,
 	AUDIT_TRIAL_RULE_6_PARTY_ID
 } from '@pins/appeals/constants/support.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	APPEAL_CASE_STAGE,
 	APPEAL_DOCUMENT_TYPE,
@@ -42,7 +43,13 @@ export const mapMessageContent = async (appeal, log, docInfo, session, apiClient
 	result = getLPAQuestionnaireLink(appeal, result);
 
 	result = tryMapDocumentRedactionStatus(result);
-	result = tryMapDocument(appeal.appealId, result, docInfo, appeal?.lpaQuestionnaireId || null);
+	result = tryMapDocument(
+		appeal.appealId,
+		result,
+		docInfo,
+		appeal?.lpaQuestionnaireId || null,
+		appeal?.appealType
+	);
 
 	result = tryMapRepresentationType(appeal.appealId, result);
 	result = tryMapStatus(result, appeal.appealType, appeal.procedureType);
@@ -123,9 +130,10 @@ export const getLPAQuestionnaireLink = (appeal, log) => {
  * @param {string} log
  * @param {DocInfo | undefined } docInfo
  * @param {number | null} lpaqId
+ * @param {string | null} [appealType]
  * @returns {string}
  */
-export const tryMapDocument = (appealId, log, docInfo, lpaqId) => {
+export const tryMapDocument = (appealId, log, docInfo, lpaqId, appealType) => {
 	if (!docInfo) {
 		return log;
 	}
@@ -142,6 +150,10 @@ export const tryMapDocument = (appealId, log, docInfo, lpaqId) => {
 			return log.replace(name, `<a class="govuk-link" href="${url}">${name}</a>`);
 		}
 		case APPEAL_CASE_STAGE.LPA_QUESTIONNAIRE: {
+			if (isGenericAppealType(appealType)) {
+				const url = `/appeals-service/appeal-details/${appealId}/lpa-questionnaire/manage-documents/${folderId}/${documentGuid}`;
+				return log.replace(name, `<a class="govuk-link" href="${url}">${name}</a>`);
+			}
 			if (!lpaqId) {
 				break;
 			}
