@@ -7,7 +7,10 @@ import { createTestEnvironment } from '#testing/index.js';
 import { jest } from '@jest/globals';
 import { APPEAL_TYPE } from '@pins/appeals/constants/common.js';
 import { parseHtml } from '@pins/platform/testing/html-parser.js';
-import { APPEAL_TYPE_OF_PLANNING_APPLICATION } from '@planning-inspectorate/data-model';
+import {
+	APPEAL_CASE_PROCEDURE,
+	APPEAL_TYPE_OF_PLANNING_APPLICATION
+} from '@planning-inspectorate/data-model';
 import nock from 'nock';
 import supertest from 'supertest';
 
@@ -302,6 +305,63 @@ describe('start-case', () => {
 			expect(response.statusCode).toBe(302);
 			expect(response.text).toBe('Found. Redirecting to /appeals-service/appeal-details/1');
 		});
+
+		it.each([
+			APPEAL_TYPE.HOUSEHOLDER,
+			APPEAL_TYPE.CAS_PLANNING,
+			APPEAL_TYPE.CAS_ADVERTISEMENT,
+			APPEAL_TYPE.LAWFUL_DEVELOPMENT_CERTIFICATE,
+			APPEAL_TYPE.ENFORCEMENT_NOTICE,
+			APPEAL_TYPE.ENFORCEMENT_LISTED_BUILDING
+		])('should omit procedureType when starting a %s appeal', async (appealType) => {
+			/** @type {Record<string, any> | undefined} */
+			let postedBody;
+			nock('http://test/')
+				.get('/appeals/1?include=all')
+				.reply(200, {
+					...appealDataWithoutStartDate,
+					appealType,
+					procedureType: 'Written'
+				});
+			nock('http://test/')
+				.post(`/appeals/1/appeal-timetables`, (body) => {
+					postedBody = body;
+					return true;
+				})
+				.reply(200, {});
+
+			const response = await request.post(`${baseUrl}/1/start-case/add`).send({});
+
+			expect(response.statusCode).toBe(302);
+			expect(postedBody).toBeDefined();
+			expect(postedBody).not.toHaveProperty('procedureType');
+		});
+
+		it.each([APPEAL_TYPE.ADVERTISEMENT, APPEAL_TYPE.S78, APPEAL_TYPE.PLANNED_LISTED_BUILDING])(
+			'should send writtenPart2 when starting a %s appeal',
+			async (appealType) => {
+				/** @type {Record<string, any> | undefined} */
+				let postedBody;
+				nock('http://test/')
+					.get('/appeals/1?include=all')
+					.reply(200, {
+						...appealDataWithoutStartDate,
+						appealType,
+						procedureType: 'Written'
+					});
+				nock('http://test/')
+					.post(`/appeals/1/appeal-timetables`, (body) => {
+						postedBody = body;
+						return true;
+					})
+					.reply(200, {});
+
+				const response = await request.post(`${baseUrl}/1/start-case/add`).send({});
+
+				expect(response.statusCode).toBe(302);
+				expect(postedBody?.procedureType).toBe(APPEAL_CASE_PROCEDURE.WRITTEN_PART_2);
+			}
+		);
 	});
 
 	describe('GET /start-case/change', () => {

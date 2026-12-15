@@ -109,14 +109,14 @@ const renderStartDatePage = async (request, response) => {
 /** @type {import('@pins/express').RequestHandler<Response>} */
 export const postStartDate = async (request, response) => {
 	try {
-		const { appealId, appealType, procedureType } = request.currentAppeal;
+		const { appealId, appealType } = request.currentAppeal;
 		const showPart2 = isPart2EligibleAppealType(appealType);
 
 		await startCaseService.setStartDate(
 			request.apiClient,
 			appealId,
 			getTodaysISOString(),
-			showPart2 ? PROCEDURE_TYPE_KEY.WRITTEN_PART_2 : procedureType
+			showPart2 ? PROCEDURE_TYPE_KEY.WRITTEN_PART_2 : undefined
 		);
 
 		addNotificationBannerToSession({
