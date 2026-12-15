@@ -1,7 +1,17 @@
 import { buttonComponent, textareaInput, wrapComponents } from '#lib/mappers/index.js';
 import { REVERT_BUTTON_TEXT } from '@pins/appeals/constants/common.js';
+import { escape } from 'lodash-es';
 
 /** @typedef {import("#appeals/appeal-details/representations/types.js").Representation} Representation */
+
+/**
+ * Text the redact buttons script reads back with textContent. `hidden` keeps it
+ * off screen and away from screen readers.
+ * @param {string} id
+ * @param {string | null | undefined} text
+ * @returns {string}
+ */
+const hiddenText = (id, text) => `<p hidden id="${id}">${escape(text ?? '')}</p>`;
 
 /**
  * @param {Object} params
@@ -58,11 +68,11 @@ export const redactInput = ({
 			opening: '<div class="govuk-button-group">',
 			closing:
 				'</div>' +
-				'<p class="govuk-visually-hidden" id="saved-textarea">' +
-				(!representation.redactedRepresentation || representation.redactedRepresentation === ''
-					? representation.originalRepresentation
-					: representation.redactedRepresentation) +
-				' </p> '
+				hiddenText(
+					'saved-textarea',
+					representation.redactedRepresentation || representation.originalRepresentation
+				) +
+				hiddenText('original-text', representation.originalRepresentation)
 		}
 	)
 ];
