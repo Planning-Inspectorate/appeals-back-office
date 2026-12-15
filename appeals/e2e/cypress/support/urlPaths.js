@@ -13,7 +13,8 @@ export const urlPaths = {
 		'/appeals-service/personal-list?pageSize=1000&pageNumber=1&appealStatusFilter=statements',
 	audit: '/audit',
 	lpaCostDecision: '/issue-decision/lpa-costs-decision',
-	appellantCostDecision: '/issue-decision/appellant-costs-decision'
+	appellantCostDecision: '/issue-decision/appellant-costs-decision',
+	interestedPartyComments: '/interested-party-comments'
 };
 
 /**

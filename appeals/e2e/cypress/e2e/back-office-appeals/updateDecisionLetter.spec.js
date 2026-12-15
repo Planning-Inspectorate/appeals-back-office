@@ -34,7 +34,12 @@ describe('Update Decision Letter', () => {
 			//Move Case to Decision Issued Status
 			happyPathHelper.advanceTo(caseObj, 'ASSIGN_CASE_OFFICER', 'ISSUE_DECISION', 'S78');
 			//Change decision letter
-			happyPathHelper.issueDecision('Allowed', 'both costs', false, false);
+			happyPathHelper.issueDecision({
+				decision: 'Allowed',
+				costs: 'both costs',
+				appellantCostsBool: false,
+				lpaCostsBool: false
+			});
 			caseDetailsPage.clickViewDecisionLetter('View decision');
 			caseDetailsPage.clickChangeLinkByLabel('Decision letter');
 			caseDetailsPage.uploadSampleFile(sampleFiles.pdf2);

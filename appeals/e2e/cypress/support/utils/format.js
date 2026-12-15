@@ -1,8 +1,8 @@
 // @ts-nocheck
 /**
  * Removes leading zeros from string number - e.g. '00' becomes '0' and '05' becopmes '5'
- * @param {*} value The value to format
- * @returns
+ * @param {string} value The value to format
+ * @returns {string} The value formatted as a whole number without leading zeros
  */
 export function formatAsWholeNumber(value) {
 	// remove any leading 0 (e.g. from '00' or '05')
@@ -12,8 +12,9 @@ export function formatAsWholeNumber(value) {
 
 /**
  * Takes an object and returns string concatonation of its values using seperator (e.g.  Line1\nLine2)
- * @param {*} object object containg address fields
- * @param {*} seperator character to use as seperator, defaults as empty string
+ * @param {Object} object object containg address fields
+ * @param {string} seperator character to use as seperator, defaults as empty string
+ * @returns {string} string concatonation of object values using seperator
  */
 export function formatObjectAsString(object, seperator = '') {
 	cy.log('** object to format ', JSON.stringify(object));
@@ -25,15 +26,37 @@ export function formatObjectAsString(object, seperator = '') {
 }
 
 /**
- *
+ * Formats a camelCase string with spaces - e.g. thisIsAProperty is formatted as 'This is a property'
  * @param {string} value string to format
- * @returns value formatted with spaces - e.g. thisIsAProperty is formatted as 'This is a property'
+ * @returns {string} value formatted with spaces
  */
 export function formatCamelCaseToWords(value) {
 	const spaced = value.replace(/([A-Z])/g, ' $1').trim();
 	return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
 }
 
+/**
+ * Replaces placeholders in a string with actual values.
+ * @param {string} text The text containing placeholders, e.g. "Hello {name}, age {age}!".
+ * @param {Object} values The object containing values to replace placeholders, e.g., { name: "John", age: 30 }.
+ * @returns {string} The text with placeholders replaced by actual values,e.g., "Hello John, age 30!".
+ */
+export function replacePlaceholders(text, values) {
+	if (typeof text !== 'string') return text;
+
+	// Use a regular expression to find placeholders in the format {key} and replace them with corresponding values from the 'values' object
+	// If a match for the key is not found in the 'values' object, the placeholder remains unchanged
+	// for example, "Hello {name}, age {age}, shoesize {shoesize}!" with values { name: "John", age: 30} becomes "Hello John, age 30, shoesize {shoesize}!"
+	return text.replace(/\{(\w+)\}/g, (match, key) => {
+		return values[key] !== undefined ? values[key] : match;
+	});
+}
+
+/**
+ * Takes a file name and returns an object containing the file name and extension
+ * @param {string} fileName
+ * @returns {Object} Object containing the file name and extension
+ */
 export const getFileProperties = (fileName) => {
 	const lastDotIndex = fileName.lastIndexOf('.');
 
@@ -101,16 +124,30 @@ export function formatDateAndTime(date, isOrdinal = false) {
 
 /**
  * Returns a string with the first letter capitalized and the rest of the string in lowercase
- * @param {*} str string to capitalize
- * @returns string with first letter capitalized and the rest of the string in lowercase
+ * @param {string} value string to capitalize
+ * @returns {string} string with first letter capitalized and the rest of the string in lowercase
  */
-export function capitalize(str) {
-	return str.charAt(0).toUpperCase() + str.slice(1);
+export function capitalize(value) {
+	return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 /**
- * Gets date and time vales from a Date object
- * @param {*} date a Date to get date and time values from
+ * Creates a service ID from the serviceUserId in the appealData object.
+ * The service ID is created by adding 200000000 to the serviceUserId and converting it to a string.
+ * @param {Object} appealData
+ * @returns {string} The formatted service ID
+ */
+export function getServiceUserId(appealData) {
+	const baseId = appealData?.appellant?.serviceUserId ?? 0;
+	const serviceUserId = baseId + 200000000;
+
+	return serviceUserId.toString();
+}
+
+/**
+ * Gets date and time values from a Date object
+ * @param {Date} date a Date to get date and time values from
+ * @returns {Object} Object containing the date and time values
  */
 export function getDateAndTimeValues(date) {
 	return {

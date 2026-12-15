@@ -28,7 +28,19 @@ cy:open:dev - run tests for dev
 cy:open:test - run tests for test 
 ```
 
-#### CI mode 
+### Run specific tests 
+
+It is also possible to run individual tests using the environment specific config 
+
+For example
+
+```
+npm run cy:run:dev -- --spec "cypress/e2e/back-office-appeals/caseHistory.spec.js" 
+```
+
+Would run only the `caseHistory.spec.js` file using config for the dev environment (e.g. base urls) 
+
+### CI mode 
 
 The tests can also be run as per CI (continues integration) - i.e. as would be in the pipeline 
 
@@ -77,7 +89,48 @@ Create a file called `.env` in this directory, using `.env.sample` as a starting
 
 To run Cypress tests from your machine against the test enviroment, you'll need to set `BASE_URL` to be the URL of the Appeals back-office. Speak to another tester or developer to obtain the other values.
 
-You should now be able to run tests against a remote environment (e.g. test)
+You should now be able to run tests against a remote environment (e.g. test) 
+
+## Commiting changes and creating a PR 
+
+When committing a set of changes it is important to follow the set pattern for commit messages 
+
+```
+git commit -m "test(appeals): {message} (A2-1234)"
+```
+
+Where `{message}` should be replaced with a description of the change, and `A2-1234` should be replaced with the actual ticket number 
+
+If the PR is for test fixes e.g. this can be left as A2-1234 e.g. 
+
+Using this pattern ensures 
+
+- it will run the various pre-commit checks, e.g. for linting 
+- that can easily link a PR to a ticket or change by looking at commit message 
+
+Once are ready can then push these changes to github using following e.g. 
+
+```
+git push --set-upstream origin {A2-1234}-{branch name} 
+```
+
+Where `{A2-1234}` should be ticket number, and `{branch name}` is the the name of branch that are working on 
+
+### Commit issues 
+
+When running the commit command you may see messages such as this e.g. 
+
+```
+Property 'abc' does not exist on type 'Type'.
+``` 
+
+These are probably due to some packages being outdated, as such most of these can usually be fixed by running 
+
+```
+npm ci 
+```
+
+This will update the version of packages being used in backoffice 
 
 ## Advanced: Running tests against local environment
 

@@ -866,7 +866,13 @@ export class CaseDetailsPage extends Page {
 	reviewIpComments(valid) {
 		const rbValue = valid ? 'Accept comment' : 'Reject comment';
 		this.elements.ipCommentsReviewLink().click();
+		cy.waitForPage('/interested-party-comments', 'Interested party comments');
+
 		this.clickLinkByText('Review');
+
+		//Review comment /review
+		cy.waitForPage('/review', 'Review comment');
+
 		this.selectRadioButtonByValue(rbValue);
 		this.clickButtonByText('Confirm');
 		if (valid === false) {
@@ -882,13 +888,18 @@ export class CaseDetailsPage extends Page {
 		this.elements.lpaStatementReviewLink().click();
 		this.selectRadioButtonByValue('Accept statement');
 		this.clickButtonByText('Continue');
+
 		if (isAllocationPageExist) {
+			cy.waitForPage('/allocation-level', 'Allocation level');
 			this.selectRadioButtonByValue('A');
 			this.clickButtonByText('Continue');
+
+			cy.waitForPage('/allocation-specialisms', 'Allocation specialisms');
 			this.selectCheckbox();
 		} else {
 			this.selectRadioButtonByValue('No');
 		}
+
 		this.clickButtonByText('Continue');
 		this.clickButtonByText('Confirm');
 	}

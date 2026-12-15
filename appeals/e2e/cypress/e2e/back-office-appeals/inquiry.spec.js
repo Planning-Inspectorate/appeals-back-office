@@ -924,7 +924,7 @@ it('should complete inquiry appeal to decision`', () => {
 
 		cy.simulateInquiryElapsed(caseObj);
 
-		happyPathHelper.issueDecision('Allowed', 'both costs');
+		happyPathHelper.issueDecision({ decision: 'Allowed', costs: 'both costs' });
 
 		const expectedNotifies = [
 			{
