@@ -579,7 +579,7 @@ const deprecatedGetAppealByAppealReference = async (appealReference) => {
 /**
  * @param {number} id
  * @param {UpdateAppealRequest} data
- * @returns {Promise<*>}
+ * @returns {PrismaPromise<*>}
  */
 const updateAppealById = (
 	id,
@@ -604,9 +604,9 @@ const updateAppealById = (
 	databaseConnector.appeal.update({
 		where: { id },
 		data: {
-			...(caseExtensionDate && { caseExtensionDate }),
-			...(caseStartedDate && { caseStartedDate }),
-			...(caseValidDate && { caseValidDate }),
+			...(hasValueOrIsNull(caseExtensionDate) && { caseExtensionDate }),
+			...(hasValueOrIsNull(caseStartedDate) && { caseStartedDate }),
+			...(hasValueOrIsNull(caseValidDate) && { caseValidDate }),
 			...(applicationReference && { applicationReference }),
 			...(caseSubType && { caseSubType }),
 			...(hasValueOrIsNull(environmentalPermitSubtypes) && { environmentalPermitSubtypes }),
@@ -693,7 +693,7 @@ const setAppealDecision = (
 
 /**
  * @param {number} id
- * @param {Date} withdrawalRequestDate
+ * @param {Date | null} withdrawalRequestDate
  * @returns {PrismaPromise<import('#db-client/client.ts').Appeal>}
  */
 const setAppealWithdrawal = (id, withdrawalRequestDate) => {
