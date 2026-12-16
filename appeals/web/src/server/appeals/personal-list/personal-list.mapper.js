@@ -320,6 +320,12 @@ function mapRequiredActionToPersonalListActionHtml(
 	isHearingSetup
 ) {
 	switch (action) {
+		case 'actionRequired': {
+			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
+				request,
+				`/appeals-service/appeal-details/${appealId}`
+			)}">Action required<span class="govuk-visually-hidden"> for appeal ${appealId}</span></a>`;
+		}
 		case 'addHorizonReference': {
 			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
 				request,

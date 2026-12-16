@@ -1,4 +1,6 @@
+import { broadcasters } from '#endpoints/integrations/integrations.broadcasters.js';
 import appealStatusRepository from '#repositories/appeal-status.repository.js';
+import transitionState from '#state/transition-state.js';
 
 /** @typedef {import('express').Request} Request */
 /** @typedef {import('express').Response} Response */
@@ -38,4 +40,21 @@ export const getAppealStatusCreatedDate = async (req, res) => {
 		status
 	);
 	return res.send(statusCreatedDate);
+};
+
+/**
+ * @param {Request} req
+ * @param {Response} res
+ * @returns {Promise<Response>}
+ */
+export const updateAppealStatus = async (req, res) => {
+	const { appealId } = req.params;
+	const { status } = req.body;
+	const azureAdUserId = req.get('azureAdUserId') || '';
+
+	const result = await transitionState(Number(appealId), azureAdUserId, status);
+	if (result) {
+		await broadcasters.broadcastAppeal(Number(appealId));
+	}
+	return res.status(200).json({ success: result, status });
 };

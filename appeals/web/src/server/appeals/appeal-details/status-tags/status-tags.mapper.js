@@ -1,9 +1,12 @@
 import { mapVirusCheckStatus } from '#appeals/appeal-documents/appeal-documents.mapper.js';
+import { permissionNames } from '#environment/permissions.js';
 import { isStatePassed } from '#lib/appeal-status.js';
 import { dateISOStringToDisplayDate } from '#lib/dates.js';
+import { userHasPermission } from '#lib/mappers/index.js';
 import { isLinkedAppealsActive } from '#lib/mappers/utils/is-linked-appeal.js';
 import { renderPageComponentsToHtml } from '#lib/nunjucks-template-builders/page-component-rendering.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { decisionOutcomeToDisplayText } from '@pins/appeals/utils/decision-outcome-display-text.js';
 import { APPEAL_CASE_STATUS, APPEAL_VIRUS_CHECK_STATUS } from '@planning-inspectorate/data-model';
 
@@ -18,13 +21,37 @@ export const generateStatusTags = async (mappedData, appealDetails, request) => 
 	const statusTags = [];
 
 	if (mappedData.appeal.appealStatus.display?.statusTag) {
-		statusTags.push({
-			type: 'status-tag',
-			parameters: {
-				...mappedData.appeal.appealStatus.display.statusTag,
-				classes: 'pins-status-tag--full-width govuk-!-margin-bottom-6'
-			}
-		});
+		const canChangeGenericStatus =
+			isGenericAppealType(appealDetails.appealType) &&
+			Boolean(appealDetails.startedAt) &&
+			userHasPermission(permissionNames.updateCase, request.session);
+
+		if (canChangeGenericStatus) {
+			const tagHtml = renderPageComponentsToHtml([
+				{
+					type: 'status-tag',
+					parameters: {
+						...mappedData.appeal.appealStatus.display.statusTag,
+						classes: 'pins-status-tag--full-width'
+					}
+				}
+			]);
+
+			statusTags.push({
+				type: 'html',
+				parameters: {
+					html: `<div class="govuk-!-margin-bottom-6">${tagHtml}<a href="/appeals-service/appeal-details/${appealDetails.appealId}/change-status" class="govuk-link govuk-body govuk-!-margin-left-2">Change<span class="govuk-visually-hidden"> case status</span></a></div>`
+				}
+			});
+		} else {
+			statusTags.push({
+				type: 'status-tag',
+				parameters: {
+					...mappedData.appeal.appealStatus.display.statusTag,
+					classes: 'pins-status-tag--full-width govuk-!-margin-bottom-6'
+				}
+			});
+		}
 	}
 
 	if (isLinkedAppealsActive()) {
