@@ -1460,7 +1460,7 @@ describe('appeal-details', () => {
 							...appealData,
 							appealId,
 							appealStatus: 'validation',
-							procedureType: 'written_representations',
+							procedureType: 'Written Part 2',
 							documentationSummary: {
 								...appealData.documentationSummary,
 								appellantCase: {
@@ -1472,7 +1472,7 @@ describe('appeal-details', () => {
 						});
 					nock('http://test/').get(`/appeals/${appealId}/appellant-cases/${appealId}`).reply(200, {
 						appealId,
-						procedureType: 'written_representations'
+						procedureType: 'Written Part 2'
 					});
 					nock('http://test/').get(`/appeals/${appealId}/case-notes`).reply(200, caseNotes);
 					const response = await request.get(`${baseUrl}/${appealId}`);

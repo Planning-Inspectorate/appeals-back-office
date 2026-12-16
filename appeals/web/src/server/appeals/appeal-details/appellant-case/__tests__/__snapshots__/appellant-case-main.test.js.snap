@@ -1440,18 +1440,6 @@ data-index="1">
 exports[`appellant-case-main GET /appellant-case should render review outcome form fields and controls when the appeal is in "validation" status 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
-    <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>
         </div>
@@ -1763,18 +1751,6 @@ exports[`appellant-case-main GET /appellant-case should render review outcome fo
 
 exports[`appellant-case-main GET /appellant-case should render the appellant case page with the additional change part 2 button when the appeal is an expedited appeal 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>
@@ -2949,18 +2925,6 @@ exports[`appellant-case-main GET /appellant-case should render the appellant cas
 exports[`appellant-case-main GET /appellant-case should render the appellant case page with the expected content (Child Enforcement notice) 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
-    <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>
         </div>
@@ -3271,18 +3235,6 @@ exports[`appellant-case-main GET /appellant-case should render the appellant cas
 
 exports[`appellant-case-main GET /appellant-case should render the appellant case page with the expected content (Enforcement notice) 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>
@@ -4761,18 +4713,6 @@ exports[`appellant-case-main GET /appellant-case should render the appellant cas
 
 exports[`appellant-case-main GET /appellant-case should render the appellant case page with the expected content (Lead Enforcement notice) 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>
@@ -6418,18 +6358,6 @@ exports[`appellant-case-main GET /appellant-case should render the appellant cas
 
 exports[`appellant-case-main GET /appellant-case should render the appellant case page withoutadditional change part 2 button when the appeal is an enforcement appeal 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
-            <div class="govuk-notification-banner govuk-!-margin-bottom-5" role="region"
-            aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner"
-            data-index="0">
-                <div class="govuk-notification-banner__header">
-                    <h3 class="govuk-notification-banner__title" id="govuk-notification-banner-title"> Important</h3>
-                </div>
-                <div class="govuk-notification-banner__content"></div>
-            </div>
-        </div>
-    </div>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal 351062</span>
             <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Appellant case</h1>

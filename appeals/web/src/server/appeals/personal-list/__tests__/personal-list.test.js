@@ -434,7 +434,8 @@ describe('personal-list', () => {
 				name: 'Awaiting appellant update (procedure type changed during validation via /change-to-part-2 route)',
 				requiredAction: 'procedureTypeChangedAwaitingDocuments',
 				expectedHtml: {
-					caseOfficer: `<a class="govuk-link" href="/appeals-service/appeal-details/${appealId}/appellant-case?backUrl=%2Fappeals-service%2Fpersonal-list">Awaiting appellant update<span class="govuk-visually-hidden"></span></a>`
+					caseOfficer: `<a class="govuk-link" href="/appeals-service/appeal-details/${appealId}/appellant-case?backUrl=%2Fappeals-service%2Fpersonal-list">Awaiting appellant update<span class="govuk-visually-hidden"> for appeal ${appealId}</span></a>`,
+					nonCaseOfficer: 'Awaiting appellant update'
 				}
 			},
 			{

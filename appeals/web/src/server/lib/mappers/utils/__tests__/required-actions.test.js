@@ -1,11 +1,10 @@
 // @ts-nocheck
 /* eslint-disable jest/expect-expect */
 import { appealData, appealDataEnforcementNotice } from '#testing/app/fixtures/referencedata.js';
-import { APPEAL_TYPE, PROCEDURE_TYPE_ID_MAP } from '@pins/appeals/constants/common.js';
+import { APPEAL_TYPE, PROCEDURE_TYPE_NAME } from '@pins/appeals/constants/common.js';
 import { APPEAL_CASE_PROCEDURE, APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 import { addDays } from 'date-fns';
 import { canDisplayAction, getRequiredActionsForAppeal } from '../required-actions.js';
-
 describe('required actions', () => {
 	describe('canDisplayAction', () => {
 		it('returns true for non-child appeals', () => {
@@ -216,18 +215,22 @@ describe('required actions', () => {
 				appealStatus: APPEAL_CASE_STATUS.VALIDATION
 			};
 			it.each([
-				['hearing', PROCEDURE_TYPE_ID_MAP.hearing],
-				['inquiry', PROCEDURE_TYPE_ID_MAP.inquiry],
-				['written Part 2', PROCEDURE_TYPE_ID_MAP.writtenPart2]
+				['hearing', PROCEDURE_TYPE_NAME.HEARING, 'reviewAppellantCase'],
+				['inquiry', PROCEDURE_TYPE_NAME.INQUIRY, 'reviewAppellantCase'],
+				[
+					'written Part 2',
+					PROCEDURE_TYPE_NAME.WRITTEN_PART_2,
+					'procedureTypeChangedAwaitingDocuments'
+				]
 			])(
-				'should return "awaitingAppellantUpdate" for an eligible expedited appeal changed to %s',
-				(_, procedureTypeId) => {
+				'should return %s for an eligible expedited appeal changed to %s',
+				(_, procedureType, expectedAction) => {
 					expect(
 						getRequiredActionsForAppeal(
 							{
 								...appealDataWithValidationStatus,
 								isS78Expedited: true,
-								procedureTypeId,
+								procedureType: procedureType,
 								documentationSummary: {
 									...appealDataWithValidationStatus.documentationSummary,
 									appellantCase: {
@@ -239,7 +242,7 @@ describe('required actions', () => {
 							},
 							'detail'
 						)
-					).toEqual(['awaitingAppellantUpdate']);
+					).toEqual([expectedAction]);
 				}
 			);
 
@@ -249,7 +252,7 @@ describe('required actions', () => {
 						{
 							...appealDataWithValidationStatus,
 							isS78Expedited: true,
-							procedureTypeId: null,
+							procedureType: PROCEDURE_TYPE_NAME.WRITTEN,
 							documentationSummary: {
 								...appealDataWithValidationStatus.documentationSummary,
 								appellantCase: {
@@ -363,26 +366,6 @@ describe('required actions', () => {
 						'detail'
 					)
 				).toEqual(['enforcementNoticeAppealIncomplete']);
-			});
-
-			it('should return "procedureTypeChangedAwaitingDocuments" if the appeal procedure type has been changed via the appellant case route', () => {
-				expect(
-					getRequiredActionsForAppeal(
-						{
-							...appealDataWithValidationStatus,
-							procedureType: APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
-							documentationSummary: {
-								...appealDataWithValidationStatus.documentationSummary,
-								appellantCase: {
-									...appealDataWithValidationStatus.documentationSummary.appellantCase,
-									dueDate: futureDate,
-									status: 'Received'
-								}
-							}
-						},
-						'detail'
-					)
-				).toEqual(['procedureTypeChangedAwaitingDocuments']);
 			});
 		});
 
