@@ -1843,7 +1843,8 @@ export const localPlanningDepartmentList = [
 		lpaCode: 'G1440',
 		name: 'East Sussex County Council',
 		email: 'development.control@eastsussex.gov.uk',
-		teamId: 12 // East2
+		teamId: 12, // East2
+		enforcementTeamId: 4 // Enforcement Appeals Team - Team 2
 	},
 	{
 		lpaCode: 'K3605',
@@ -2262,7 +2263,8 @@ export const localPlanningDepartmentList = [
 		lpaCode: 'H3700',
 		name: 'Warwickshire County Council',
 		email: 'planningstrategy@warwickshire.gov.uk',
-		teamId: 10 // West4
+		teamId: 10, // West4
+		enforcementTeamId: 3 // Enforcement Appeals Team - Team 1
 	},
 	{
 		lpaCode: 'R3650',
@@ -2310,7 +2312,8 @@ export const localPlanningDepartmentList = [
 		lpaCode: 'E1855',
 		name: 'Worcestershire County Council',
 		email: 'DevControlTeam@worcestershire.gov.uk',
-		teamId: 10 // West4
+		teamId: 10, // West4
+		enforcementTeamId: 3 // Enforcement Appeals Team - Team 1
 	},
 	{
 		lpaCode: 'F0745',
@@ -2330,7 +2333,8 @@ export const localPlanningDepartmentList = [
 		lpaCode: 'J1155',
 		name: 'Devon County Council',
 		email: 'planning@devon.gov.uk',
-		teamId: 9 // West3
+		teamId: 9, // West3
+		enforcementTeamId: 6 // Enforcement Appeals Team - Team 4
 	},
 	{
 		lpaCode: 'L1111',
