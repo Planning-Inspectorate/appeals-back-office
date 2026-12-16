@@ -46,11 +46,6 @@ router
 	.post(asyncHandler(controller.postCheckTransfer));
 
 router
-	.route('/transfer-appeal')
-	.get(asyncHandler(controller.getTransferAppeal))
-	.post(asyncHandler(controller.postTransferAppeal));
-
-router
 	.route('/check-change-appeal-final-date')
 	.get(asyncHandler(controller.getCheckChangeAppealFinalDate))
 	.post(asyncHandler(controller.postCheckChangeAppealFinalDate));

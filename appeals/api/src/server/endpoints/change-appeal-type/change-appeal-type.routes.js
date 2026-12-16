@@ -113,6 +113,7 @@ router.post(
 	asyncHandler(requestResubmitAndMarkInvalid)
 );
 
+// note that this is no longer called by the web and is left as a legacy endpoint for use by production support if required e.g. for redetermination
 router.post(
 	'/:appealId/appeal-transfer-request',
 	/*
