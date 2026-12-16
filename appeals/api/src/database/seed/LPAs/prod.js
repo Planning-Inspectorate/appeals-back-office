@@ -940,7 +940,8 @@ export const localPlanningDepartmentList = [
 		lpaCode: 'Q9495',
 		name: 'Lake District National Park',
 		email: 'appeals@lakedistrict.gov.uk',
-		teamId: 15 // North1
+		teamId: 15, // North1
+		enforcementTeamId: 5 // Enforcement Appeals Team - Team 3
 	},
 	{
 		lpaCode: 'Q2371',
