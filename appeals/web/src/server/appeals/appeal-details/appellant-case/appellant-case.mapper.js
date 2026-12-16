@@ -28,7 +28,11 @@ import { buildHtmlList } from '#lib/nunjucks-template-builders/tag-builders.js';
 import { objectContainsAllValues } from '#lib/object-utilities.js';
 import { mapReasonsToReasonsListHtml } from '#lib/reasons-formatter.js';
 import { mapReasonOptionsToCheckboxItemParameters } from '#lib/validation-outcome-reasons-formatter.js';
-import { APPEAL_TYPE, FEATURE_FLAG_NAMES } from '@pins/appeals/constants/common.js';
+import {
+	APPEAL_TYPE,
+	FEATURE_FLAG_NAMES,
+	PROCEDURE_TYPE_NAME
+} from '@pins/appeals/constants/common.js';
 import { DEADLINE_HOUR, DEADLINE_MINUTE } from '@pins/appeals/constants/dates.js';
 import { isAnyEnforcementAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
@@ -845,13 +849,19 @@ export function mapAppellantCaseNotificationBanners(
 		}
 	}
 
+	console.log('*****mapAppellantCaseNotificationBanners*****');
+	console.log('appellantCaseData.procedureType: ', appellantCaseData.procedureType);
+	console.log('');
+
 	const changedToPart2ViaAppellantCase =
-		appealStatus === APPEAL_CASE_STATUS.VALIDATION && appellantCaseData.procedureType;
+		appealStatus === APPEAL_CASE_STATUS.VALIDATION &&
+		appellantCaseData.procedureType === PROCEDURE_TYPE_NAME.WRITTEN_PART_2;
 
 	if (changedToPart2ViaAppellantCase) {
 		banners.push(
 			createNotificationBanner({
-				bannerDefinitionKey: 'procedureTypeChangedAwaitingDocuments'
+				bannerDefinitionKey: 'procedureTypeChangedAwaitingDocuments',
+				html: '<h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1>'
 			})
 		);
 	}

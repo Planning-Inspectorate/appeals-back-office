@@ -8,7 +8,7 @@ import {
 	APPEAL_REPRESENTATION_STATUS,
 	APPEAL_TYPE,
 	FEATURE_FLAG_NAMES,
-	PROCEDURE_TYPE_ID_MAP
+	PROCEDURE_TYPE_NAME
 } from '@pins/appeals/constants/common.js';
 import {
 	DOCUMENT_STATUS_NOT_RECEIVED,
@@ -185,15 +185,6 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 				break;
 			}
 
-			// This check determines whether procedureType has been changed to written rep (part 2) via the appellant case route
-			// In this scenario a procedureType will only be present during validation if set via the /change-to-part-2 route
-			// If procedureType value is present during validation we display the 'procedureTypeChangedAwaitingDocuments' banner
-			const procedureChangedViaPart2Route = Boolean(procedureType);
-			if (procedureChangedViaPart2Route) {
-				actions.push('procedureTypeChangedAwaitingDocuments');
-				break;
-			}
-
 			const appellantCaseOverdue =
 				appealDetails.documentationSummary.appellantCase?.dueDate &&
 				dateIsInThePast(
@@ -205,6 +196,25 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 				appealDetails.documentationSummary.appellantCase?.status === VALIDATION_OUTCOME_INCOMPLETE;
 			const appellantCaseReceived =
 				appealDetails.documentationSummary.appellantCase?.status === DOCUMENT_STATUS_RECEIVED;
+
+			// This check determines whether procedureType has been changed to written rep (part 2) via the appellant case route
+			// In this scenario a procedureType will only be present during validation if set via the /change-to-part-2 route
+			// If procedureType value is present during validation we display the 'procedureTypeChangedAwaitingDocuments' banner
+
+			const procedureChangedViaPart2Route = Boolean(
+				appealDetails.procedureType === PROCEDURE_TYPE_NAME.WRITTEN_PART_2 && view === 'detail'
+			);
+			// if (procedureChangedViaPart2Route) {
+			// 	actions.push('procedureTypeChangedAwaitingDocuments');
+			// 	break;
+			// }
+
+			console.log('*****getRequiredActionsForAppeal*****');
+			console.log('appellantCaseOverdue: ', appellantCaseOverdue);
+			console.log('appellantCaseIncomplete: ', appellantCaseIncomplete);
+			console.log('appellantCaseReceived: ', appellantCaseReceived);
+			console.log('procedureChangedViaPart2Route: ', procedureChangedViaPart2Route);
+			console.log('');
 
 			if (appellantCaseOverdue) {
 				actions.push('appellantCaseOverdue');
@@ -225,21 +235,15 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 					actions.push('awaitingAppellantUpdate');
 				}
 			} else if (appellantCaseReceived) {
-				if (
-					featureFlags.isFeatureActive(FEATURE_FLAG_NAMES.CHANGE_OF_PROCEDURE_PART2) &&
-					appealDetails.isS78Expedited === true &&
-					typeof appealDetails.procedureTypeId === 'number' &&
-					[
-						PROCEDURE_TYPE_ID_MAP.hearing,
-						PROCEDURE_TYPE_ID_MAP.inquiry,
-						PROCEDURE_TYPE_ID_MAP.writtenPart2
-					].includes(appealDetails.procedureTypeId)
-				) {
+				if (procedureChangedViaPart2Route) {
+					actions.push('procedureTypeChangedAwaitingDocuments');
 					actions.push('awaitingAppellantUpdate');
 				} else {
 					actions.push('reviewAppellantCase');
 				}
 			}
+
+			console.log('actions: ', actions);
 
 			break;
 		}
