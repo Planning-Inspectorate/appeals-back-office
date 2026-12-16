@@ -341,10 +341,12 @@ function mapRequiredActionToPersonalListActionHtml(
 				: 'Awaiting appellant update';
 		}
 		case 'procedureTypeChangedAwaitingDocuments': {
-			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
-				request,
-				`/appeals-service/appeal-details/${appealId}/appellant-case`
-			)}">Awaiting appellant update<span class="govuk-visually-hidden"></span></a>`;
+			return isCaseOfficer
+				? `<a class="govuk-link" href="${addBackLinkQueryToUrl(
+						request,
+						`/appeals-service/appeal-details/${appealId}/appellant-case`
+					)}">Awaiting appellant update<span class="govuk-visually-hidden"> for appeal ${appealId}</span></a>`
+				: 'Awaiting appellant update';
 		}
 		case 'assignCaseOfficer': {
 			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(

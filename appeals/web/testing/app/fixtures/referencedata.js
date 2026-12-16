@@ -1,4 +1,7 @@
-import { APPEAL_REPRESENTATION_STATUS } from '@pins/appeals/constants/common.js';
+import {
+	APPEAL_REPRESENTATION_STATUS,
+	PROCEDURE_TYPE_NAME
+} from '@pins/appeals/constants/common.js';
 import {
 	DOCUMENT_STATUS_NOT_RECEIVED,
 	DOCUMENT_STATUS_RECEIVED,
@@ -5337,7 +5340,7 @@ export const appealDataToGetRequiredActions = {
 	procedureTypeChangedAwaitingDocuments: {
 		...baseAppealDataToGetRequiredActions,
 		appealStatus: APPEAL_CASE_STATUS.VALIDATION,
-		procedureType: APPEAL_CASE_PROCEDURE.WRITTEN,
+		procedureType: PROCEDURE_TYPE_NAME.WRITTEN_PART_2,
 		documentationSummary: {
 			appellantCase: {
 				dueDate: futureDate,
