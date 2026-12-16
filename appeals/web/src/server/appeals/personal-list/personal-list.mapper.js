@@ -319,11 +319,6 @@ function mapRequiredActionToPersonalListActionHtml(
 	documentationSummary,
 	isHearingSetup
 ) {
-	console.log('*****mapRequiredActionToPersonalListActionHtml*****');
-	console.log('action: ', action);
-	console.log('appealId: ', appealId);
-	console.log('');
-
 	switch (action) {
 		case 'addHorizonReference': {
 			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(

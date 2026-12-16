@@ -198,23 +198,9 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 				appealDetails.documentationSummary.appellantCase?.status === DOCUMENT_STATUS_RECEIVED;
 
 			// This check determines whether procedureType has been changed to written rep (part 2) via the appellant case route
-			// In this scenario a procedureType will only be present during validation if set via the /change-to-part-2 route
-			// If procedureType value is present during validation we display the 'procedureTypeChangedAwaitingDocuments' banner
-
 			const procedureChangedViaPart2Route = Boolean(
-				appealDetails.procedureType === PROCEDURE_TYPE_NAME.WRITTEN_PART_2 && view === 'detail'
+				appealDetails.procedureType === PROCEDURE_TYPE_NAME.WRITTEN_PART_2
 			);
-			// if (procedureChangedViaPart2Route) {
-			// 	actions.push('procedureTypeChangedAwaitingDocuments');
-			// 	break;
-			// }
-
-			console.log('*****getRequiredActionsForAppeal*****');
-			console.log('appellantCaseOverdue: ', appellantCaseOverdue);
-			console.log('appellantCaseIncomplete: ', appellantCaseIncomplete);
-			console.log('appellantCaseReceived: ', appellantCaseReceived);
-			console.log('procedureChangedViaPart2Route: ', procedureChangedViaPart2Route);
-			console.log('');
 
 			if (appellantCaseOverdue) {
 				actions.push('appellantCaseOverdue');
@@ -237,14 +223,10 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 			} else if (appellantCaseReceived) {
 				if (procedureChangedViaPart2Route) {
 					actions.push('procedureTypeChangedAwaitingDocuments');
-					actions.push('awaitingAppellantUpdate');
 				} else {
 					actions.push('reviewAppellantCase');
 				}
 			}
-
-			console.log('actions: ', actions);
-
 			break;
 		}
 		case APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE: {
