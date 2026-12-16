@@ -18,7 +18,6 @@ import {
 	appealTypePage,
 	changeAppealFinalDatePage,
 	changeAppealMarkAppealInvalidPage,
-	changeAppealTransferAppealPage,
 	checkDetailsAndUpdateAppealTypePage,
 	checkTransferPage,
 	invalidChangeAppealType,
@@ -27,11 +26,9 @@ import {
 import {
 	getAppealTypes,
 	getChangeAppealTypes,
-	getNoResubmitAppealRequestRedirectUrl,
 	getUpdateAppealRequest,
 	postAppealResubmitMarkInvalidRequest,
 	postAppealTransferConfirmation,
-	postAppealTransferRequest,
 	postAppealUpdateRequest
 } from './change-appeal-type.service.js';
 
@@ -82,7 +79,7 @@ const renderAppealType = async (request, response) => {
 	const { errors } = request;
 	const appealId = request.params.appealId;
 	const appealData = request.currentAppeal;
-	const appealTypes = await getAppealTypes(request.apiClient);
+	const appealTypes = await getAppealTypes(request.apiClient, true);
 
 	if (!appealTypes) {
 		throw new Error('error retrieving Appeal Types');
@@ -153,12 +150,9 @@ export const postResubmitAppeal = async (request, response) => {
 		};
 
 		if (!isResubmit) {
-			const redirectUrl = await getNoResubmitAppealRequestRedirectUrl(
-				request.apiClient,
-				request.session.changeAppealType.appealTypeId,
-				appealId
+			return response.redirect(
+				`/appeals-service/appeal-details/${appealId}/change-appeal-type/update-appeal`
 			);
-			return response.redirect(redirectUrl);
 		}
 
 		return response.redirect(
@@ -490,49 +484,6 @@ export const postMarkAppealInvalid = (request, response) => {
 		return response.redirect(
 			`/appeals-service/appeal-details/${appealId}/change-appeal-type/change-appeal-final-date`
 		);
-	} catch (error) {
-		logger.error(error);
-		return response.status(500).render('app/500.njk');
-	}
-};
-
-/**
- * @param {import('@pins/express/types/express.js').Request} request
- * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
- */
-export const getTransferAppeal = async (request, response) => {
-	const { errors } = request;
-
-	const appealData = request.currentAppeal;
-
-	const mappedPageContent = changeAppealTransferAppealPage(appealData);
-
-	return response.status(200).render('patterns/change-page.pattern.njk', {
-		pageContent: mappedPageContent,
-		errors
-	});
-};
-
-/**
- * @param {import('@pins/express/types/express.js').Request} request
- * @param {import('@pins/express/types/express.js').RenderedResponse<any, any, Number>} response
- */
-export const postTransferAppeal = async (request, response) => {
-	const { session } = request;
-
-	try {
-		const { appealId } = request.params;
-		const appealTypeId = parseInt(request.session.changeAppealType.appealTypeId, 10);
-
-		await postAppealTransferRequest(request.apiClient, appealId, appealTypeId);
-
-		addNotificationBannerToSession({
-			session,
-			bannerDefinitionKey: 'appealMarkedAsAwaitingTransfer',
-			appealId
-		});
-
-		return response.redirect(`/appeals-service/appeal-details/${appealId}`);
 	} catch (error) {
 		logger.error(error);
 		return response.status(500).render('app/500.njk');

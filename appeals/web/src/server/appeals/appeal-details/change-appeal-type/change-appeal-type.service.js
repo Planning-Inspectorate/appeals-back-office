@@ -84,22 +84,6 @@ export async function postAppealResubmitMarkInvalidRequest(
  *
  * @param {import('got').Got} apiClient
  * @param {string} appealId
- * @param {number} appealTypeId
- * @returns {Promise<import('./change-appeal-type.types.js').ChangeAppealTypeRequest>}
- */
-export async function postAppealTransferRequest(apiClient, appealId, appealTypeId) {
-	const ids = assertValidNumericIds({ appealId });
-	return await apiClient
-		.post(`appeals/${ids.appealId}/appeal-transfer-request`, {
-			json: { newAppealTypeId: appealTypeId }
-		})
-		.json();
-}
-
-/**
- *
- * @param {import('got').Got} apiClient
- * @param {string} appealId
  * @param {string} transferredAppealHorizonReference
  * @returns {Promise<import('./change-appeal-type.types.js').ChangeAppealTypeRequest>}
  */
@@ -114,25 +98,6 @@ export async function postAppealTransferConfirmation(
 			json: { newAppealReference: transferredAppealHorizonReference }
 		})
 		.json();
-}
-
-/**
- * @param {import('got').Got} apiClient
- * @param {string} appealTypeId
- * @param {string} appealId
- * @returns {Promise<string>}
- */
-export async function getNoResubmitAppealRequestRedirectUrl(apiClient, appealTypeId, appealId) {
-	const appealTypes = await getAppealTypes(apiClient, true);
-
-	const appealTypeActive = appealTypes.some(
-		(appealType) => appealType.id === parseInt(appealTypeId)
-	);
-
-	if (appealTypeActive) {
-		return `/appeals-service/appeal-details/${appealId}/change-appeal-type/update-appeal`;
-	}
-	return `/appeals-service/appeal-details/${appealId}/change-appeal-type/transfer-appeal`;
 }
 
 /**

@@ -38,6 +38,12 @@ describe('change-appeal-type', () => {
 			.get('/appeals/1?include=appealType,appealStatus,appellantCase')
 			.reply(200, appealData)
 			.persist();
+		nock('http://test/')
+			.get('/appeals/appeal-types?filterEnabled=true')
+			.reply(
+				200,
+				appealTypesData.filter((appealType) => appealType.enabled)
+			);
 		nock('http://test/').get('/appeals/appeal-types').reply(200, appealTypesData);
 		//mocking the for example date for snapshots
 		Date.now = jest.fn(() => new Date(Date.UTC(2024, 8, 14)).valueOf());
@@ -57,7 +63,12 @@ describe('change-appeal-type', () => {
 				nock('http://test/')
 					.get('/appeals/123943?include=appealType,appealStatus,appellantCase')
 					.reply(200, amendedAppeal);
-				nock('http://test/').get('/appeals/123943/appeal-types').reply(200, appealTypesData);
+				nock('http://test/')
+					.get('/appeals/123943/appeal-types?filterEnabled=true')
+					.reply(
+						200,
+						appealTypesData.filter((appealType) => appealType.enabled)
+					);
 
 				const response = await request.get(
 					`${baseUrl}/123943${changeAppealTypePath}${appealTypePath}`
@@ -82,7 +93,12 @@ describe('change-appeal-type', () => {
 				nock('http://test/')
 					.get('/appeals/123943?include=appealType,appealStatus,appellantCase')
 					.reply(200, amendedAppeal);
-				nock('http://test/').get('/appeals/123943/appeal-types').reply(200, appealTypesData);
+				nock('http://test/')
+					.get('/appeals/123943/appeal-types?filterEnabled=true')
+					.reply(
+						200,
+						appealTypesData.filter((appealType) => appealType.enabled)
+					);
 
 				const response = await request.get(
 					`${baseUrl}/123943${changeAppealTypePath}${appealTypePath}`
@@ -124,7 +140,12 @@ describe('change-appeal-type', () => {
 			nock('http://test/')
 				.get('/appeals/123943?include=appealType,appealStatus,appellantCase')
 				.reply(200, amendedAppeal);
-			nock('http://test/').get('/appeals/123943/appeal-types').reply(200, appealTypesData);
+			nock('http://test/')
+				.get('/appeals/123943/appeal-types?filterEnabled=true')
+				.reply(
+					200,
+					appealTypesData.filter((appealType) => appealType.enabled)
+				);
 
 			const response = await request
 				.post(`${baseUrl}/123943${changeAppealTypePath}${appealTypePath}`)
@@ -186,10 +207,13 @@ describe('change-appeal-type', () => {
 			);
 		});
 
-		it('should redirect to update appeal page if the required field is equal to no and the appeal type is in Manage appeals', async () => {
+		it('should redirect to update appeal page if the required field is equal to no', async () => {
 			nock('http://test/')
 				.get('/appeals/appeal-types?filterEnabled=true')
-				.reply(200, appealTypesData);
+				.reply(
+					200,
+					appealTypesData.filter((appealType) => appealType.enabled)
+				);
 			await request.post(`${baseUrl}/1${changeAppealTypePath}${appealTypePath}`).send({
 				appealType: 66
 			});
@@ -204,27 +228,6 @@ describe('change-appeal-type', () => {
 			expect(response.headers.location).toContain('/update-appeal');
 			expect(response.text).toContain(
 				'Found. Redirecting to /appeals-service/appeal-details/1/change-appeal-type/update-appeal'
-			);
-		});
-
-		it('should redirect to transfer appeal page if the required field is equal to no and appeal type is not in Manage appeals', async () => {
-			nock('http://test/')
-				.get('/appeals/appeal-types?filterEnabled=true')
-				.reply(200, appealTypesData);
-			await request.post(`${baseUrl}/1${changeAppealTypePath}${appealTypePath}`).send({
-				appealType: 12
-			});
-
-			const response = await request
-				.post(`${baseUrl}/1${changeAppealTypePath}${resubmitPath}`)
-				.send({
-					appealResubmit: false
-				});
-
-			expect(response.statusCode).toBe(302);
-			expect(response.headers.location).toContain('/transfer-appeal');
-			expect(response.text).toContain(
-				'Found. Redirecting to /appeals-service/appeal-details/1/change-appeal-type/transfer-appeal'
 			);
 		});
 
