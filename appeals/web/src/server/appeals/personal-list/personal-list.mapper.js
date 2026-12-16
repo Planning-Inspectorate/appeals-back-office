@@ -319,6 +319,11 @@ function mapRequiredActionToPersonalListActionHtml(
 	documentationSummary,
 	isHearingSetup
 ) {
+	console.log('*****mapRequiredActionToPersonalListActionHtml*****');
+	console.log('action: ', action);
+	console.log('appealId: ', appealId);
+	console.log('');
+
 	switch (action) {
 		case 'addHorizonReference': {
 			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
@@ -339,6 +344,12 @@ function mapRequiredActionToPersonalListActionHtml(
 						`/appeals-service/appeal-details/${appealId}/appellant-case`
 					)}">Awaiting appellant update<span class="govuk-visually-hidden"> for appeal ${appealId}</span></a>`
 				: 'Awaiting appellant update';
+		}
+		case 'procedureTypeChangedAwaitingDocuments': {
+			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
+				request,
+				`/appeals-service/appeal-details/${appealId}/appellant-case`
+			)}">Awaiting appellant update<span class="govuk-visually-hidden"></span></a>`;
 		}
 		case 'assignCaseOfficer': {
 			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
@@ -644,12 +655,6 @@ function mapRequiredActionToPersonalListActionHtml(
 		}
 		case 'appealValidated': {
 			return 'Appeal valid';
-		}
-		case 'procedureTypeChangedAwaitingDocuments': {
-			return `<a class="govuk-link" href="${addBackLinkQueryToUrl(
-				request,
-				`/appeals-service/appeal-details/${appealId}/appellant-case`
-			)}">Awaiting appellant update<span class="govuk-visually-hidden"></span></a>`;
 		}
 		default: {
 			return '';

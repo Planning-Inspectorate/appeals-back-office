@@ -378,12 +378,6 @@ export const postUpdateDueDate = async (request, response) => {
 		}
 
 		if (isChangeToPart2Flow(request)) {
-			addNotificationBannerToSession({
-				session: request.session,
-				html: `<h1 class="govuk-notification-banner__heading govuk-body-l govuk-!-font-weight-bold govuk-!-margin-bottom-0">Change procedure - awaiting documents</h1></br><a class="govuk-notification-banner__link" href="/appeals-service/appeal-details/${appealId}/appellant-case/" data-cy="refresh-page" >Documents received complete validation</a>`,
-				bannerDefinitionKey: 'procedureTypeChangedAwaitingDocuments',
-				appealId
-			});
 			return response.redirect(
 				`/appeals-service/appeal-details/${appealId}/appellant-case/change-to-part-2/check-your-answers`
 			);

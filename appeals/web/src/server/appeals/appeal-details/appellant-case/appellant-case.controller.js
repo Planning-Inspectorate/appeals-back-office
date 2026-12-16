@@ -91,6 +91,10 @@ const renderAppellantCase = async (request, response) => {
 			return response.redirect(`/appeals-service/appeal-details/${currentAppeal.appealId}`);
 		}
 
+		console.log('*****mapAppellantCaseNotificationBanners*****');
+		console.log('request: ', request);
+		console.log('');
+
 		const mappedPageContent = await appellantCasePage(
 			appellantCaseResponse,
 			appellantCaseResponse,
