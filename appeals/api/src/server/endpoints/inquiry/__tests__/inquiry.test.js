@@ -184,6 +184,34 @@ describe('inquiry routes', () => {
 				}
 			);
 
+			test.each(['statementOfCommonGroundDueDate', 'caseManagementConferenceDueDate'])(
+				'allows an empty %s when starting a case',
+				async (dateField) => {
+					databaseConnector.appeal.findUnique.mockResolvedValue(fullPlanningAppealData);
+
+					const response = await request
+						.post(`/appeals/${fullPlanningAppealData.id}/inquiry`)
+						.send({ ...requestData, [dateField]: '' })
+						.set('azureAdUserId', azureAdUserId);
+
+					expect(response.status).toEqual(201);
+				}
+			);
+
+			test.each(['statementOfCommonGroundDueDate', 'caseManagementConferenceDueDate'])(
+				'rejects an invalid %s when starting a case',
+				async (dateField) => {
+					databaseConnector.appeal.findUnique.mockResolvedValue(fullPlanningAppealData);
+
+					const response = await request
+						.post(`/appeals/${fullPlanningAppealData.id}/inquiry`)
+						.send({ ...requestData, [dateField]: 'not-a-date' })
+						.set('azureAdUserId', azureAdUserId);
+
+					expect(response.status).toEqual(400);
+				}
+			);
+
 			test.each([
 				['a string', '2025-01-22', '22 January 2025'],
 				['a Date', new Date('2025-01-22T00:00:00.000Z'), '22 January 2025'],

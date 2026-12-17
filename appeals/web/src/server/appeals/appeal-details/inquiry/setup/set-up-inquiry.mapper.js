@@ -699,7 +699,15 @@ export function mapInquiryTimetableDue(appealId, action, hasObligation, values) 
 			}
 		});
 	}
+	const hasStatementOfCommonGroundDueDate =
+		values['statement-of-common-ground-due-date-day'] &&
+		values['statement-of-common-ground-due-date-month'] &&
+		values['statement-of-common-ground-due-date-year'];
 
+	const hasCaseManagementConferenceDueDate =
+		values['case-management-conference-due-date-day'] &&
+		values['case-management-conference-due-date-month'] &&
+		values['case-management-conference-due-date-year'];
 	pageComponents.push(
 		{
 			type: 'summary-list',
@@ -708,13 +716,15 @@ export function mapInquiryTimetableDue(appealId, action, hasObligation, values) 
 					textSummaryListItem({
 						id: 'statement-of-common-ground-due',
 						text: 'Statement of common ground due',
-						value: dateISOStringToDisplayDate(
-							dayMonthYearHourMinuteToISOString({
-								day: values['statement-of-common-ground-due-date-day'],
-								month: values['statement-of-common-ground-due-date-month'],
-								year: values['statement-of-common-ground-due-date-year']
-							})
-						),
+						value: hasStatementOfCommonGroundDueDate
+							? dateISOStringToDisplayDate(
+									dayMonthYearHourMinuteToISOString({
+										day: values['statement-of-common-ground-due-date-day'],
+										month: values['statement-of-common-ground-due-date-month'],
+										year: values['statement-of-common-ground-due-date-year']
+									})
+								)
+							: 'Not provided',
 						link: TIMETABLE_LINK,
 						editable: true
 					})?.display.summaryListItem
@@ -772,13 +782,15 @@ export function mapInquiryTimetableDue(appealId, action, hasObligation, values) 
 				textSummaryListItem({
 					id: 'Case management conference due',
 					text: 'Case management conference due',
-					value: dateISOStringToDisplayDate(
-						dayMonthYearHourMinuteToISOString({
-							day: values['case-management-conference-due-date-day'],
-							month: values['case-management-conference-due-date-month'],
-							year: values['case-management-conference-due-date-year']
-						})
-					),
+					value: hasCaseManagementConferenceDueDate
+						? dateISOStringToDisplayDate(
+								dayMonthYearHourMinuteToISOString({
+									day: values['case-management-conference-due-date-day'],
+									month: values['case-management-conference-due-date-month'],
+									year: values['case-management-conference-due-date-year']
+								})
+							)
+						: 'Not provided',
 					link: TIMETABLE_LINK,
 					editable: true
 				})?.display.summaryListItem

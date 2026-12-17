@@ -81,7 +81,21 @@ export const runDueDateDaysValidator = async (req, res, next) => {
 		return;
 	}
 	const appellantCase = await addAppellantCaseToLocals(req);
-	const validators = dueDateDaysInputValidator(appellantCase.planningObligation.hasObligation);
+	const hasStatementOfCommonGroundDueDate = Boolean(
+		req.body['statement-of-common-ground-due-date-day'] &&
+		req.body['statement-of-common-ground-due-date-month'] &&
+		req.body['statement-of-common-ground-due-date-year']
+	);
+	const hasCaseManagementConferenceDueDate = Boolean(
+		req.body['case-management-conference-due-date-day'] &&
+		req.body['case-management-conference-due-date-month'] &&
+		req.body['case-management-conference-due-date-year']
+	);
+	const validators = dueDateDaysInputValidator(
+		appellantCase.planningObligation.hasObligation,
+		hasStatementOfCommonGroundDueDate,
+		hasCaseManagementConferenceDueDate
+	);
 	let index = 0;
 	// @ts-ignore
 	const runNext = (err) => {
@@ -107,9 +121,15 @@ export const createDueDateValidators = (fieldName, label) => [
 
 /**
  * @param {Boolean} hasPlanningObligation
+ * @param {Boolean} statementOfCommonGroundDueDate
+ * @param {Boolean} caseManagementConferenceDueDate
  * @returns {import('express').RequestHandler[]}
  */
-export const dueDateDaysInputValidator = (hasPlanningObligation) => {
+export const dueDateDaysInputValidator = (
+	hasPlanningObligation,
+	statementOfCommonGroundDueDate,
+	caseManagementConferenceDueDate
+) => {
 	/** @type {import('express').RequestHandler[]} */
 	const validatorsList = [];
 
@@ -130,14 +150,19 @@ export const dueDateDaysInputValidator = (hasPlanningObligation) => {
 			id: 'proof-of-evidence-and-witnesses-due-date',
 			label: 'Proof of evidence and witnesses due date'
 		},
-		caseManagementConferenceDueDate: {
-			id: 'case-management-conference-due-date',
-			label: 'Case management conference due date'
-		},
-		statementOfCommonGroundDueDate: {
-			id: 'statement-of-common-ground-due-date',
-			label: 'Statement of common ground due date'
-		},
+
+		...(caseManagementConferenceDueDate && {
+			caseManagementConferenceDueDate: {
+				id: 'case-management-conference-due-date',
+				label: 'Case management conference due date'
+			}
+		}),
+		...(statementOfCommonGroundDueDate && {
+			statementOfCommonGroundDueDate: {
+				id: 'statement-of-common-ground-due-date',
+				label: 'Statement of common ground due date'
+			}
+		}),
 		...(hasPlanningObligation && {
 			planningObligationDueDate: {
 				id: 'planning-obligation-due-date',
