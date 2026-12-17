@@ -1756,11 +1756,6 @@ const appellantCaseSelect = {
 			isDeleted: true,
 			ground: true
 		}
-	},
-	procedureType: {
-		select: {
-			name: true
-		}
 	}
 };
 

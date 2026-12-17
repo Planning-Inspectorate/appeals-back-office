@@ -849,10 +849,6 @@ export function mapAppellantCaseNotificationBanners(
 		}
 	}
 
-	console.log('*****mapAppellantCaseNotificationBanners*****');
-	console.log('appellantCaseData.procedureType: ', appellantCaseData.procedureType);
-	console.log('');
-
 	const changedToPart2ViaAppellantCase =
 		appealStatus === APPEAL_CASE_STATUS.VALIDATION &&
 		appellantCaseData.procedureType === PROCEDURE_TYPE_NAME.WRITTEN_PART_2;
