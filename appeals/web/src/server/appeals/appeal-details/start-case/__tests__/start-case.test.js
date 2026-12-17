@@ -1478,7 +1478,7 @@ describe('start-case', () => {
 				);
 			});
 
-			it('should start case with custom timetable and display caseStarted banner (Scenario 2)', async () => {
+			it('should start case with custom timetable and display "Case started" banner', async () => {
 				nock('http://test/').get('/appeals/1?include=all').reply(200, genericAppeal);
 
 				await request
@@ -1515,6 +1515,23 @@ describe('start-case', () => {
 				expect(requestBody.timetable).toEqual({
 					lpaQuestionnaireDueDate: '2026-03-27T00:00:00.000Z'
 				});
+
+				const startedGenericAppeal = {
+					...genericAppeal,
+					caseOfficer: null,
+					inspector: null,
+					caseNotes: [],
+					startedAt: '2026-03-20T00:00:00.000Z'
+				};
+				nock('http://test/').get('/appeals/1/page-details').reply(200, startedGenericAppeal);
+
+				const caseDetailsResponse = await request.get('/appeals-service/appeal-details/1');
+				expect(caseDetailsResponse.statusCode).toBe(200);
+				const caseDetailsHtml = parseHtml(caseDetailsResponse.text);
+				const banners = caseDetailsHtml.querySelectorAll('.govuk-notification-banner__heading');
+
+				expect(banners).toHaveLength(1);
+				expect(banners[0]?.innerHTML.trim()).toBe('Case started');
 			});
 
 			it('should display hearing event answers and timetable dates on check your answers for generic hearing flow', async () => {
