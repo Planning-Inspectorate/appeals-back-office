@@ -3,10 +3,19 @@ import validateIdParameter from '#common/validators/id-parameter.js';
 import { validationErrorHandler } from '#middleware/error-handler.js';
 import stringTokenReplacement from '#utils/string-token-replacement.js';
 import { ERROR_MUST_NOT_HAVE_TIMETABLE_DATE } from '@pins/appeals/constants/support.js';
-import { isExpeditedAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import {
+	isExpeditedAppealType,
+	isGenericAppealType
+} from '@pins/appeals/utils/appeal-type-checks.js';
 import { composeMiddleware } from '@pins/express';
 
 /** @typedef {import('@pins/appeals.api').Schema.Appeal} Appeal */
+
+/**
+ * @param {{ appeal?: Appeal }} req
+ * @returns {boolean}
+ */
+const isNotGenericAppealType = (req) => !isGenericAppealType(req.appeal?.appealType?.key);
 
 /**
  * @param {string} value
@@ -32,40 +41,40 @@ const patchAppealTimetableValidator = composeMiddleware(
 	validateIdParameter('appealTimetableId'),
 	validateDateParameter({
 		parameterName: 'ipCommentsDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true,
 		customFn: validateFPATimetableDate
 	}),
 	validateDateParameter({
 		parameterName: 'lpaStatementDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true,
 		customFn: validateFPATimetableDate
 	}),
 	validateDateParameter({
 		parameterName: 'finalCommentsDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true,
 		customFn: validateFPATimetableDate
 	}),
 	validateDateParameter({
 		parameterName: 'issueDeterminationDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true
 	}),
 	validateDateParameter({
 		parameterName: 'lpaQuestionnaireDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true
 	}),
 	validateDateParameter({
 		parameterName: 'statementOfCommonGroundDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true
 	}),
 	validateDateParameter({
 		parameterName: 'planningObligationDueDate',
-		mustBeFutureDate: true,
+		mustBeFutureDate: isNotGenericAppealType,
 		mustBeBusinessDay: true
 	}),
 	validationErrorHandler
