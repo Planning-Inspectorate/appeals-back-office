@@ -32,7 +32,7 @@ import { APPEAL_CASE_STATUS, APPEAL_CASE_TYPE } from '@planning-inspectorate/dat
 /** @typedef {import('express').NextFunction} NextFunction */
 
 /**
- * @typedef {{appealId: number,lpaQuestionnaireDueDate: string | Date,lpaStatementDueDate: string | Date,planningObligationDueDate: string | Date | undefined,finalCommentsDueDate: string | Date | undefined,statementOfCommonGroundDueDate: string | Date,ipCommentsDueDate: string | Date,proofOfEvidenceAndWitnessesDueDate: string | Date, caseManagementConferenceDueDate: string | Date}} TimetableData
+ * @typedef {{appealId: number,lpaQuestionnaireDueDate: string | Date,lpaStatementDueDate: string | Date,planningObligationDueDate: string | Date | undefined,finalCommentsDueDate: string | Date | undefined,statementOfCommonGroundDueDate: string | Date | undefined,ipCommentsDueDate: string | Date,proofOfEvidenceAndWitnessesDueDate: string | Date, caseManagementConferenceDueDate: string | Date | undefined}} TimetableData
  */
 
 /**

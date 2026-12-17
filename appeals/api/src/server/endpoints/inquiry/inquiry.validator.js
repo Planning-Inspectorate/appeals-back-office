@@ -65,6 +65,7 @@ export const postInquiryValidator = composeMiddleware(
 		.isISO8601()
 		.withMessage('ipCommentsDueDate must be a valid date'),
 	body('statementOfCommonGroundDueDate')
+		.optional({ checkFalsy: true })
 		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('statementOfCommonGroundDueDate must be a valid date'),
@@ -73,6 +74,7 @@ export const postInquiryValidator = composeMiddleware(
 		.isISO8601()
 		.withMessage('proofOfEvidenceAndWitnessesDueDate must be a valid date'),
 	body('caseManagementConferenceDueDate')
+		.optional({ checkFalsy: true })
 		.if(shouldValidateStartCaseDueDate)
 		.isISO8601()
 		.withMessage('caseManagementConferenceDueDate must be a valid date'),

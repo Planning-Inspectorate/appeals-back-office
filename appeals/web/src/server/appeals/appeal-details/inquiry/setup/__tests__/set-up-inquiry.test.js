@@ -1356,9 +1356,7 @@ describe('set up inquiry', () => {
 			expect(errorSummaryHtml).toContain('Statement due date must include a year');
 			expect(errorSummaryHtml).toContain('LPA questionnaire due date must include a month');
 			expect(errorSummaryHtml).toContain('Planning obligation due date must include a day');
-			expect(errorSummaryHtml).toContain('Enter the statement of common ground due date');
 			expect(errorSummaryHtml).toContain('Enter the proof of evidence and witnesses due date');
-			expect(errorSummaryHtml).toContain('Enter the case management conference due date');
 		});
 	});
 

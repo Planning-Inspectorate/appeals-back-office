@@ -290,7 +290,7 @@ exports[`set up inquiry GET /inquiry/setup/check-details should match the snapsh
                         </dl>
                         <dl class="govuk-summary-list">
                             <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Statement of common ground due</dt>
-                                <dd                                 class="govuk-summary-list__value"></dd>
+                                <dd                                 class="govuk-summary-list__value">Not provided</dd>
                                     <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/inquiry/setup/timetable-due-dates"
                                         data-cy="change-statement-of-common-ground-due">Change<span class="govuk-visually-hidden"> Statement of common ground due</span></a>
                                     </dd>
@@ -314,7 +314,7 @@ exports[`set up inquiry GET /inquiry/setup/check-details should match the snapsh
                         </dl>
                         <dl class="govuk-summary-list">
                             <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Case management conference due</dt>
-                                <dd                                 class="govuk-summary-list__value"></dd>
+                                <dd                                 class="govuk-summary-list__value">Not provided</dd>
                                     <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/inquiry/setup/timetable-due-dates"
                                         data-cy="change-Case management conference due">Change<span class="govuk-visually-hidden"> Case management conference due</span></a>
                                     </dd>
