@@ -794,6 +794,109 @@ describe('appeal timetables routes', () => {
 					}
 				});
 			});
+
+			test('updates a generic appeal timetable with past, present, and future business day dates when started with blank timetable', async () => {
+				const genericAppealWithBlankTimetable = {
+					...fullPlanningAppealWithTimetable,
+					appealType: {
+						id: 99,
+						key: APPEAL_CASE_TYPE.TPO,
+						type: 'Tree preservation order'
+					},
+					appealTimetable: {
+						id: 50,
+						appealId: fullPlanningAppealWithTimetable.id,
+						lpaQuestionnaireDueDate: null,
+						lpaStatementDueDate: null,
+						ipCommentsDueDate: null,
+						finalCommentsDueDate: null,
+						statementOfCommonGroundDueDate: null,
+						planningObligationDueDate: null,
+						proofOfEvidenceAndWitnessesDueDate: null,
+						caseManagementConferenceDueDate: null
+					}
+				};
+				const pastBusinessDay = '2024-06-03T23:00:00.000Z';
+				const presentBusinessDay = '2024-06-04T23:00:00.000Z';
+				const futureBusinessDay = utcDate.toISOString();
+				const expectedPastDeadline = setTimeInTimeZone(
+					pastBusinessDay,
+					DEADLINE_HOUR,
+					DEADLINE_MINUTE
+				).toISOString();
+				const expectedPresentDeadline = setTimeInTimeZone(
+					presentBusinessDay,
+					DEADLINE_HOUR,
+					DEADLINE_MINUTE
+				).toISOString();
+				const expectedFutureDeadline = setTimeInTimeZone(
+					futureBusinessDay,
+					DEADLINE_HOUR,
+					DEADLINE_MINUTE
+				).toISOString();
+
+				// @ts-ignore
+				databaseConnector.appeal.findUnique.mockResolvedValue(genericAppealWithBlankTimetable);
+				// @ts-ignore
+				databaseConnector.appealTimetable.update.mockResolvedValue({
+					id: 50,
+					appealId: genericAppealWithBlankTimetable.id
+				});
+
+				const response = await request
+					.patch(`/appeals/${genericAppealWithBlankTimetable.id}/appeal-timetables/50`)
+					.send({
+						lpaQuestionnaireDueDate: pastBusinessDay,
+						ipCommentsDueDate: presentBusinessDay,
+						lpaStatementDueDate: futureBusinessDay
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(200);
+				expect(databaseConnector.appealTimetable.update).toHaveBeenCalledWith({
+					data: {
+						lpaQuestionnaireDueDate: expectedPastDeadline,
+						ipCommentsDueDate: expectedPresentDeadline,
+						lpaStatementDueDate: expectedFutureDeadline
+					},
+					where: {
+						appealId: genericAppealWithBlankTimetable.id
+					}
+				});
+			});
+
+			test('rejects a weekend date for a generic appeal timetable', async () => {
+				const genericAppealWithBlankTimetable = {
+					...fullPlanningAppealWithTimetable,
+					appealType: {
+						id: 99,
+						key: APPEAL_CASE_TYPE.TPO,
+						type: 'Tree preservation order'
+					},
+					appealTimetable: {
+						id: 50,
+						appealId: fullPlanningAppealWithTimetable.id,
+						lpaQuestionnaireDueDate: null
+					}
+				};
+
+				// @ts-ignore
+				databaseConnector.appeal.findUnique.mockResolvedValue(genericAppealWithBlankTimetable);
+
+				const response = await request
+					.patch(`/appeals/${genericAppealWithBlankTimetable.id}/appeal-timetables/50`)
+					.send({
+						lpaQuestionnaireDueDate: '2024-06-08T00:00:00.000Z'
+					})
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(400);
+				expect(response.body).toEqual({
+					errors: {
+						lpaQuestionnaireDueDate: ERROR_MUST_BE_BUSINESS_DAY
+					}
+				});
+			});
 		});
 	});
 	describe('/appeals/:appealId/appeal-timetables', () => {

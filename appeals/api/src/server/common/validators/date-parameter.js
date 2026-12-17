@@ -14,7 +14,7 @@ import { body } from 'express-validator';
 /**
  * @param {{
  * 	parameterName: string,
- *  mustBeFutureDate?: boolean,
+ *  mustBeFutureDate?: boolean | ((req: any) => boolean),
  *  mustBeNotBeFutureDate?: boolean,
  *  mustBeBusinessDay?: boolean,
  *  isRequired?: boolean,
@@ -47,7 +47,11 @@ const validateDateParameter = ({
 		.matches(isoUtcRegex)
 		.withMessage(ERROR_MUST_BE_CORRECT_UTC_DATE_FORMAT)
 		.bail()
-		.custom((value) => (mustBeFutureDate ? dateIsAfterDate(parseISO(value), new Date()) : true))
+		.custom((value, { req }) => {
+			const requireFutureDate =
+				typeof mustBeFutureDate === 'function' ? mustBeFutureDate(req) : mustBeFutureDate;
+			return requireFutureDate ? dateIsAfterDate(parseISO(value), new Date()) : true;
+		})
 		.withMessage(ERROR_MUST_BE_IN_FUTURE)
 		.bail()
 		.custom((value) =>
