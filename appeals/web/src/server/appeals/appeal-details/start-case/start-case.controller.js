@@ -526,7 +526,8 @@ export const postConfirmProcedure = async (request, response) => {
 		addNotificationBannerToSession({
 			session: request.session,
 			bannerDefinitionKey: 'caseStarted',
-			appealId
+			appealId,
+			...(isGeneric && { text: 'Case started' })
 		});
 
 		if (!isGeneric && sessionValues?.appealProcedure === APPEAL_CASE_PROCEDURE.HEARING) {
