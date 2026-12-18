@@ -22,10 +22,10 @@ Once the command executes, it will create and download `node_modules` in the roo
 The main requirement to have the applications up and running is the installation of a SQL server Docker container.
 
 ```shell
-docker run --cap-add SYS_PTRACE -e 'ACCEPT_EULA=1' -e 'MSSQL_SA_PASSWORD=<YourStrong@Passw0rd>' -p 1433:1433 --name pins_sql_server -d mcr.microsoft.com/azure-sql-edge
+docker run --cap-add SYS_PTRACE -e 'ACCEPT_EULA=1' -e 'MSSQL_SA_PASSWORD=<YourStrong@Passw0rd>' -p 1434:1433 --name pins_sql_server -d mcr.microsoft.com/azure-sql-edge
 ```
 
-The above command will download and install the latest Azure SQL Edge image, which will result in a new docker container named `pins_sql_server` and runnning on the default port.
+The above command will download and install the latest Azure SQL Edge image, which will result in a new docker container named `pins_sql_server` exposed on host port `1434` (mapped to SQL Server's container port `1433`, avoiding conflicts when running alongside the Appeals Front-Office).
 
 ## Environment settings
 
@@ -78,7 +78,10 @@ Or by spawning multiple Node.js processes in the same terminal, from the root fo
 The individual applications should now be available on the default configuration, on the endpoints:
 
 - http://localhost:8080 (web)
-- http://localhost:3000 (api)
+- http://localhost:3008 (api)
+
+> [!NOTE]
+> The local back-office ports (SQL Server `1434`, API `3008`, Web `8080`, PDF service `3010`) are standardised so the Back-Office can run alongside the Appeals Front-Office without port conflicts.
 
 > [!IMPORTANT]
 > The basic described above setup allows to run the application and make contributions on the standard functionality, but will disable some important features. An [advanced setup](advanced-setup.md) is required for these additional scenarios.
