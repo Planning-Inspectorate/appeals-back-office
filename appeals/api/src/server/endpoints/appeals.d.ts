@@ -165,9 +165,9 @@ interface SingleAppealDetailsResponse {
 }
 
 interface UpdateAppealRequest {
-	caseExtensionDate?: string;
-	caseStartedDate?: string;
-	caseValidDate?: string;
+	caseExtensionDate?: string | null;
+	caseStartedDate?: string | null;
+	caseValidDate?: string | null;
 	applicationReference?: string;
 	caseOfficer?: number | null;
 	inspector?: number | null;
