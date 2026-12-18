@@ -86,7 +86,6 @@ describe('Change appeal procedure type route', () => {
 			valid: false,
 			createdAt: new Date('2024-01-01')
 		});
-		mockTx.appealStatus.deleteMany.mockResolvedValue({});
 		mockTx.appealStatus.create.mockResolvedValue({ id: 2 });
 		mockTx.appealStatus.update.mockResolvedValue({ id: 1 });
 		const inquiry = {

@@ -11,7 +11,8 @@ import { some } from 'lodash-es';
  * @returns {boolean}
  */
 export const arrayOfStatusesContainsString = (appealStatuses, desiredAppealStatuses) => {
-	return some(appealStatuses, (status) => {
+	const nonDeletedAppealStatuses = appealStatuses.filter((status) => !status.isDeleted);
+	return some(nonDeletedAppealStatuses, (status) => {
 		return desiredAppealStatuses.includes(status.status);
 	});
 };

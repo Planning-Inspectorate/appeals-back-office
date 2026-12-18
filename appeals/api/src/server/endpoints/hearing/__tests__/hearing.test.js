@@ -35,6 +35,11 @@ describe('hearing routes', () => {
 
 	beforeEach(() => {
 		fullPlanningAppeal = JSON.parse(JSON.stringify(fullPlanningAppealData));
+		fullPlanningAppeal.procedureType = {
+			id: 2,
+			key: 'hearing',
+			name: 'Hearing'
+		};
 		// @ts-ignore
 		databaseConnector.appeal.findUnique.mockResolvedValue({
 			hearing,
@@ -158,10 +163,20 @@ describe('hearing routes', () => {
 				}
 			};
 
-			const getFullPlanningAppeal = () => JSON.parse(JSON.stringify(fullPlanningAppealData));
+			const getFullPlanningAppeal = () =>
+				JSON.parse(
+					JSON.stringify({
+						...fullPlanningAppealData,
+						procedureType: { id: 2, key: 'hearing', name: 'Hearing' }
+					})
+				);
 			const getEnforcementLeadAppeal = () =>
 				JSON.parse(
-					JSON.stringify({ ...enforcementNoticeAppeal, childAppeals: childAppealsEnforcementBase })
+					JSON.stringify({
+						...enforcementNoticeAppeal,
+						childAppeals: childAppealsEnforcementBase,
+						procedureType: { id: 2, key: 'hearing', name: 'Hearing' }
+					})
 				);
 
 			describe.each([
@@ -478,9 +493,25 @@ describe('hearing routes', () => {
 					addStatusesToLinkedAppeals(appeal, appeal.appealStatus);
 
 					// @ts-ignore
+					databaseConnector.appeal.findUnique.mockResolvedValueOnce({
+						...appeal,
+						hearing: {
+							...hearing,
+							hearingStartTime: new Date('2999-01-01T12:00:00.000Z'),
+							hearingEndTime: null,
+							addressId: 1,
+							address: hearingAddress
+						}
+					});
 					databaseConnector.appeal.findUnique.mockResolvedValue({
 						...appeal,
-						hearing: { ...hearing, addressId: 1, address: hearingAddress }
+						hearing: {
+							...hearing,
+							hearingStartTime: new Date('2999-01-01T12:00:00.000Z'),
+							hearingEndTime: null,
+							addressId: null,
+							address: null
+						}
 					});
 					databaseConnector.hearing.update.mockResolvedValue({
 						...hearing,
@@ -498,7 +529,7 @@ describe('hearing routes', () => {
 
 					const response = await request
 						.patch(`/appeals/${appeal.id}/hearing/${hearing.id}`)
-						.send({ hearingStartTime: hearing.hearingStartTime, address: null })
+						.send({ hearingStartTime: new Date('2999-01-01T12:00:00.000Z'), address: null })
 						.set('azureAdUserId', azureAdUserId);
 
 					for (const appealId of idsOfLinkedGroup) {
@@ -507,7 +538,7 @@ describe('hearing routes', () => {
 								appealId: appealId
 							},
 							data: {
-								hearingStartTime: hearing.hearingStartTime,
+								hearingStartTime: '2999-01-01T12:00:00.000Z',
 								hearingEndTime: undefined,
 								address: {
 									disconnect: true
@@ -518,7 +549,11 @@ describe('hearing routes', () => {
 							}
 						});
 
-						expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledWith({
+						expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledWith({
+							data: {
+								valid: false,
+								isDeleted: true
+							},
 							where: {
 								appealId: appeal.id,
 								createdAt: {
@@ -528,7 +563,7 @@ describe('hearing routes', () => {
 						});
 					}
 
-					expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledTimes(
+					expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledTimes(
 						sizeOfLinkedGroup
 					);
 
