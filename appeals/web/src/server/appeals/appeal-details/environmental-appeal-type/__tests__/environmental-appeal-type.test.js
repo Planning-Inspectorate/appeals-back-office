@@ -72,7 +72,7 @@ describe('environmental appeal type change page', () => {
 	afterEach(teardown);
 
 	describe('GET /environmental-appeal-type/change', () => {
-		it('should render the page with all 10 options and pre-select current caseSubType', async () => {
+		it('should render the page with all 11 options and pre-select current caseSubType', async () => {
 			const response = await request.get(baseUrl);
 			expect(response.statusCode).toBe(200);
 
