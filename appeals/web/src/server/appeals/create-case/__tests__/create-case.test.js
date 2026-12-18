@@ -539,7 +539,7 @@ describe('create a case', () => {
 			expect(response.headers.location).toBe(`${baseUrl}/environmental-appeal-type`);
 		});
 
-		it('should render heading, caption, 10 radio options, Continue button, and Back link (Scenarios 2, 3, 5)', async () => {
+		it('should render heading, caption, 11 radio options, Continue button, and Back link', async () => {
 			await request.post(`${baseUrl}/select-case-type`).send({
 				caseType: APPEAL_CASE_TYPE.ENV
 			});
@@ -562,7 +562,7 @@ describe('create a case', () => {
 			const radioInputs = pageHtml.querySelectorAll(
 				'input[type="radio"][name="environmentalAppealType"]'
 			);
-			expect(radioInputs.length).toBe(10);
+			expect(radioInputs.length).toBe(11);
 
 			Object.entries(ENVIRONMENTAL_APPEAL_TYPES).forEach(([key, labelText]) => {
 				const radioInput = pageHtml.querySelector(`input[type="radio"][value="${key}"]`);

@@ -111,6 +111,7 @@ export const ENVIRONMENTAL_APPEAL_TYPES = Object.freeze({
 	[APPEAL_CASE_SUB_TYPE.ENVIRONMENTAL_PERMITTING]: 'Environmental permitting',
 	[APPEAL_CASE_SUB_TYPE.HAZARDOUS_SUBSTANCES]: 'Hazardous substances',
 	[APPEAL_CASE_SUB_TYPE.MARINE_LICENSING]: 'Marine licensing',
+	[APPEAL_CASE_SUB_TYPE.S_78_MINERALS]: 'S78 minerals',
 	[APPEAL_CASE_SUB_TYPE.SILAGE_AND_SLURRY]: 'Silage and slurry',
 	[APPEAL_CASE_SUB_TYPE.SSSI]: 'Sites of special scientific interest (SSSI)',
 	[APPEAL_CASE_SUB_TYPE.WASTE_CARRIERS]: 'Waste carriers',
