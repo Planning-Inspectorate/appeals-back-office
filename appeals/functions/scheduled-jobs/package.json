@@ -16,7 +16,7 @@
     "dotenv": "*",
     "got": "*",
     "joi": "*",
-    "mssql": "^12.2.0"
+    "mssql": "^12.8.4"
   },
   "devDependencies": {
     "cross-env": "*",
