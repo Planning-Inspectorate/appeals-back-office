@@ -829,6 +829,11 @@ export const getInquiryCheckDetails = async (request, response) => {
 								'proof-of-evidence-and-witnesses-due-date-year'
 							]
 						}),
+						finalCommentsDueDate: dayMonthYearHourMinuteToISOString({
+							day: session.setUpInquiry?.[appealId]['final-comments-due-date-day'],
+							month: session.setUpInquiry?.[appealId]['final-comments-due-date-month'],
+							year: session.setUpInquiry?.[appealId]['final-comments-due-date-year']
+						}),
 						caseManagementConferenceDueDate: dayMonthYearHourMinuteToISOString({
 							day: session.setUpInquiry?.[appealId]['case-management-conference-due-date-day'],
 							month: session.setUpInquiry?.[appealId]['case-management-conference-due-date-month'],
