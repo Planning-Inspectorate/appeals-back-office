@@ -1,6 +1,6 @@
 # API Back-end
 
-Once configured, the API will run locally over the `http://localhost:3000` endpoint.
+Once configured, the API will run locally over the `http://localhost:3008` endpoint.
 
 ## API Documentation
 
@@ -12,7 +12,7 @@ To generate up-to-date documentation, run:
 appeals/api> npm run gen-api-spec
 ```
 
-This will re-generate the `appeals/api/src/server/swagger-output.json` file. This spec is hosted by the api, and can be found at `http://localhost:3000/api-docs/`.
+This will re-generate the `appeals/api/src/server/swagger-output.json` file. This spec is hosted by the api, and can be found at `http://localhost:3008/api-docs/`.
 
 ## Running DB migrations
 
@@ -51,11 +51,11 @@ Or from the root folder:
 
 ```shell
 # DATABASE CONNECTION STRING
-DATABASE_URL="sqlserver://127.0.0.1:1433;database=pins_bo_appeals;user=sa;password=<YourStrong@Passw0rd>;trustServerCertificate=true"
+DATABASE_URL="sqlserver://127.0.0.1:1434;database=pins_bo_appeals;user=sa;password=<YourStrong@Passw0rd>;trustServerCertificate=true"
 
 # NODE
 NODE_ENV=development
-PORT=3000
+PORT=3008
 
 # USED WHEN CALLED BY AZURE FUNCTIONS
 BO_BLOB_CONTAINER=document-service-uploads
