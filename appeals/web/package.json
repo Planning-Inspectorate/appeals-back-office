@@ -40,7 +40,7 @@
     "@pins/platform": "^0.0.0",
     "@pins/redis": "^0.0.0",
     "accessible-autocomplete": "^3.0.1",
-    "applicationinsights": "^2.9.1",
+    "applicationinsights": "^3.17.1",
     "archiver": "^7.0.1",
     "body-parser": "2.4.0",
     "classnames": "^2.5.1",
