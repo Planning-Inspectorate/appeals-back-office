@@ -48,20 +48,19 @@ describe('appeal-timetable-updated-inquiry.content.md', () => {
 			'Due by 20 January 2025.',
 			'',
 			'## Statement of common ground',
-			'Due by 24 January 2025.',
-			'',
-			'## Proof of evidence and witnesses',
-			'Due by 26 January 2025.',
+			'Send to caseofficers@planninginspectorate.gov.uk by 24 January 2025.',
 			'',
 			'## Planning obligation',
 			'Due by 23 January 2025.',
 			'[Find out more about planning obligation](https://www.gov.uk/guidance/planning-appeals-procedural-guide-for-appeals-relating-to-applications-dated-on-or-after-1-april-2026#planning-obligations).',
 			'',
+			'## Proof of evidence and witnesses',
+			'Due by 26 January 2025.',
 			'',
 			'## Case management conference',
 			'Due by 27 January 2025.',
 			'',
-			'The Planning Inspectorate',
+			'Planning Inspectorate',
 			'caseofficers@planninginspectorate.gov.uk'
 		].join('\n');
 
@@ -120,13 +119,16 @@ describe('appeal-timetable-updated-inquiry.content.md', () => {
 			'## Interested party comments',
 			'Due by 20 January 2025.',
 			'',
+			'## Statement of common ground',
+			'We will let you know when you can submit your statement of common ground.',
+			'',
 			'## Proof of evidence and witnesses',
 			'Due by 26 January 2025.',
 			'',
 			'## Case management conference',
 			'Due by 27 January 2025.',
 			'',
-			'The Planning Inspectorate',
+			'Planning Inspectorate',
 			'caseofficers@planninginspectorate.gov.uk'
 		].join('\n');
 

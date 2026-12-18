@@ -13,23 +13,26 @@ Due by {{lpa_statement_due_date}}.
 ## Interested party comments
 Due by {{ip_comments_due_date}}.
 
-{% if statement_of_common_ground_due_date -%}
 ## Statement of common ground
-Due by {{statement_of_common_ground_due_date}}.
+{% if statement_of_common_ground_due_date -%}
+Send to {{team_email_address}} by {{statement_of_common_ground_due_date}}.
+{% else -%}
+We will let you know when you can submit your statement of common ground.
+{% endif %}
 
-{% endif -%}
-## Proof of evidence and witnesses
-Due by {{proof_of_evidence_and_witnesses_due_date}}.
-
-{% if planning_obligation_due_date -%}
+{%- if planning_obligation_due_date %}
 ## Planning obligation
 Due by {{planning_obligation_due_date}}.
 [Find out more about planning obligation]({{planning_obligation_url}}).
+{% endif %}
+## Proof of evidence and witnesses
+Due by {{proof_of_evidence_and_witnesses_due_date}}.
 
-
-{% endif -%}
 ## Case management conference
+{% if case_management_conference_due_date -%}
 Due by {{case_management_conference_due_date}}.
-
-The Planning Inspectorate
+{% else -%}
+We will contact you when we set up your case management conference.
+{% endif %}
+Planning Inspectorate
 {{team_email_address}}
