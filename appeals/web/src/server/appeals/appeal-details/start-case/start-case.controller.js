@@ -326,7 +326,7 @@ const redirectionTarget = (request) => {
 	if (sessionValues?.appealProcedure === APPEAL_CASE_PROCEDURE.INQUIRY) {
 		return addBackLinkQueryToUrl(
 			request,
-			`/appeals-service/appeal-details/${appealId}/inquiry/setup/date`
+			`/appeals-service/appeal-details/${appealId}/start-case/inquiry/date`
 		);
 	}
 

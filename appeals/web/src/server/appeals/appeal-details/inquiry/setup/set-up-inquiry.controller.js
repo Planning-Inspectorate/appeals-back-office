@@ -116,7 +116,7 @@ export const updateInquirySession = (request, response, next) => {
  * @param {Record<string, string>} sessionValues
  * @returns {{day: string, month: string, year: string, hour: string, minute: string}}
  */
-const sessionValuesToDateTime = (sessionValues) => {
+export const sessionValuesToDateTime = (sessionValues) => {
 	return {
 		day: sessionValues['inquiry-date-day'] || '',
 		month: sessionValues['inquiry-date-month'] || '',
