@@ -52,7 +52,11 @@ const rollBackAppealStatusTo = (appealId, targetStatus, fromStatus = targetStatu
 			throw new Error(`Appeal status ${fromStatus} not found for appeal ${appealId}`);
 		}
 
-		await tx.appealStatus.deleteMany({
+		await tx.appealStatus.updateMany({
+			data: {
+				valid: false,
+				isDeleted: true
+			},
 			where: {
 				appealId: baseStatus.appealId,
 				createdAt: {
@@ -97,7 +101,8 @@ const getAppealStatusCreatedDate = async (appealId, status) => {
 	const appealStatus = await databaseConnector.appealStatus.findFirst({
 		where: {
 			appealId: appealId,
-			status
+			status,
+			isDeleted: false
 		}
 	});
 

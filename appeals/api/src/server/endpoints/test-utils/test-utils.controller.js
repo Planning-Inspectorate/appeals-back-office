@@ -2,7 +2,7 @@ import { startAppeal } from '#endpoints/appeal-timetables/appeal-timetables.cont
 import { updateCompletedEvents } from '#endpoints/appeals/appeals.service.js';
 import { postInspectorDecision } from '#endpoints/decision/decision.controller.js';
 import { updateDocumentsAvCheckStatus } from '#endpoints/documents/documents.controller.js';
-import { postHearing } from '#endpoints/hearings/hearing.controller.js';
+import { postHearing } from '#endpoints/hearing/hearing.controller.js';
 import { linkAppeal } from '#endpoints/link-appeals/link-appeals.controller.js';
 import { updateLPAQuestionnaireById } from '#endpoints/lpa-questionnaires/lpa-questionnaires.controller.js';
 import {

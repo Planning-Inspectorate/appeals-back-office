@@ -40,7 +40,7 @@ describe('appeal status routes', () => {
 					const mockTx = {
 						appealStatus: {
 							findFirst: jest.fn().mockResolvedValue(mockAppealStatus),
-							deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+							updateMany: jest.fn().mockResolvedValue({ count: 1 }),
 							update: jest.fn().mockResolvedValue(mockAppealStatus)
 						},
 						appeal: {

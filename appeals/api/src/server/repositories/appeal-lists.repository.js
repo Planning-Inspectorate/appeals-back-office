@@ -38,7 +38,8 @@ const appealListSelect = {
 		select: {
 			status: true,
 			valid: true,
-			createdAt: true
+			createdAt: true,
+			isDeleted: true
 		}
 	},
 	appellantCase: {
@@ -458,7 +459,7 @@ const getUserAppeals = (userId, pageNumber, pageSize, status) => {
 				? [
 						{
 							appealStatus: {
-								some: { valid: true, status }
+								some: { valid: true, isDeleted: false, status }
 							}
 						}
 					]
@@ -467,6 +468,7 @@ const getUserAppeals = (userId, pageNumber, pageSize, status) => {
 				appealStatus: {
 					some: {
 						valid: true,
+						isDeleted: false,
 						status: {
 							notIn: [
 								APPEAL_CASE_STATUS.CLOSED,
@@ -567,6 +569,7 @@ const getAppealsStatusesInPersonalList = (userId) => {
 			appealStatus: {
 				some: {
 					valid: true,
+					isDeleted: false,
 					status: {
 						notIn: [APPEAL_CASE_STATUS.COMPLETE, APPEAL_CASE_STATUS.CLOSED]
 					}
@@ -589,7 +592,8 @@ const getAppealsStatusesInPersonalList = (userId) => {
 					status: true
 				},
 				where: {
-					valid: true
+					valid: true,
+					isDeleted: false
 				}
 			}
 		}

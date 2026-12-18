@@ -19,9 +19,13 @@ export const isCurrentStatus = (appeal, status) => {
 };
 
 /**
- * @param {{appealStatus?: { valid: AppealStatus['valid'], status: AppealStatus['status'] }[] }} appeal
+ * @param {{appealStatus?: { valid: AppealStatus['valid'], status: AppealStatus['status'], isDeleted: AppealStatus['isDeleted'] }[] }} appeal
  * @returns {string[]}
  */
 export const completedStateList = (appeal) => {
-	return appeal?.appealStatus?.filter((item) => !item?.valid).map((item) => item?.status) ?? [];
+	return (
+		appeal?.appealStatus
+			?.filter((item) => !item?.valid && !item?.isDeleted)
+			.map((item) => item?.status) ?? []
+	);
 };

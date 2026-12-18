@@ -34,14 +34,14 @@ describe('DELETE /:appealId/site-visits/:siteVisitId', () => {
 			azureAdUserId
 		});
 		// @ts-ignore
-		databaseConnector.appealStatus.deleteMany.mockResolvedValue();
+		databaseConnector.appealStatus.updateMany.mockResolvedValue();
 		// @ts-ignore
 		databaseConnector.appealStatus.update.mockResolvedValue();
 	});
 	afterEach(() => {
 		databaseConnector.user.upsert.mockReset();
 		databaseConnector.siteVisit.delete.mockReset();
-		databaseConnector.appealStatus.deleteMany.mockReset();
+		databaseConnector.appealStatus.updateMany.mockReset();
 		databaseConnector.appealStatus.update.mockReset();
 		jest.clearAllMocks();
 		jest.useRealTimers();
@@ -96,7 +96,10 @@ describe('DELETE /:appealId/site-visits/:siteVisitId', () => {
 			]);
 
 			// @ts-ignore
-			databaseConnector.appeal.findUnique.mockImplementation(mockAppealFindUnique(appeal));
+			databaseConnector.appeal.findUnique.mockImplementationOnce(mockAppealFindUnique(appeal));
+			databaseConnector.appeal.findUnique.mockImplementation(
+				mockAppealFindUnique({ ...appeal, siteVisit: null })
+			);
 
 			// mock appealStatus.findFirst to give the correct statuses in the right order (each linked child then the lead)
 			for (const childAppeal of appeal.childAppeals) {
@@ -144,11 +147,15 @@ describe('DELETE /:appealId/site-visits/:siteVisitId', () => {
 				}
 			});
 
-			expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledTimes(sizeOfLinkedGroup);
+			expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledTimes(sizeOfLinkedGroup);
 			expect(databaseConnector.appealStatus.update).toHaveBeenCalledTimes(sizeOfLinkedGroup);
 
 			for (const id of idsOfLinkedGroup) {
-				expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledWith({
+				expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledWith({
+					data: {
+						valid: false,
+						isDeleted: true
+					},
 					where: {
 						appealId: id,
 						createdAt: {
@@ -218,7 +225,7 @@ describe('DELETE /:appealId/site-visits/:siteVisitId', () => {
 				personalisation.enforcement_reference = appeal.appellantCase.enforcementReference;
 			}
 
-			expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledTimes(0);
+			expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledTimes(0);
 			expect(databaseConnector.appealStatus.update).toHaveBeenCalledTimes(0);
 
 			expect(mockNotifySend).toHaveBeenCalledTimes(1);
@@ -278,7 +285,7 @@ describe('DELETE /:appealId/site-visits/:siteVisitId', () => {
 				personalisation.enforcement_reference = appeal.appellantCase.enforcementReference;
 			}
 
-			expect(databaseConnector.appealStatus.deleteMany).toHaveBeenCalledTimes(0);
+			expect(databaseConnector.appealStatus.updateMany).toHaveBeenCalledTimes(0);
 			expect(databaseConnector.appealStatus.update).toHaveBeenCalledTimes(0);
 
 			expect(mockNotifySend).toHaveBeenCalledTimes(2);

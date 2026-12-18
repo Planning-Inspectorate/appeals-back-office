@@ -1354,7 +1354,8 @@ export const appealDetailsPageDisplaySelect = /** @type {Object} */ {
 		select: {
 			status: true,
 			valid: true,
-			createdAt: true
+			createdAt: true,
+			isDeleted: true
 		}
 	},
 	appealTimetable: {
