@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { JSDOM } from 'jsdom';
+import initShowMore from '../../show-more/show-more.js';
 import {
 	generateOnClick,
 	initRedactButtons,
 	isHTMLButtonElement,
-	isHTMLDivElement,
 	isHTMLTextAreaElement,
 	SELECTORS,
 	setAreaText
@@ -34,14 +34,6 @@ const setupJSDOMGlobals = () => {
 	global.MouseEvent = window.MouseEvent;
 	global.Node = window.Node;
 	global.Element = window.Element;
-
-	// JSDOM does not implement innerText (a rendered-text feature); delegate to textContent
-	Object.defineProperty(window.HTMLElement.prototype, 'innerText', {
-		configurable: true,
-		get() {
-			return this.textContent;
-		}
-	});
 
 	return () => {
 		Object.keys(originalGlobals).forEach((key) => {
@@ -226,48 +218,6 @@ describe('Type Guards', () => {
 			expect(isHTMLButtonElement(num)).toBe(false);
 		});
 	});
-	describe('isHTMLDivElement', () => {
-		it('should return true when passed an actual HTMLDivElement', () => {
-			const element = document.createElement('div');
-			expect(isHTMLDivElement(element)).toBe(true);
-		});
-
-		it('should return false when passed an HTMLTextAreaElement', () => {
-			const element = document.createElement('textarea');
-			expect(isHTMLDivElement(element)).toBe(false);
-		});
-
-		it('should return false when passed an HTMLButtonElement', () => {
-			const element = document.createElement('button');
-			expect(isHTMLDivElement(element)).toBe(false);
-		});
-
-		it('should return false when passed a generic HTMLSpanElement', () => {
-			const element = document.createElement('span');
-			expect(isHTMLDivElement(element)).toBe(false);
-		});
-		it('should return false when passed null', () => {
-			expect(isHTMLDivElement(null)).toBe(false);
-		});
-		it('should return false when passed undefined', () => {
-			expect(isHTMLDivElement(undefined)).toBe(false);
-		});
-
-		it('should return false when passed a plain object', () => {
-			const plainObject = {};
-			expect(isHTMLDivElement(plainObject)).toBe(false);
-		});
-
-		it('should return false when passed a string', () => {
-			const str = '<div></div>';
-			expect(isHTMLDivElement(str)).toBe(false);
-		});
-
-		it('should return false when passed a number', () => {
-			const num = 100;
-			expect(isHTMLDivElement(num)).toBe(false);
-		});
-	});
 });
 
 describe('initRedactButtons (Integration Tests)', () => {
@@ -290,7 +240,6 @@ describe('initRedactButtons (Integration Tests)', () => {
 		addRevert = true,
 		addTextarea = true,
 		addSavedTextarea = true,
-		originalType = 'div',
 		redactType = 'button',
 		undoType = 'button',
 		revertType = 'button',
@@ -299,7 +248,7 @@ describe('initRedactButtons (Integration Tests)', () => {
 		textareaText = 'Initial Textarea Content',
 		savedTextAreaText = 'Saved Textarea Content'
 	} = {}) => {
-		const originalId = SELECTORS.ORIGINAL_COMMENT_IDENTIFIER.substring(1);
+		const originalId = SELECTORS.ORIGINAL_TEXT.substring(1);
 		const redactId = SELECTORS.REDACT_BUTTON_IDENTIFIER.substring(1);
 		const undoId = SELECTORS.UNDO_BUTTON_IDENTIFIER.substring(1);
 		const revertId = SELECTORS.REVERT_BUTTON.substring(1);
@@ -307,13 +256,12 @@ describe('initRedactButtons (Integration Tests)', () => {
 		const savedTextareaId = SELECTORS.SAVED_TEXTAREA.substring(1);
 		// Uses global document now available from beforeAll
 		document.body.innerHTML = `
-			${addOriginal ? `<${originalType} id="${originalId}">${originalText}</${originalType}>` : ''}
+			${addOriginal ? `<p hidden id="${originalId}">${originalText}</p>` : ''}
 			${addRedact ? `<${redactType} id="${redactId}">Redact</${redactType}>` : ''}
 			${addUndo ? `<${undoType} id="${undoId}">Undo</${undoType}>` : ''}
 			${addRevert ? `<${revertType} id="${revertId}">Revert</${revertType}>` : ''}
 			${addTextarea ? `<${textareaType} id="${textareaId}">${textareaText}</${textareaType}>` : ''}
-			${addSavedTextarea ? `<div id="${savedTextareaId}">${savedTextAreaText}</div>` : ''}
-			}
+			${addSavedTextarea ? `<p hidden id="${savedTextareaId}">${savedTextAreaText}</p>` : ''}
 		`;
 	};
 	beforeEach(() => {
@@ -467,6 +415,55 @@ describe('initRedactButtons (Integration Tests)', () => {
 		initRedactButtons();
 		const redactButton = document.querySelector(SELECTORS.REDACT_BUTTON_IDENTIFIER);
 		expect(redactButton.onclick).toBeNull();
+	});
+
+	it('should not attach handlers if the original text is missing', () => {
+		setupTestDOM({ addOriginal: false });
+		initRedactButtons();
+		const revertButton = document.querySelector(SELECTORS.REVERT_BUTTON);
+		expect(revertButton.onclick).toBeNull();
+	});
+
+	it('should revert to the full original text when the displayed original is truncated by show more', async () => {
+		const paragraphs = [
+			'First paragraph of a long comment. '.repeat(6).trim(),
+			'Second paragraph, which sits beyond the show more cut-off. '.repeat(4).trim(),
+			'Final line.'
+		];
+		const originalText = paragraphs.join('\n');
+		const originalHtml = paragraphs.join('<br>');
+
+		document.body.innerHTML = `
+			<div id="original-comment" class="govuk-inset-text">
+				<div class="pins-show-more" data-label="Read more" data-mode="html">${originalHtml}</div>
+			</div>
+			<button id="revert-button">Revert to original comment</button>
+			<textarea id="redact-textarea">${originalText}</textarea>
+			<button id="redact-button">Redact selected text</button>
+			<button id="undo-button">Undo changes</button>
+			<p hidden id="saved-textarea">${originalText}</p>
+			<p hidden id="original-text">${originalText}</p>
+		`;
+
+		initShowMore();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		initRedactButtons();
+
+		// show more has truncated the displayed original and added its toggle
+		const originalComment = document.querySelector('#original-comment');
+		expect(originalComment.querySelector('.pins-show-more__toggle')).not.toBeNull();
+		expect(originalComment.textContent).toContain('Read more');
+
+		const textarea = document.querySelector(SELECTORS.TEXTAREA_IDENTIFIER);
+		textarea.selectionStart = 6;
+		textarea.selectionEnd = 15;
+		document.querySelector(SELECTORS.REDACT_BUTTON_IDENTIFIER).onclick(mockEvent);
+		expect(textarea.value).not.toBe(originalText);
+
+		document.querySelector(SELECTORS.REVERT_BUTTON).onclick(mockEvent);
+
+		expect(textarea.value).toBe(originalText);
+		expect(textarea.value).not.toContain('Read more');
 	});
 
 	it('should not attach handlers if an element is the wrong type', () => {
