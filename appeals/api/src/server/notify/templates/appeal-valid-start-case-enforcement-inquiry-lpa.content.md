@@ -6,9 +6,6 @@ We will decide the appeal by an inquiry. You can tell us if you think a differen
 
 {% include 'parts/appeal-details.md' %}
 Start date: {{start_date}}
-{% if inspector_name -%}
-Inspector: {{inspector_name}}
-{% endif %}
 
 {% if other_appeals_grounds_group.length -%}
 # Grounds of appeal
@@ -91,6 +88,9 @@ Expected days: {{inquiry_expected_days}}
 {% endif -%}
 {% if inquiry_address -%}
 Venue address: {{inquiry_address}}
+{% endif -%}
+{% if inspector_name -%}
+Inspector: {{inspector_name}}
 {% endif %}
 The details of the inquiry are subject to change. We will contact you if we make any changes to the inquiry.
 
