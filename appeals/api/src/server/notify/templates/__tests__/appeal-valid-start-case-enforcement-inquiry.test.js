@@ -48,7 +48,6 @@ describe.each([['appellant', 'Statements']])(
 							'Address: 10 Test Street',
 							'Enforcement notice reference: ENF/123',
 							'',
-							'',
 							'# Grounds of appeal',
 							'',
 							'The appeal will continue on the following grounds:',
