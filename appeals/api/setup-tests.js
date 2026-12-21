@@ -246,6 +246,7 @@ const mockAppealGroundUpsert = jest.fn().mockResolvedValue({});
 const mockAppealGroundCreateMany = jest.fn().mockResolvedValue({});
 const mockAppealGroundDelete = jest.fn().mockResolvedValue({});
 const mockEnforcementNoticeAppealOutcomeUpsert = jest.fn().mockResolvedValue({});
+const mockEnforcementNoticeAppealOutcomeDeleteMany = jest.fn().mockResolvedValue({});
 
 const mockNotifySend = jest.fn().mockImplementation(async (params) => {
 	const { doNotMockNotifySend = false, ...options } = params || {};
@@ -852,7 +853,8 @@ class MockPrismaClient {
 
 	get enforcementNoticeAppealOutcome() {
 		return {
-			upsert: mockEnforcementNoticeAppealOutcomeUpsert
+			upsert: mockEnforcementNoticeAppealOutcomeUpsert,
+			deleteMany: mockEnforcementNoticeAppealOutcomeDeleteMany
 		};
 	}
 
