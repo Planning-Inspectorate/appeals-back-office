@@ -100,7 +100,7 @@ describe.each([
 						'',
 						'# What happens next',
 						'',
-						'You need to [submit your statement](https://example.com) by 15 January 2025. If you have one.',
+						'You need to [submit your statement](https://example.com/appeals/123456) by 15 January 2025, If you have one.',
 						'',
 						'We will send you an email when you can view information from other parties in the appeals service.',
 						'',
@@ -110,8 +110,8 @@ describe.each([
 						'',
 						'You may have to pay costs if you:',
 						'',
-						'- behave unreasonably during the appeal',
-						'- withdraw your enforcement notice without good reason',
+						'- behave unreasonably during your own appeal',
+						'- withdraw your appeal without good reason',
 						'- submit late evidence',
 						'',
 						'[Find out more about appeal costs](https://www.gov.uk/claim-planning-appeal-costs).',
@@ -246,7 +246,7 @@ describe.each([
 		expect(content).toContain('Expected days: 3\nVenue address: Town Hall');
 		if (recipient === 'appellant') {
 			expect(content).toContain(
-				'[submit your statement](https://example.com) by 15 January 2025. If you have one.'
+				'[submit your statement](https://example.com/appeals/123456) by 15 January 2025, If you have one.'
 			);
 			expect(content).not.toContain('Email team@example.com to confirm the venue address');
 		} else {

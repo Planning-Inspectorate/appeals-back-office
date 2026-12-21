@@ -8,9 +8,7 @@ Your appeal procedure is an inquiry.
 
 {% include 'parts/appeal-details.md' %}
 
-{% if inspector_name -%}
-Inspector: {{inspector_name}}
-{% endif %}
+
 {% if other_appeals_grounds_group.length -%}
 # Grounds of appeal
 
@@ -71,7 +69,7 @@ We will let you know when you can submit your statement of common ground.
 
 Send to {{team_email_address}} by {{planning_obligation_deadline}}.
 
-[Find out more about planning obligations](https://www.gov.uk/government/publications/planning-appeals-procedural-guide/procedural-guide-planning-appeals-england#planning-obligations).
+[Find out more about planning obligations](https://www.gov.uk/government/publications/enforcement-appeals-procedural-guide/procedural-guide-enforcement-notice-appeals-england#planning-obligations).
 
 {% endif -%}
 
@@ -110,7 +108,7 @@ Your witnesses should be available for the duration of the inquiry.
 
 # What happens next
 
-You need to [submit your statement]({{front_office_url}}) by {{lpa_statement_deadline}}. If you have one.
+You need to [submit your statement]({{front_office_url}}/appeals/{{appeal_reference_number}}) by {{lpa_statement_deadline}}, If you have one.
 
 We will send you an email when you can view information from other parties in the appeals service.
 
@@ -120,8 +118,8 @@ We will send you an email when you can view information from other parties in th
 
 You may have to pay costs if you:
 
-- behave unreasonably during the appeal
-- withdraw your enforcement notice without good reason
+- behave unreasonably during your own appeal
+- withdraw your appeal without good reason
 - submit late evidence
 
 [Find out more about appeal costs](https://www.gov.uk/claim-planning-appeal-costs).
