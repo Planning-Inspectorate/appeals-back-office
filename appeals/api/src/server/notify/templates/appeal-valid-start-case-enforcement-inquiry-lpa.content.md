@@ -2,14 +2,14 @@
 
 You have a new {{appeal_type | lower}} appeal against {{enforcement_reference}}.
 
-We will decide the appeal by inquiry. You can tell us if you think a different procedure is more appropriate in the questionnaire.
+We will decide the appeal by an inquiry. You can tell us if you think a different procedure is more appropriate in the questionnaire.
 
 {% include 'parts/appeal-details.md' %}
 Start date: {{start_date}}
-
 {% if inspector_name -%}
 Inspector: {{inspector_name}}
 {% endif %}
+
 {% if other_appeals_grounds_group.length -%}
 # Grounds of appeal
 
@@ -50,7 +50,7 @@ The timetable is the same for the following linked appeals:
 
 Due by {{questionnaire_due_date}}.
 
-## Statements from the local planning authority and any Rule 6 groups
+## Statements
 
 Due by {{lpa_statement_deadline}}.
 
@@ -99,9 +99,9 @@ Your witnesses should be available for the duration of the inquiry.
 # What happens next
 
 {% if not inquiry_address -%}
-1. [Submit your questionnaire and other documents]({{front_office_url}}/manage-appeals/{{appeal_reference_number}}), including your appeal notification letter and a list of those notified by {{questionnaire_due_date}}.
+[Submit your questionnaire and other documents]({{front_office_url}}/manage-appeals/{{appeal_reference_number}}), including your appeal notification letter and a list of those notified by {{questionnaire_due_date}}.
 
-2. Email {{team_email_address}} to confirm the venue address for the inquiry.
+Email {{team_email_address}} to confirm the venue address for the inquiry.
 {% else -%}
 [Submit your questionnaire and other documents]({{front_office_url}}/manage-appeals/{{appeal_reference_number}}), including your appeal notification letter and a list of those notified by {{questionnaire_due_date}}.
 {% endif %}
