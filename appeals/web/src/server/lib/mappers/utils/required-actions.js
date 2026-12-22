@@ -80,6 +80,12 @@ export function getRequiredActionsForAppeal(appealDetails, view) {
 			}
 			actions.push('issueDecision');
 		}
+		if (appealDetails.costsDecision?.awaitingAppellantCostsDecision) {
+			actions.push('issueAppellantCostsDecision');
+		}
+		if (appealDetails.costsDecision?.awaitingLpaCostsDecision) {
+			actions.push('issueLpaCostsDecision');
+		}
 		return actions;
 	}
 

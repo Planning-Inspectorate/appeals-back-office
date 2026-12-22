@@ -1165,5 +1165,78 @@ describe('generic appeal details', () => {
 			expect(costsTable.innerHTML).toContain('Appellant application');
 			expect(costsTable.innerHTML).toContain('LPA application');
 		});
+
+		it('should display issue costs decision banners on a completed generic appeal awaiting costs decisions', async () => {
+			const completedWithAwaitingCosts = {
+				...costsDataWithFolders,
+				appealStatus: APPEAL_CASE_STATUS.COMPLETE,
+				decision: {
+					...genericAppealData.decision,
+					outcome: 'allowed',
+					letterDate: '2026-10-10T00:00:00.000Z'
+				},
+				costsDecision: {
+					awaitingAppellantCostsDecision: true,
+					awaitingLpaCostsDecision: true
+				}
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/')
+				.get('/appeals/999/page-details')
+				.reply(200, completedWithAwaitingCosts)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999')
+				.query(true)
+				.reply(200, completedWithAwaitingCosts)
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			expect(
+				html.querySelector('a[data-cy="issue-appellant-costs-decision"]')?.textContent.trim()
+			).toBe('Issue appellant costs decision');
+			expect(html.querySelector('a[data-cy="issue-lpa-costs-decision"]')?.textContent.trim()).toBe(
+				'Issue LPA costs decision'
+			);
+		});
+
+		it('should display issue costs decision banners on a generic appeal before decision is issued', async () => {
+			const readyToStartWithAwaitingCosts = {
+				...costsDataWithFolders,
+				appealStatus: APPEAL_CASE_STATUS.READY_TO_START,
+				costsDecision: {
+					awaitingAppellantCostsDecision: true,
+					awaitingLpaCostsDecision: false
+				}
+			};
+
+			nock.cleanAll();
+			installMockApi();
+			nock('http://test/')
+				.get('/appeals/999/page-details')
+				.reply(200, readyToStartWithAwaitingCosts)
+				.persist();
+			nock('http://test/')
+				.get('/appeals/999')
+				.query(true)
+				.reply(200, readyToStartWithAwaitingCosts)
+				.persist();
+			nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+
+			const response = await request.get('/appeals-service/appeal-details/999');
+			expect(response.statusCode).toBe(200);
+
+			const html = parseHtml(response.text);
+			expect(
+				html.querySelector('a[data-cy="issue-appellant-costs-decision"]')?.textContent.trim()
+			).toBe('Issue appellant costs decision');
+			expect(html.querySelector('a[data-cy="issue-lpa-costs-decision"]')).toBeNull();
+		});
 	});
 });

@@ -2288,5 +2288,101 @@ describe('required actions', () => {
 				)
 			).toEqual([]);
 		});
+
+		it.each([
+			APPEAL_CASE_STATUS.COMPLETE,
+			APPEAL_CASE_STATUS.WITHDRAWN,
+			APPEAL_CASE_STATUS.INVALID,
+			APPEAL_CASE_STATUS.CLOSED
+		])(
+			'should return awaiting costs actions in terminal status (%s) when costs decisions are awaiting',
+			(status) => {
+				expect(
+					getRequiredActionsForAppeal(
+						{
+							...genericAppeal,
+							appealStatus: status,
+							decision: { ...genericAppeal.decision, outcome: 'allowed' },
+							costsDecision: {
+								awaitingAppellantCostsDecision: true,
+								awaitingLpaCostsDecision: true
+							}
+						},
+						'detail'
+					)
+				).toEqual(['issueAppellantCostsDecision', 'issueLpaCostsDecision']);
+			}
+		);
+
+		it('should return only issueAppellantCostsDecision when only appellant costs decision is awaiting', () => {
+			expect(
+				getRequiredActionsForAppeal(
+					{
+						...genericAppeal,
+						appealStatus: APPEAL_CASE_STATUS.COMPLETE,
+						decision: { ...genericAppeal.decision, outcome: 'allowed' },
+						costsDecision: {
+							awaitingAppellantCostsDecision: true,
+							awaitingLpaCostsDecision: false
+						}
+					},
+					'detail'
+				)
+			).toEqual(['issueAppellantCostsDecision']);
+		});
+
+		it('should return only issueLpaCostsDecision when only LPA costs decision is awaiting', () => {
+			expect(
+				getRequiredActionsForAppeal(
+					{
+						...genericAppeal,
+						appealStatus: APPEAL_CASE_STATUS.COMPLETE,
+						decision: { ...genericAppeal.decision, outcome: 'allowed' },
+						costsDecision: {
+							awaitingAppellantCostsDecision: false,
+							awaitingLpaCostsDecision: true
+						}
+					},
+					'detail'
+				)
+			).toEqual(['issueLpaCostsDecision']);
+		});
+
+		it('should include awaiting costs actions alongside startAppeal and issueDecision when status is READY_TO_START', () => {
+			expect(
+				getRequiredActionsForAppeal(
+					{
+						...genericAppeal,
+						appealStatus: APPEAL_CASE_STATUS.READY_TO_START,
+						costsDecision: {
+							awaitingAppellantCostsDecision: true,
+							awaitingLpaCostsDecision: true
+						}
+					},
+					'detail'
+				)
+			).toEqual([
+				'startAppeal',
+				'issueDecision',
+				'issueAppellantCostsDecision',
+				'issueLpaCostsDecision'
+			]);
+		});
+
+		it('should include awaiting costs actions alongside issueDecision when status is LPA_QUESTIONNAIRE', () => {
+			expect(
+				getRequiredActionsForAppeal(
+					{
+						...genericAppeal,
+						appealStatus: APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE,
+						costsDecision: {
+							awaitingAppellantCostsDecision: true,
+							awaitingLpaCostsDecision: false
+						}
+					},
+					'detail'
+				)
+			).toEqual(['issueDecision', 'issueAppellantCostsDecision']);
+		});
 	});
 });

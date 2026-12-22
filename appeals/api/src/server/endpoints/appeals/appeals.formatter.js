@@ -91,6 +91,7 @@ const formatPersonalListItem = async ({
 	const appealStatus = appeal.currentStatus;
 	const appealIsCompleteOrWithdrawn =
 		appealStatus === APPEAL_CASE_STATUS.COMPLETE || appealStatus === APPEAL_CASE_STATUS.WITHDRAWN;
+	const isGeneric = isGenericAppealType(appealType?.key);
 
 	return {
 		appealId,
@@ -109,7 +110,8 @@ const formatPersonalListItem = async ({
 		isHearingSetup: !!hearing,
 		hasHearingAddress: !!hearing?.addressId,
 		awaitingLinkedAppeal,
-		costsDecision: appealIsCompleteOrWithdrawn ? await formatCostsDecision(appeal) : null,
+		costsDecision:
+			appealIsCompleteOrWithdrawn || isGeneric ? await formatCostsDecision(appeal) : null,
 		numberOfResidencesNetChange: appellantCase?.numberOfResidencesNetChange ?? null,
 		isInquirySetup: !!inquiry,
 		hasInquiryAddress: !!inquiry?.addressId,

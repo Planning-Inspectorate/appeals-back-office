@@ -1534,7 +1534,7 @@ describe('costs', () => {
 				nock.cleanAll();
 				nock('http://test/')
 					.get('/appeals/1')
-					.query(true)
+					.query({ include: 'appellantCase,address,appealType' })
 					.reply(200, {
 						...appealData,
 						appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
@@ -1811,7 +1811,7 @@ describe('costs', () => {
 				nock.cleanAll();
 				nock('http://test/')
 					.get('/appeals/1')
-					.query(true)
+					.query({ include: 'appellantCase,address,appealType' })
 					.reply(200, {
 						...appealData,
 						appealType: APPEAL_TYPE.TREE_PRESERVATION_ORDER
