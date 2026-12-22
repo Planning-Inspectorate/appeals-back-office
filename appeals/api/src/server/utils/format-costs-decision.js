@@ -1,4 +1,5 @@
 import { getCostDocumentCounts } from '#endpoints/documents/documents.service.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 
 /** @typedef {import('@pins/appeals.api').Schema.Appeal} Appeal */
@@ -7,7 +8,7 @@ import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
 /** @typedef {import('#db-client/models.ts').AppealStatusModel } AppealStatusModel */
 
 /**
- * @param {{id: AppealModel['id'], currentStatus: string }} appeal
+ * @param {{id: AppealModel['id'], currentStatus: string, appealType?: { key?: string | null } | null }} appeal
  * @returns {Promise<CostsDecision>}
  * */
 export const formatCostsDecision = async (appeal) => {
@@ -20,6 +21,7 @@ export const formatCostsDecision = async (appeal) => {
 	const appealIsCompleteOrWithdrawn =
 		appeal.currentStatus === APPEAL_CASE_STATUS.COMPLETE ||
 		appeal.currentStatus === APPEAL_CASE_STATUS.WITHDRAWN;
+	const isGeneric = isGenericAppealType(appeal.appealType?.key);
 
 	const {
 		// @ts-ignore
@@ -34,7 +36,7 @@ export const formatCostsDecision = async (appeal) => {
 		lpaCostsWithdrawal = 0,
 		// @ts-ignore
 		lpaCostsDecisionLetter = 0
-	} = (appealIsCompleteOrWithdrawn && costsDecision) || {};
+	} = ((appealIsCompleteOrWithdrawn || isGeneric) && costsDecision) || {};
 
 	const awaitingAppellantCostsDecision =
 		appellantCostsDecisionLetter === 0 && appellantCostsApplication > appellantCostsWithdrawal;

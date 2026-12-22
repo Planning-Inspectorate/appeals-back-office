@@ -125,7 +125,7 @@ router.use(
 );
 router.use(
 	'/:appealId/costs',
-	validateAppealWithInclude(['appellantCase', 'address']),
+	validateAppealWithInclude(['appellantCase', 'address', 'appealType']),
 	assertUserHasPermission(permissionNames.viewCaseDetails, permissionNames.viewAssignedCaseDetails),
 	costsRouter
 );
