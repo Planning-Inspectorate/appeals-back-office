@@ -40,7 +40,8 @@ const personalListSelect = {
 				select: {
 					status: true,
 					valid: true,
-					createdAt: true
+					createdAt: true,
+					isDeleted: true
 				}
 			},
 			appellantCase: {

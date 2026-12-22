@@ -52,6 +52,7 @@ describe('appeal-status.repository', () => {
 				where: { appealId, status: 'lpa_questionnaire' }
 			});
 			expect(mockTx.appealStatus.deleteMany).not.toHaveBeenCalled();
+			expect(mockTx.appealStatus.updateMany).not.toHaveBeenCalled();
 			expect(mockTx.appeal.update).not.toHaveBeenCalled();
 		});
 
@@ -60,7 +61,7 @@ describe('appeal-status.repository', () => {
 			const fromStatus = 'lpa_questionnaire';
 
 			mockTx.appealStatus.findFirst.mockResolvedValue(baseStatusRecord);
-			mockTx.appealStatus.deleteMany.mockResolvedValue({ count: 2 });
+			mockTx.appealStatus.updateMany.mockResolvedValue({ count: 2 });
 			mockTx.appeal.update.mockResolvedValue({ id: appealId, currentStatus: targetStatus });
 			mockTx.appealStatus.update.mockResolvedValue({
 				...baseStatusRecord,
@@ -77,7 +78,11 @@ describe('appeal-status.repository', () => {
 				where: { appealId, status: fromStatus }
 			});
 
-			expect(mockTx.appealStatus.deleteMany).toHaveBeenCalledWith({
+			expect(mockTx.appealStatus.updateMany).toHaveBeenCalledWith({
+				data: {
+					valid: false,
+					isDeleted: true
+				},
 				where: {
 					appealId: baseStatusRecord.appealId,
 					createdAt: {
@@ -108,7 +113,7 @@ describe('appeal-status.repository', () => {
 			const fromStatus = 'lpa_questionnaire';
 
 			mockTx.appealStatus.findFirst.mockResolvedValue(baseStatusRecord);
-			mockTx.appealStatus.deleteMany.mockResolvedValue({ count: 2 });
+			mockTx.appealStatus.updateMany.mockResolvedValue({ count: 2 });
 			mockTx.appeal.update.mockResolvedValue({ id: appealId, currentStatus: targetStatus });
 			mockTx.appealStatus.create.mockResolvedValue({
 				id: 2,
@@ -128,7 +133,11 @@ describe('appeal-status.repository', () => {
 				where: { appealId, status: fromStatus }
 			});
 
-			expect(mockTx.appealStatus.deleteMany).toHaveBeenCalledWith({
+			expect(mockTx.appealStatus.updateMany).toHaveBeenCalledWith({
+				data: {
+					valid: false,
+					isDeleted: true
+				},
 				where: {
 					appealId: baseStatusRecord.appealId,
 					createdAt: {
@@ -174,7 +183,7 @@ describe('appeal-status.repository', () => {
 				...baseStatusRecord,
 				status: targetStatus
 			});
-			mockTx.appealStatus.deleteMany.mockResolvedValue({ count: 1 });
+			mockTx.appealStatus.updateMany.mockResolvedValue({ count: 1 });
 			mockTx.appeal.update.mockResolvedValue({ id: appealId, currentStatus: targetStatus });
 			mockTx.appealStatus.update.mockResolvedValue({
 				...baseStatusRecord,

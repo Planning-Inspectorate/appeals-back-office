@@ -1200,7 +1200,8 @@ export const serviceUser = {
 export const appealStatus = {
 	status: APPEAL_CASE_STATUS.ASSIGN_CASE_OFFICER,
 	valid: true,
-	createdAt: new Date('2050-01-01T00:00:00.000Z')
+	createdAt: new Date('2050-01-01T00:00:00.000Z'),
+	isDeleted: false
 };
 
 export const caseTeams = [

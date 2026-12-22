@@ -15,6 +15,7 @@ datasource db {
 model Appeal {
   id                             Int                             @id @default(autoincrement())
   reference                      String                          @unique
+  currentVersion                 Int                             @default(1)
   submissionId                   String?
   appealTimetable                AppealTimetable?
   appealStatus                   AppealStatus[]
@@ -180,6 +181,7 @@ model AppealStatus {
   valid               Boolean  @default(true)
   appeal              Appeal   @relation(fields: [appealId], references: [id])
   appealId            Int
+  isDeleted           Boolean  @default(false)
   subStateMachineName String?
   compoundStateName   String?
 
