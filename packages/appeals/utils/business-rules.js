@@ -1,4 +1,7 @@
-import { isAnyEnforcementAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import {
+	isAnyEnforcementAppealType,
+	isGenericAppealType
+} from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	APPEAL_CASE_PROCEDURE,
 	APPEAL_CASE_STATUS,
@@ -25,6 +28,7 @@ import { normaliseProcedureType } from './procedure-type.js';
  */
 export const displayFinalComments = (appealType, procedureType) =>
 	isLdcOrDiscontinuanceOrEnforcementAppealType(appealType) ||
+	isGenericAppealType(appealType) ||
 	(procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.HEARING &&
 		procedureType?.toLowerCase() !== APPEAL_CASE_PROCEDURE.INQUIRY &&
 		procedureType !== APPEAL_CASE_PROCEDURE.WRITTEN_PART_1 &&

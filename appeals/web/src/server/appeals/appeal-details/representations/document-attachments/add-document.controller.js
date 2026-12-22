@@ -16,6 +16,7 @@ import { preserveQueryString } from '#lib/url-utilities.js';
 import config from '@pins/appeals.web/environment/config.js';
 import {
 	APPEAL_REPRESENTATION_TYPE,
+	ODW_SYSTEM_ID,
 	REPRESENTATION_ADDED_AS_DOCUMENT
 } from '@pins/appeals/constants/common.js';
 import { REP_ATTACHMENT_DOCTYPE } from '@pins/appeals/constants/documents.js';
@@ -55,7 +56,9 @@ export const renderDocumentUpload = async (request, response) => {
 				})
 			: query.backUrl
 				? constructUrl(String(query.backUrl), currentAppeal.appealId)
-				: representationBaseUrl;
+				: response.locals.isGenericIpCommentFolder
+					? `${representationBaseUrl}/manage-documents`
+					: representationBaseUrl;
 
 	if (session.createNewRepresentation && !backButtonUrl.includes('check-your-answers')) {
 		const appealDetailsUrlPattern = /^(\/appeals-service\/appeal-details\/[^/]+).*$/;
@@ -195,8 +198,11 @@ export const postCheckYourAnswers = async (request, response) => {
 	} = request;
 	const { appealId } = currentAppeal;
 
-	const representationType =
-		currentRepresentation?.representationType ?? getRepresentationType(request.baseUrl);
+	const isGenericIpComments = response.locals.isGenericIpCommentFolder;
+	const representationType = isGenericIpComments
+		? APPEAL_REPRESENTATION_TYPE.COMMENT
+		: (currentRepresentation?.representationType ?? getRepresentationType(request.baseUrl));
+
 	const id = currentRepresentation?.id;
 
 	if (
@@ -258,7 +264,7 @@ export const postCheckYourAnswers = async (request, response) => {
 		const representedId = rule6Party?.serviceUserId;
 
 		// path for manually added reps, where rep added as a doc
-		if (session.createNewRepresentation) {
+		if (session.createNewRepresentation || isGenericIpComments) {
 			//@ts-ignore
 			const documentGuids = uploadFiles.map((document) => document.GUID);
 			const firstDocument = uploadFiles[0];
@@ -274,6 +280,9 @@ export const postCheckYourAnswers = async (request, response) => {
 				firstDocument.receivedDate,
 				representedId
 			);
+			if (isGenericIpComments) {
+				payload.source = ODW_SYSTEM_ID;
+			}
 
 			await postRepresentation(apiClient, appealId, payload, representationType);
 		} else {
@@ -305,7 +314,9 @@ export const postCheckYourAnswers = async (request, response) => {
 
 	switch (representationType) {
 		case APPEAL_REPRESENTATION_TYPE.COMMENT:
-			nextPageUrl = `${nextPageUrl}/review`;
+			nextPageUrl = isGenericIpComments
+				? `${nextPageUrl}/manage-documents/${folderId}`
+				: `${nextPageUrl}/review`;
 			bannerDefinitionKey = 'interestedPartyCommentsDocumentAddedSuccess';
 			break;
 		case APPEAL_REPRESENTATION_TYPE.LPA_STATEMENT:

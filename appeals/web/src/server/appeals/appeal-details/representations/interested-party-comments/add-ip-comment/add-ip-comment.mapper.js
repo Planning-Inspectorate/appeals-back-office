@@ -20,7 +20,7 @@ import { APPEAL_REDACTED_STATUS } from '@planning-inspectorate/data-model';
 import { capitalize } from 'lodash-es';
 import { DOCUMENT_STAGE, DOCUMENT_TYPE } from '../../document-attachments/attachments-service.js';
 
-/** @typedef {import("../../../appeal-details.types.js").WebAppeal} Appeal */
+/** @typedef {import('../../../appeal-details.types.js').WebAppeal} Appeal */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').interestedPartyComment} IpComment */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').Representation} Representation */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').RepresentationRequest} RepresentationRequest */
@@ -188,10 +188,16 @@ export const uploadPage = (appealDetails, errors, backButtonUrl, folderId, fileU
 /**
  * @param {{ firstName: string, lastName: string, addressProvided: string, emailAddress: string, addressLine1: string, addressLine2: string, town: string, county: string, postCode: string }} values
  * @param {{ files: [{ GUID: string, receivedDate: string, redactionStatus: number }] }} fileUpload
- * @param {import("#appeals/appeal-documents/appeal-documents.mapper.js").RedactionStatus[]} redactionStatuses
+ * @param {import('#appeals/appeal-documents/appeal-documents.mapper.js').RedactionStatus[]} redactionStatuses
+ * @param {boolean} [isGenericAppeal]
  * @returns {RepresentationRequest}
  */
-export const mapSessionToRepresentationRequest = (values, fileUpload, redactionStatuses) => {
+export const mapSessionToRepresentationRequest = (
+	values,
+	fileUpload,
+	redactionStatuses,
+	isGenericAppeal = false
+) => {
 	// Representations have a dateCreated and redaction status
 	// These are pulled from the document when manually adding reps
 	// if there are multiple files we use the redaction status and date on the first document
@@ -202,18 +208,20 @@ export const mapSessionToRepresentationRequest = (values, fileUpload, redactionS
 		APPEAL_REDACTED_STATUS.NO_REDACTION_REQUIRED;
 
 	return {
-		ipDetails: {
-			firstName: values.firstName,
-			lastName: values.lastName,
-			email: values.emailAddress || ''
-		},
-		ipAddress: {
-			addressLine1: values.addressLine1 || '',
-			addressLine2: values.addressLine2 || '',
-			town: values.town || '',
-			county: values.county || '',
-			postCode: values.postCode
-		},
+		...(!isGenericAppeal && {
+			ipDetails: {
+				firstName: values.firstName,
+				lastName: values.lastName,
+				email: values.emailAddress || ''
+			},
+			ipAddress: {
+				addressLine1: values.addressLine1 || '',
+				addressLine2: values.addressLine2 || '',
+				town: values.town || '',
+				county: values.county || '',
+				postCode: values.postCode
+			}
+		}),
 		attachments: fileUpload.files.map((file) => file.GUID) || [],
 		redactionStatus: redactionStatus,
 		source: ODW_SYSTEM_ID,

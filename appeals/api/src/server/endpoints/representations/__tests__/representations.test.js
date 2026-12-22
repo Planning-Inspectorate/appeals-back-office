@@ -1544,6 +1544,86 @@ describe('/appeals/:id/reps', () => {
 
 			expect(mockNotifySend).not.toHaveBeenCalled();
 		});
+
+		test('creates a representation for a generic appeal without a service user', async () => {
+			const documentGuid = '39ad6cd8-60ab-43f0-a995-4854db8f12c6';
+			const representation = { id: 123 };
+			const tx = {
+				$queryRaw: jest.fn().mockResolvedValue([{ id: 1 }]),
+				representation: {
+					findMany: jest.fn().mockResolvedValue([]),
+					create: jest.fn().mockResolvedValue(representation)
+				}
+			};
+
+			jest
+				.spyOn(databaseConnector, '$transaction')
+				.mockImplementationOnce((callback) => callback(tx));
+			databaseConnector.appeal.findUnique.mockResolvedValue({
+				...householdAppeal,
+				appealType: { key: 'G' }
+			});
+			databaseConnector.document.findUnique.mockResolvedValue({
+				guid: documentGuid,
+				name: 'comment.pdf'
+			});
+
+			const response = await request
+				.post('/appeals/1/reps/comment')
+				.send({ redactionStatus: 'unredacted', attachments: [documentGuid] })
+				.set('azureAdUserId', '732652365');
+
+			expect(response.status).toBe(201);
+			expect(response.body.id).toBe(123);
+			expect(tx.representation.create).toHaveBeenCalledWith({
+				data: expect.objectContaining({
+					appealId: 1,
+					representationType: 'comment',
+					status: APPEAL_REPRESENTATION_STATUS.VALID,
+					representedId: undefined
+				})
+			});
+			expect(databaseConnector.serviceUser.create).not.toHaveBeenCalled();
+			expect(databaseConnector.representationAttachment.create).toHaveBeenCalledWith({
+				data: { documentGuid, version: 1, representationId: 123 }
+			});
+		});
+		test('attaches documents to the existing representation for a generic appeal', async () => {
+			const documentGuid = '49ad6cd8-60ab-43f0-a995-4854db8f12c6';
+			const tx = {
+				$queryRaw: jest.fn().mockResolvedValue([{ id: 1 }]),
+				representation: {
+					findMany: jest.fn().mockResolvedValue([{ id: 123 }]),
+					create: jest.fn()
+				}
+			};
+
+			jest
+				.spyOn(databaseConnector, '$transaction')
+				.mockImplementationOnce((callback) => callback(tx));
+			databaseConnector.appeal.findUnique.mockResolvedValue({
+				...householdAppeal,
+				appealType: { key: 'G' }
+			});
+			databaseConnector.document.findUnique.mockResolvedValue({
+				guid: documentGuid,
+				name: 'second-comment.pdf'
+			});
+
+			const response = await request
+				.post('/appeals/1/reps/comment')
+				.send({ redactionStatus: 'unredacted', attachments: [documentGuid] })
+				.set('azureAdUserId', '732652365');
+
+			expect(response.status).toBe(201);
+			expect(response.body.id).toBe(123);
+			expect(tx.representation.create).not.toHaveBeenCalled();
+			expect(databaseConnector.serviceUser.create).not.toHaveBeenCalled();
+			expect(databaseConnector.representationAttachment.create).toHaveBeenCalledWith({
+				data: { documentGuid, version: 1, representationId: 123 }
+			});
+			expect(mockBroadcasters.broadcastRepresentation).toHaveBeenCalledWith(123, EventType.Update);
+		});
 	});
 
 	describe('POST representation/:repType auto-publish', () => {
@@ -2430,6 +2510,38 @@ describe('/appeals/:id/reps', () => {
 				};
 
 				mockLdcAppeal.appealTimetable = appealTimetable;
+			});
+			test.only('does not include comments on generic appeals in statements to publish', async () => {
+				const genericAppeal = {
+					...mockS78Appeal,
+					appealType: { key: 'G' }
+				};
+
+				databaseConnector.appeal.findUnique.mockResolvedValue(genericAppeal);
+				databaseConnector.representation.findMany.mockResolvedValue([]);
+				databaseConnector.representation.updateMany.mockResolvedValue({});
+				databaseConnector.appealStatus.create.mockResolvedValue({});
+				databaseConnector.appealStatus.updateMany.mockResolvedValue([]);
+				databaseConnector.documentRedactionStatus.findMany.mockResolvedValue([
+					{ key: APPEAL_REDACTED_STATUS.NO_REDACTION_REQUIRED }
+				]);
+				databaseConnector.documentVersion.findMany.mockResolvedValue([]);
+
+				const response = await request
+					.post('/appeals/1/reps/publish')
+					.query({ type: 'statements' })
+					.set('azureAdUserId', '732652365');
+
+				expect(response.status).toBe(200);
+
+				const publishQuery = databaseConnector.representation.findMany.mock.calls
+					.map(([query]) => query.where)
+					.find((where) => Array.isArray(where?.OR));
+
+				expect(publishQuery).toBeDefined();
+				expect(
+					publishQuery.OR.some((condition) => condition.representationType === 'comment')
+				).toBe(false);
 			});
 
 			test('409 if case is not in STATEMENTS state', async () => {

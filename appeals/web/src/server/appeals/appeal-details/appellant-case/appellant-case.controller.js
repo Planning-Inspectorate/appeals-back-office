@@ -107,6 +107,7 @@ const renderAppellantCase = async (request, response) => {
 		});
 	} catch (error) {
 		logger.error(error);
+		console.error('DEBUG renderAppellantCase:', error); // TEMP: remove after debugging
 		return response.status(404).render('app/404.njk');
 	}
 };
@@ -753,6 +754,7 @@ async function getAppellantCaseDetails(request, response, appealDetails) {
 		)
 		.catch((error) => logger.error(error));
 }
+
 /** @type {import('@pins/express').RequestHandler<Response>} */
 export const getChangeToPart2CheckAndConfirm = async (request, response) => {
 	renderChangeToPart2CheckAndConfirm(request, response);

@@ -37,10 +37,18 @@ const genericAppealData = {
 	caseOfficer: null,
 	inspector: null,
 	assignedTeam: null,
+	eiaScreeningRequired: true,
+	environmentalAssessment: { folderId: 103, documentCount: 0, documents: [] },
 	documentationSummary: {
 		appellantCase: {
 			status: 'received',
 			receivedAt: '2026-09-19T00:00:00.000Z'
+		},
+		appellantStatement: {
+			status: 'received',
+			receivedAt: '2026-09-19T00:00:00.000Z',
+			documentCount: 0,
+			folderId: 17
 		}
 	},
 	appellantCaseFolder: {
@@ -172,109 +180,125 @@ describe('generic appeal details', () => {
 		expect(issueDecisionLink?.innerHTML.trim()).toBe('Issue decision');
 	});
 
-	it('should display Appeal and LPA questionnaire rows in Documentation table without date column (Scenarios 1 and 2)', async () => {
+	const CASE_DOCUMENTATION_ROW_LABELS = [
+		'Appellant statement',
+		'LPA statement',
+		'Interested party comments',
+		'Appellant final comments',
+		'LPA final comments',
+		'Appellant proof of evidence and witness',
+		'LPA proof of evidence and witness',
+		'Environmental services team review',
+		'Hearing documents',
+		'Inquiry documents',
+		'Inquiry event documents',
+		'Supporting documents'
+	];
+
+	const rule6Party = { id: 1, serviceUserId: 50, serviceUser: { organisationName: 'Rule 6 Org' } };
+
+	const getDocumentationRows = (html) =>
+		Array.from(
+			html.querySelectorAll('#case-documentation-table .govuk-table__body .govuk-table__row')
+		);
+
+	const getCells = (row) =>
+		Array.from(row.querySelectorAll('.govuk-table__header, .govuk-table__cell'));
+
+	const getRowLabels = (rows) => rows.map((row) => getCells(row)[0]?.textContent.trim());
+	const getActionTexts = (row) =>
+		Array.from(getCells(row)[2]?.querySelectorAll('a') ?? []).map((a) => a.textContent.trim());
+	const getActionLinks = (row) => Array.from(getCells(row)[2]?.querySelectorAll('a') ?? []);
+	const hasAddLink = (row) =>
+		getActionLinks(row).some((a) => a.textContent.trim().startsWith('Add'));
+	const hasManageLink = (row) =>
+		getActionLinks(row).some((a) => a.textContent.trim().startsWith('Manage'));
+
+	const mockAppealDetails = (appealData) => {
+		nock.cleanAll();
+		installMockApi();
+		nock('http://test/').get('/appeals/999/page-details').reply(200, appealData).persist();
+		nock('http://test/').get('/appeals/999').query(true).reply(200, appealData).persist();
+		nock('http://test/')
+			.get('/appeals/999/exists')
+			.reply(200, { id: 999, appealId: 999, appealReference: appealData.appealReference })
+			.persist();
+		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+	};
+
+	it('should display all Documentation rows with No documents and Add links, without a Date column (Scenario 1)', async () => {
 		const response = await request.get('/appeals-service/appeal-details/999');
 		const html = parseHtml(response.text);
 
 		const docTable = html.querySelector('#case-documentation-table');
 		expect(docTable).not.toBeNull();
 
-		// Header should not contain Date column
 		const headers = Array.from(
 			docTable.querySelectorAll('.govuk-table__head .govuk-table__header')
 		).map((th) => th.textContent.trim());
 		expect(headers).toEqual(['Documentation', 'Status', 'Action']);
 
-		const rows = docTable.querySelectorAll('.govuk-table__body .govuk-table__row');
-		expect(rows.length).toBe(2);
+		const rows = Array.from(docTable.querySelectorAll('.govuk-table__body .govuk-table__row'));
+		const labels = getRowLabels(rows);
+		CASE_DOCUMENTATION_ROW_LABELS.forEach((expectedLabel) => {
+			expect(labels.some((label) => label.includes(expectedLabel))).toBe(true);
+		});
+		expect(rows.length).toBe(12);
 
-		// Appeal row
-		const appealRow = rows[0];
-		expect(
-			appealRow.querySelector('.appeal-appellant-case-documentation')?.textContent.trim()
-		).toBe('Appeal');
-		expect(appealRow.querySelector('.appeal-appellant-case-status')?.textContent.trim()).toBe(
-			'No documents'
-		);
-		const appealAddLink = appealRow.querySelector('.appeal-appellant-case-actions a');
-		expect(appealAddLink?.textContent.trim()).toContain('Add');
-		expect(appealAddLink?.getAttribute('href')).toBe(
-			'/appeals-service/appeal-details/999/appellant-case/add-documents/101'
-		);
-
-		// LPA questionnaire row
-		const lpaqRow = rows[1];
-		expect(
-			lpaqRow.querySelector('.appeal-lpa-questionnaire-documentation')?.textContent.trim()
-		).toBe('LPA questionnaire');
-		expect(lpaqRow.querySelector('.appeal-lpa-questionnaire-status')?.textContent.trim()).toBe(
-			'No documents'
-		);
-		const lpaqAddLink = lpaqRow.querySelector('.appeal-lpa-questionnaire-actions a');
-		expect(lpaqAddLink?.textContent.trim()).toContain('Add');
-		expect(lpaqAddLink?.getAttribute('href')).toBe(
-			'/appeals-service/appeal-details/999/lpa-questionnaire/add-documents/102'
-		);
+		rows.forEach((row) => {
+			expect(getCells(row)[1]?.textContent.trim()).toBe('No documents');
+			expect(hasAddLink(row)).toBe(true);
+			expect(hasManageLink(row)).toBe(false);
+		});
 	});
-
-	it('should display document count and Manage/Add links when documents are added (Scenario 2)', async () => {
-		const appealWithDocs = {
-			...genericAppealData,
-			appellantCaseFolder: {
-				folderId: 101,
-				path: 'appellant-case/appellantCase',
-				documentCount: 2
-			},
-			lpaQuestionnaireFolder: {
-				folderId: 102,
-				path: 'lpa-questionnaire/lpaQuestionnaire',
-				documentCount: 1
-			}
-		};
-
-		nock.cleanAll();
-		installMockApi();
-		nock('http://test/').get('/appeals/999/page-details').reply(200, appealWithDocs).persist();
-		nock('http://test/').get('/appeals/999').query(true).reply(200, appealWithDocs).persist();
-		nock('http://test/')
-			.get('/appeals/999/exists')
-			.reply(200, { id: 999, appealId: 999, appealReference: appealWithDocs.appealReference })
-			.persist();
-		nock('http://test/').get('/appeals/999/case-notes').reply(200, []).persist();
+	it('should display Rule 6 statement, final comments and proof of evidence rows when a rule 6 party is added (Scenario 2)', async () => {
+		mockAppealDetails({ ...genericAppealData, appealRule6Parties: [rule6Party] });
 
 		const response = await request.get('/appeals-service/appeal-details/999');
 		const html = parseHtml(response.text);
 
-		const docTable = html.querySelector('#case-documentation-table');
-		const rows = docTable.querySelectorAll('.govuk-table__body .govuk-table__row');
+		expect(getRowLabels(getDocumentationRows(html))).toEqual(
+			expect.arrayContaining(['Rule 6 Org statement', 'Rule 6 Org proof of evidence and witness'])
+		);
+	});
 
-		// Appeal row with 2 documents
-		const appealRow = rows[0];
-		expect(appealRow.querySelector('.appeal-appellant-case-status')?.textContent.trim()).toBe(
-			'2 documents'
-		);
-		const appealActions = Array.from(
-			appealRow.querySelectorAll('.appeal-appellant-case-actions a')
-		).map((a) => a.textContent.trim());
-		expect(appealActions.some((t) => t.includes('Manage'))).toBe(true);
-		expect(appealActions.some((t) => t.includes('Add'))).toBe(true);
-		expect(appealRow.querySelector('.appeal-appellant-case-actions a')?.getAttribute('href')).toBe(
-			'/appeals-service/appeal-details/999/appellant-case/manage-documents/101'
-		);
+	it('should not display Rule 6 rows when all rule 6 parties have been removed (Scenario 3)', async () => {
+		mockAppealDetails({ ...genericAppealData, appealRule6Parties: [] });
 
-		// LPA questionnaire row with 1 document
-		const lpaqRow = rows[1];
-		expect(lpaqRow.querySelector('.appeal-lpa-questionnaire-status')?.textContent.trim()).toBe(
-			'1 document'
+		const response = await request.get('/appeals-service/appeal-details/999');
+		const html = parseHtml(response.text);
+
+		const labels = getRowLabels(getDocumentationRows(html));
+		expect(labels.filter((label) => label?.startsWith('Rule 6 Org'))).toEqual([]);
+	});
+
+	it('should display document count and Manage/Add links when documents are added (Scenario 4)', async () => {
+		mockAppealDetails({
+			...genericAppealData,
+			appealRule6Parties: [rule6Party],
+			documentationSummary: {
+				...genericAppealData.documentationSummary,
+				rule6PartyStatements: { 50: { status: 'received', documentCount: 2, folderId: 7 } },
+				appellantStatement: { ...genericAppealData.appellantStatement, documentCount: 2 }
+			}
+		});
+
+		const response = await request.get('/appeals-service/appeal-details/999');
+		const html = parseHtml(response.text);
+
+		const row = getDocumentationRows(html).find(
+			(r) => getRowLabels([r])[0] === 'Appellant statement'
 		);
-		const lpaqActions = Array.from(
-			lpaqRow.querySelectorAll('.appeal-lpa-questionnaire-actions a')
-		).map((a) => a.textContent.trim());
-		expect(lpaqActions.some((t) => t.includes('Manage'))).toBe(true);
-		expect(lpaqActions.some((t) => t.includes('Add'))).toBe(true);
-		expect(lpaqRow.querySelector('.appeal-lpa-questionnaire-actions a')?.getAttribute('href')).toBe(
-			'/appeals-service/appeal-details/999/lpa-questionnaire/manage-documents/102'
+		expect(getCells(row)[1]?.textContent.trim()).toBe('2 documents');
+
+		const actionTexts = getActionTexts(row);
+		expect(actionTexts.some((text) => text.includes('Manage'))).toBe(true);
+		expect(actionTexts.some((text) => text.includes('Add'))).toBe(true);
+
+		const manageLink = Array.from(row.querySelectorAll('a')).find((a) =>
+			a.textContent.includes('Manage')
 		);
+		expect(manageLink?.getAttribute('href')).toContain('/manage-documents');
 	});
 
 	it('should display Add links on all empty rows and Assign links on Team rows (Scenario 4)', async () => {

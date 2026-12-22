@@ -11,7 +11,7 @@ const filterAttachmentsForCurrentRepresentation = (
 	representationAttachments = []
 ) => {
 	if (!representationAttachments.length || !folderDocuments.length) {
-		return;
+		return [];
 	}
 	// Filter out attachments that are not in the representation
 	const attachmentGuids = representationAttachments.map((attachment) =>

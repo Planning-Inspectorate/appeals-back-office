@@ -63,7 +63,6 @@ export function generateAppealDetailsPageComponents(appealDetails, mappedData, s
 			}
 		}
 	];
-
 	/** @type {PageComponent} */
 	const caseDocumentation = {
 		type: 'table',
@@ -74,8 +73,20 @@ export function generateAppealDetailsPageComponents(appealDetails, mappedData, s
 				{ text: 'Action', classes: 'govuk-!-text-align-right' }
 			],
 			rows: [
-				mappedData.appeal.appellantCase?.display?.tableItem,
-				mappedData.appeal.lpaQuestionnaire?.display?.tableItem
+				mappedData.appeal?.appellantStatement?.display.tableItem,
+				mappedData.appeal?.lpaStatement.display?.tableItem,
+				...(mappedData.appeal.rule6PartyStatements?.display?.tableItems || []),
+				mappedData.appeal.ipComments.display.tableItem,
+				mappedData.appeal.appellantFinalComments.display.tableItem,
+				mappedData.appeal.lpaFinalComments.display.tableItem,
+				mappedData.appeal.appellantProofOfEvidence.display.tableItem,
+				mappedData.appeal.lpaProofOfEvidence.display.tableItem,
+				...(mappedData.appeal.rule6PartyProofs?.display?.tableItems || []),
+				mappedData.appeal?.hearingDocuments.display.tableItem,
+				mappedData.appeal?.inquiryDocuments.display.tableItem,
+				mappedData.appeal.inquiryEventDocuments.display.tableItem,
+				mappedData.appeal?.supportingDocuments.display.tableItem,
+				mappedData.appeal.environmentalAssessment.display.tableItem
 			].filter(isDefined),
 			firstCellIsHeader: true,
 			attributes: {

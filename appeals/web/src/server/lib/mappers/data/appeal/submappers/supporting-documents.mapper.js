@@ -1,9 +1,11 @@
 import { permissionNames } from '#environment/permissions.js';
+import { documentCountText } from '#lib/mappers/data/appeal/common.js';
 import {
 	actionsHtml,
 	documentationFolderTableItem,
 	userHasPermission
 } from '#lib/mappers/index.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 
 /** @type {import('../mapper.js').SubMapper} */
 export const mapSupportingDocuments = ({ appealDetails, currentRoute, session }) => {
@@ -12,31 +14,26 @@ export const mapSupportingDocuments = ({ appealDetails, currentRoute, session })
 	const folderId = folderInfo?.folderId;
 	const documentCount = folderInfo?.documentCount ?? 0;
 	const hasDocuments = documentCount > 0;
-	let statusText = 'No documents';
+	const isGenericAppeal = isGenericAppealType(appealDetails.appealType);
 
-	if (hasDocuments) {
-		if (documentCount === 1) {
-			statusText = '1 document';
-		} else {
-			statusText = `${documentCount} documents`;
-		}
-	}
+	const statusText = documentCountText(documentCount);
+	const receivedText = isGenericAppeal ? undefined : 'Not applicable';
+
+	const actionHtml = actionsHtml({
+		id,
+		text: 'Supporting documents',
+		hasDocuments,
+		link: `${currentRoute}/${id}`,
+		editable: userHasPermission(permissionNames.updateCase, session),
+		folderId
+	});
 
 	return documentationFolderTableItem({
 		id,
 		text: 'Supporting documents',
 		statusText,
-		receivedText: 'Not applicable',
-		actionHtml: folderId
-			? actionsHtml({
-					id,
-					text: 'Supporting documents',
-					hasDocuments,
-					link: `${currentRoute}/${id}`,
-					editable: userHasPermission(permissionNames.updateCase, session),
-					folderId
-				})
-			: '',
+		receivedText,
+		actionHtml,
 		actionHtmlClasses: 'govuk-!-width-one-quarter'
 	});
 };

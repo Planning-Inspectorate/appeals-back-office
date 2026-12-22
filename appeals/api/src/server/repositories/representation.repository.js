@@ -1,3 +1,4 @@
+import BackOfficeAppError from '#utils/app-error.js';
 import { databaseConnector } from '#utils/database-connector.js';
 import { APPEAL_REPRESENTATION_TYPE } from '@pins/appeals/constants/common.js';
 
@@ -352,6 +353,45 @@ const createRepresentations = (data) => {
 };
 
 /**
+ * @param {import('#db-client/models.ts').RepresentationUncheckedCreateInput} data
+ */
+const findOrCreateSharedComment = (data) =>
+	databaseConnector.$transaction(async (tx) => {
+		/** @type {{ id: number }[]} */
+		const appeals = await tx.$queryRaw`
+			SELECT id
+			FROM dbo.Appeal WITH (UPDLOCK, HOLDLOCK)
+			WHERE id = ${data.appealId}
+		`;
+
+		if (!appeals.length) {
+			throw new BackOfficeAppError('Appeal not found', 404);
+		}
+
+		const comments = await tx.representation.findMany({
+			where: {
+				appealId: data.appealId,
+				representationType: APPEAL_REPRESENTATION_TYPE.COMMENT
+			},
+			take: 2
+		});
+
+		if (comments.length > 1) {
+			throw new BackOfficeAppError('Expected one shared comment representation', 409);
+		}
+
+		if (comments.length === 1) {
+			return { representation: comments[0], created: false };
+		}
+
+		const representation = await tx.representation.create({
+			data: { ...data, isRedacted: isRedacted(data) }
+		});
+
+		return { representation, created: true };
+	});
+
+/**
  * @param {number} repId
  * @param {{ documentGuid: string, version: number }[]} attachments
  */
@@ -521,5 +561,6 @@ export default {
 	moveRepresentationAttachmentDocuments,
 	updateRejectionReasons,
 	getRepresentationForDocument,
-	hasRepresentationsWithStatus
+	hasRepresentationsWithStatus,
+	findOrCreateSharedComment
 };

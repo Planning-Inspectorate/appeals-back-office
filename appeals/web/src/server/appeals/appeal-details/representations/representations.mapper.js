@@ -4,6 +4,7 @@ import { appealShortReference } from '#lib/appeals-formatter.js';
 import { ensureArray } from '#lib/array-utilities.js';
 import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
 import { APPEAL_REPRESENTATION_STATUS, COMMENT_STATUS } from '@pins/appeals/constants/common.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import isAppellantStatementAppealType from '@pins/appeals/utils/is-appellant-statement-appeal-type.js';
 import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 
@@ -11,6 +12,7 @@ import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 /** @typedef {import('#appeals/appeal-details/representations/types.js').Representation} Representation */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').RepresentationRejectionReason} RepresentationRejectionReason */
 /** @typedef {import('#appeals/appeal-details/representations/types.js').RejectionReasonUpdateInput} RejectionReasonUpdateInput */
+
 /** @typedef {import('#appeals/appeal-details/representations/types.js').RejectionReasons} RejectionReasons */
 
 /**
@@ -129,7 +131,9 @@ export function mapRejectionReasonPayload(rejectionReasons) {
 export function statementAndCommentsSharePage(appeal, request, backUrl) {
 	const shortAppealReference = appealShortReference(appeal.appealReference);
 
-	const numIpComments = appeal.documentationSummary?.ipComments?.counts?.valid ?? 0;
+	const numIpComments = isGenericAppealType(appeal.appealType)
+		? 0
+		: (appeal.documentationSummary?.ipComments?.counts?.valid ?? 0);
 
 	const ipCommentsText = (() => {
 		return numIpComments > 0

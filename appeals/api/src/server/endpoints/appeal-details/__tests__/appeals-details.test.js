@@ -30,6 +30,7 @@ import {
 	APPEAL_ENVIRONMENTAL_PERMIT_SUBTYPES,
 	SERVICE_USER_TYPE
 } from '@planning-inspectorate/data-model';
+
 jest.mock('#notify/notify-send.js');
 
 const { databaseConnector } = await import('#utils/database-connector.js');
@@ -229,7 +230,8 @@ const s78AppealDto = {
 		appellantFinalComments: {
 			receivedAt: '2024-11-27T15:08:55.704Z',
 			representationStatus: 'awaiting_review',
-			status: 'received'
+			status: 'received',
+			documentCount: 0
 		},
 		lpaQuestionnaire: {
 			dueDate: fullPlanningAppeal.appealTimetable.lpaQuestionnaireDueDate.toISOString(),
@@ -244,34 +246,41 @@ const s78AppealDto = {
 				invalid: 1
 			},
 			isRedacted: false,
-			receivedAt: '2024-11-27T15:08:55.670Z'
+			receivedAt: '2024-11-27T15:08:55.670Z',
+			documentCount: 0,
+			folderId: null
 		},
 		lpaFinalComments: {
 			receivedAt: '2024-11-27T15:08:55.711Z',
 			representationStatus: 'awaiting_review',
-			status: 'received'
+			status: 'received',
+			documentCount: 0
 		},
 		lpaStatement: {
 			status: 'not_received',
 			receivedAt: null,
 			representationStatus: null,
-			isRedacted: false
+			isRedacted: false,
+			documentCount: 0
 		},
 		appellantStatement: {
 			status: 'not_received',
 			receivedAt: null,
-			representationStatus: null
+			representationStatus: null,
+			documentCount: 0
 		},
 		rule6PartyStatements: {},
 		appellantProofOfEvidence: {
 			status: 'received',
 			receivedAt: '2024-11-27T15:08:55.704Z',
-			representationStatus: 'awaiting_review'
+			representationStatus: 'awaiting_review',
+			documentCount: 0
 		},
 		lpaProofOfEvidence: {
 			status: 'received',
 			receivedAt: '2024-11-27T15:08:55.711Z',
-			representationStatus: 'awaiting_review'
+			representationStatus: 'awaiting_review',
+			documentCount: 0
 		},
 		rule6PartyProofs: {}
 	},
@@ -596,7 +605,9 @@ describe('Appeal detail routes', () => {
 								representationStatus: null,
 								status: 'not_received',
 								organisationName: 'Test Organisation',
-								rule6PartyId: '123'
+								rule6PartyId: '123',
+								documentCount: 0,
+								folderId: null
 							}
 						},
 						rule6PartyProofs: {
@@ -606,7 +617,9 @@ describe('Appeal detail routes', () => {
 								representationStatus: null,
 								status: 'not_received',
 								organisationName: 'Test Organisation',
-								rule6PartyId: '123'
+								rule6PartyId: '123',
+								documentCount: 0,
+								folderId: null
 							}
 						}
 					}
@@ -1892,6 +1905,7 @@ describe('appeals/case-reference/:caseReference', () => {
 			});
 
 			const response = await request
+
 				.get(`/appeals/case-reference/${mocks.s78Appeal.reference}`)
 				.set('azureAdUserId', azureAdUserId);
 

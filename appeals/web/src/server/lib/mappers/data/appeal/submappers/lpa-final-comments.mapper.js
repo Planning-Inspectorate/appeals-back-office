@@ -1,60 +1,18 @@
-import {
-	dateISOStringToDayMonthYearHourMinute,
-	dateISOStringToDisplayDate,
-	dateIsInThePast
-} from '#lib/dates.js';
-import { documentationFolderTableItem } from '#lib/mappers/index.js';
-import {
-	mapFinalCommentRepresentationStatusToLabelText,
-	mapRepresentationDocumentSummaryActionLink
-} from '#lib/representation-utilities.js';
-import { APPEAL_REPRESENTATION_STATUS } from '@pins/appeals/constants/common.js';
+import { actionsHtml, documentationFolderTableItem } from '#lib/mappers/index.js';
+import { mapRepresentationDocumentSummaryActionLink } from '#lib/representation-utilities.js';
+import { addBackLinkQueryToUrl } from '#lib/url-utilities.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import { displayFinalComments } from '@pins/appeals/utils/business-rules.js';
+import {
+	documentCountText,
+	finalCommentsReceivedText,
+	finalCommentsStatusText
+} from '../common.js';
+
+/** @typedef {import('#appeals/appeal-details/appeal-details.types.d.ts').WebDocumentationSummaryEntry} WebDocumentationSummaryEntry */
 
 /** @type {import('../mapper.js').SubMapper} */
 export const mapLPAFinalComments = ({ appealDetails, currentRoute, request }) => {
-	const { status, isRedacted } = appealDetails.documentationSummary?.lpaFinalComments ?? {};
-
-	const statusText = (() => {
-		if (!appealDetails.startedAt) {
-			return 'Awaiting start date';
-		}
-
-		if (status === 'not_received') {
-			return appealDetails.appealTimetable?.finalCommentsDueDate &&
-				dateIsInThePast(
-					dateISOStringToDayMonthYearHourMinute(appealDetails.appealTimetable.finalCommentsDueDate)
-				)
-				? 'No final comments'
-				: 'Awaiting final comments';
-		}
-
-		return mapFinalCommentRepresentationStatusToLabelText(
-			appealDetails.documentationSummary?.lpaFinalComments?.representationStatus,
-			isRedacted
-		);
-	})();
-
-	const receivedText = (() => {
-		const { status, representationStatus, receivedAt } =
-			appealDetails.documentationSummary?.lpaFinalComments ?? {};
-
-		if (!appealDetails.startedAt) {
-			return 'Not applicable';
-		}
-
-		if (
-			status === 'not_received' ||
-			representationStatus === APPEAL_REPRESENTATION_STATUS.AWAITING_REVIEW
-		) {
-			return `Due by ${dateISOStringToDisplayDate(
-				appealDetails.appealTimetable?.finalCommentsDueDate
-			)}`;
-		}
-
-		return dateISOStringToDisplayDate(receivedAt);
-	})();
-
 	if (
 		!displayFinalComments(
 			appealDetails.appealType ?? undefined,
@@ -63,21 +21,48 @@ export const mapLPAFinalComments = ({ appealDetails, currentRoute, request }) =>
 	) {
 		const id = 'start-case-date';
 		return { id, display: {} };
-	} else {
-		return documentationFolderTableItem({
-			id: 'lpa-final-comments',
-			text: 'LPA final comments',
-			statusText,
-			receivedText,
-			actionHtml: mapRepresentationDocumentSummaryActionLink(
+	}
+
+	const isGenericAppeal = isGenericAppealType(appealDetails.appealType);
+	const id = 'lpa-final-comments';
+	const summary = /** @type {Partial<WebDocumentationSummaryEntry>} */ (
+		appealDetails.documentationSummary?.lpaFinalComments ?? {}
+	);
+
+	const statusText = isGenericAppeal
+		? documentCountText(summary.documentCount ?? 0)
+		: finalCommentsStatusText(appealDetails, summary);
+
+	const receivedText = isGenericAppeal
+		? undefined
+		: finalCommentsReceivedText(appealDetails, summary);
+
+	const basePath = `${currentRoute}/final-comments/lpa`;
+	const hasDocuments = appealDetails.documentationSummary?.lpaFinalComments?.status === 'received';
+	const actionHtml = isGenericAppeal
+		? actionsHtml({
+				id: 'lpa-final-comments',
+				text: 'LPA final comments',
+				hasDocuments,
+				link: basePath,
+				editable: true,
+				manageLink: addBackLinkQueryToUrl(request, `${basePath}/manage-documents`),
+				addLink: addBackLinkQueryToUrl(request, `${basePath}/add-document`)
+			})
+		: mapRepresentationDocumentSummaryActionLink(
 				currentRoute,
-				appealDetails?.documentationSummary?.lpaFinalComments?.status,
-				appealDetails?.documentationSummary?.lpaFinalComments?.representationStatus,
-				'lpa-final-comments',
+				summary.status,
+				summary.representationStatus,
+				id,
 				request,
 				undefined,
 				appealDetails.appealTimetable?.finalCommentsDueDate || ''
-			)
-		});
-	}
+			);
+	return documentationFolderTableItem({
+		id,
+		text: 'LPA final comments',
+		statusText,
+		receivedText,
+		actionHtml
+	});
 };

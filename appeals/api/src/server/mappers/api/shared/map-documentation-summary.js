@@ -26,7 +26,10 @@ import { countBy, maxBy, reduce } from 'lodash-es';
  */
 export const mapDocumentationSummary = (data) => {
 	const { appeal } = data;
-	const representations = appeal.representations;
+	const representations =
+		/** @type {(Representation & { _count?: { attachments: number } })[] | undefined} */ (
+			appeal.representations
+		);
 	const ipComments =
 		representations?.filter(
 			(rep) => rep.representationType === APPEAL_REPRESENTATION_TYPE.COMMENT
@@ -69,6 +72,9 @@ export const mapDocumentationSummary = (data) => {
 		appeal.representations?.filter(
 			(rep) => rep.representationType === APPEAL_REPRESENTATION_TYPE.RULE_6_PARTY_PROOFS_EVIDENCE
 		) ?? [];
+	const representationAttachmentsFolderId =
+		appeal.folders?.find((folder) => folder.path === 'representation/representationAttachments')
+			?.id ?? null;
 
 	const mostRecentIpComment = maxBy(ipComments, (comment) => new Date(comment.dateCreated));
 
@@ -96,13 +102,19 @@ export const mapDocumentationSummary = (data) => {
 				status: ipComments.length > 0 ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: mostRecentIpComment?.dateCreated.toISOString() ?? null,
 				counts: countBy(ipComments, 'status'),
-				isRedacted: ipComments.some((comment) => comment.isRedacted)
+				isRedacted: ipComments.some((comment) => comment.isRedacted),
+				documentCount: ipComments.reduce(
+					(sum, comment) => sum + (comment._count?.attachments ?? 0),
+					0
+				),
+				folderId: representationAttachmentsFolderId
 			},
 			lpaStatement: {
 				status: lpaStatement ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: lpaStatement?.dateCreated.toISOString() ?? null,
 				representationStatus: lpaStatement?.status ?? null,
-				isRedacted: lpaStatement?.isRedacted ?? false
+				isRedacted: lpaStatement?.isRedacted ?? false,
+				documentCount: lpaStatement?._count?.attachments ?? 0
 			},
 			rule6PartyStatements: reduce(
 				appeal.appealRule6Parties,
@@ -116,7 +128,9 @@ export const mapDocumentationSummary = (data) => {
 						representationStatus: statement?.status ?? null,
 						isRedacted: statement?.isRedacted ?? false,
 						organisationName: rule6Party?.serviceUser?.organisationName,
-						rule6PartyId: rule6Party?.id
+						rule6PartyId: rule6Party?.id,
+						documentCount: statement?._count?.attachments ?? 0,
+						folderId: representationAttachmentsFolderId
 					};
 					return acc;
 				},
@@ -125,28 +139,32 @@ export const mapDocumentationSummary = (data) => {
 			lpaFinalComments: {
 				status: lpaFinalComment ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: lpaFinalComment?.dateCreated ? lpaFinalComment.dateCreated.toISOString() : null,
-				representationStatus: lpaFinalComment?.status ?? null
+				representationStatus: lpaFinalComment?.status ?? null,
+				documentCount: lpaFinalComment?._count?.attachments ?? 0
 			},
 			appellantFinalComments: {
 				status: appellantFinalComment ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: appellantFinalComment?.dateCreated
 					? appellantFinalComment.dateCreated.toISOString()
 					: null,
-				representationStatus: appellantFinalComment?.status ?? null
+				representationStatus: appellantFinalComment?.status ?? null,
+				documentCount: appellantFinalComment?._count?.attachments ?? 0
 			},
 			appellantProofOfEvidence: {
 				status: appellantProofOfEvidence ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: appellantProofOfEvidence?.dateCreated
 					? appellantProofOfEvidence.dateCreated.toISOString()
 					: null,
-				representationStatus: appellantProofOfEvidence?.status ?? null
+				representationStatus: appellantProofOfEvidence?.status ?? null,
+				documentCount: appellantProofOfEvidence?._count?.attachments ?? 0
 			},
 			lpaProofOfEvidence: {
 				status: lpaProofOfEvidence ? DOCUMENT_STATUS_RECEIVED : DOCUMENT_STATUS_NOT_RECEIVED,
 				receivedAt: lpaProofOfEvidence?.dateCreated
 					? lpaProofOfEvidence.dateCreated.toISOString()
 					: null,
-				representationStatus: lpaProofOfEvidence?.status ?? null
+				representationStatus: lpaProofOfEvidence?.status ?? null,
+				documentCount: lpaProofOfEvidence?._count?.attachments ?? 0
 			},
 			rule6PartyProofs: reduce(
 				appeal.appealRule6Parties,
@@ -160,7 +178,9 @@ export const mapDocumentationSummary = (data) => {
 						representationStatus: proof?.status ?? null,
 						isRedacted: proof?.isRedacted ?? false,
 						organisationName: rule6Party?.serviceUser?.organisationName,
-						rule6PartyId: rule6Party?.id
+						rule6PartyId: rule6Party?.id,
+						documentCount: proof?._count?.attachments ?? 0,
+						folderId: representationAttachmentsFolderId
 					};
 					return acc;
 				},
@@ -171,7 +191,8 @@ export const mapDocumentationSummary = (data) => {
 				receivedAt: appellantStatement?.dateCreated
 					? appellantStatement.dateCreated.toISOString()
 					: null,
-				representationStatus: appellantStatement?.status ?? null
+				representationStatus: appellantStatement?.status ?? null,
+				documentCount: appellantStatement?._count?.attachments ?? 0
 			}
 		})
 	};

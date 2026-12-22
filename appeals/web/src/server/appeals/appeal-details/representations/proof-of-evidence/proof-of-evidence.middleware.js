@@ -143,7 +143,7 @@ export const addPageContentToLocals = async (req, _res, next) => {
 	req.locals.pageContent = {
 		preHeadingTextOverride: `Appeal ${shortAppealReference}`,
 		manageDocuments: {
-			pageHeadingTextOverride: `${typeText} proof of evidence and witnesses documents`,
+			pageHeadingTextOverride: `${formatProofOfEvidenceTypeText(typeText, true)} proof of evidence and witnesses documents`,
 			addButtonTextOverride: 'Add document',
 			dateColumnLabelTextOverride: 'Submitted'
 		},

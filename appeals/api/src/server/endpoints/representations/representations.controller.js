@@ -22,6 +22,7 @@ import {
 	ERROR_REP_ONLY_STATEMENT_INCOMPLETE,
 	ERROR_REP_PUBLISH_USING_ENDPOINT
 } from '@pins/appeals/constants/support.js';
+import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
 import formatDate from '@pins/appeals/utils/date-formatter.js';
 import { EventType } from '@pins/event-client';
 import { APPEAL_CASE_STATUS } from '@planning-inspectorate/data-model';
@@ -53,12 +54,19 @@ export const getRepresentations = async (req, res) => {
 				.map(/** @type {string} */ (t) => t.trim())
 		: undefined;
 
+	const currentAppealOnly =
+		query.scope === 'appeal' &&
+		type === APPEAL_REPRESENTATION_TYPE.COMMENT &&
+		isGenericAppealType(appeal.appealType?.key);
+
 	const { itemCount, comments } = await representationService.getRepresentations(
 		[
 			Number(appeal.id),
-			...(appeal?.childAppeals
-				?.filter((childAppeal) => childAppeal.type === CASE_RELATIONSHIP_LINKED)
-				?.map((childAppeal) => Number(childAppeal.childId)) || [])
+			...(currentAppealOnly
+				? []
+				: (appeal.childAppeals ?? [])
+						.filter((child) => child.type === CASE_RELATIONSHIP_LINKED)
+						.map((child) => Number(child.childId)))
 		],
 		pageNumber,
 		pageSize,
@@ -267,7 +275,8 @@ export const createRepresentation = () => async (req, res) => {
 		{
 			representationType,
 			...updatePayload
-		}
+		},
+		req.appeal.appealType?.key ?? ''
 	);
 
 	if (
@@ -482,6 +491,7 @@ export async function publish(req, res) {
 	await broadcasters.broadcastAppeal(appeal.id);
 	return res.send(updatedReps);
 }
+
 /**
  * @param {number} repId
  * @returns {Promise<any>}
