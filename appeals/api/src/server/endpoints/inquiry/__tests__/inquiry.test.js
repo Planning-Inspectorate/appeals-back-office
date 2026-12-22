@@ -4,6 +4,7 @@ import { request } from '../../../app-test.js';
 
 import {
 	advertisementAppeal,
+	enforcementNoticeAppeal,
 	fullPlanningAppeal as fullPlanningAppealData
 } from '#tests/appeals/mocks.js';
 import { azureAdUserId } from '#tests/shared/mocks.js';
@@ -183,6 +184,29 @@ describe('inquiry routes', () => {
 					expect(response.status).toEqual(201);
 				}
 			);
+
+			test('includes enforcement grounds in the start-case inquiry notification', async () => {
+				const appeal = {
+					...enforcementNoticeAppeal,
+					appealGrounds: [{ ground: { groundRef: 'b' } }, { ground: { groundRef: 'a' } }]
+				};
+				databaseConnector.appeal.findUnique.mockResolvedValue(appeal);
+
+				const response = await request
+					.post(`/appeals/${appeal.id}/inquiry`)
+					.send(requestData)
+					.set('azureAdUserId', azureAdUserId);
+
+				expect(response.status).toEqual(201);
+				expect(mockNotifySend).toHaveBeenCalledWith(
+					expect.objectContaining({
+						templateName: 'appeal-valid-start-case-enforcement-inquiry-appellant',
+						personalisation: expect.objectContaining({
+							appeal_grounds: ['a', 'b']
+						})
+					})
+				);
+			});
 
 			test.each(['statementOfCommonGroundDueDate', 'caseManagementConferenceDueDate'])(
 				'allows an empty %s when starting a case',
