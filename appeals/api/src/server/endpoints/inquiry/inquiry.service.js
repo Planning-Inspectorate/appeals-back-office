@@ -14,6 +14,7 @@ import {
 	ERROR_FAILED_TO_SAVE_DATA,
 	ERROR_NOT_FOUND
 } from '@pins/appeals/constants/support.js';
+import { isEnforcementCaseType } from '@pins/appeals/utils/appeal-type-checks.js';
 import {
 	recalculateDateIfNotBusinessDay,
 	setTimeInTimeZone
@@ -60,6 +61,13 @@ const sendInquiryDetailsNotifications = async (
 	startDate,
 	recipientAppendix = false
 ) => {
+	/** @type {Record<string, string | string[]>} */
+	const groundsPersonalisation = isEnforcementCaseType(appeal.appealType?.key)
+		? {
+				appeal_grounds:
+					appeal.appealGrounds?.map((ground) => ground.ground?.groundRef || '').sort() || []
+			}
+		: {};
 	const personalisation = {
 		appeal_type: trimAppealType(appeal.appealType?.type ?? ''),
 		start_date: dateISOStringToDisplayDate(
@@ -130,7 +138,8 @@ const sendInquiryDetailsNotifications = async (
 				: ''
 		),
 		team_email_address: await getTeamEmailFromAppealId(appeal.id),
-		inspector_name: inspectorName ? inspectorName : null
+		inspector_name: inspectorName ? inspectorName : null,
+		...groundsPersonalisation
 	};
 	await sendInquiryNotifications(
 		notifyClient,
@@ -166,7 +175,7 @@ const checkInquiryExists = async (req, res, next) => {
  * @param {import('#endpoints/appeals.js').NotifyClient} notifyClient
  * @param {string} templateName
  * @param {Appeal} appeal
- * @param {Record<string, string | null>} [personalisation]
+ * @param {Record<string, string | null | string[] | number | object>} [personalisation]
  * @returns {Promise<void>}
  */
 const sendInquiryNotifications = async (

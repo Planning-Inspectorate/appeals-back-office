@@ -45,7 +45,8 @@ router.post(
 		'agent',
 		'lpa',
 		'address',
-		'appealRule6Parties'
+		'appealRule6Parties',
+		'appealGrounds'
 	]),
 	postInquiryValidator,
 	asyncHandler(postInquiry)
