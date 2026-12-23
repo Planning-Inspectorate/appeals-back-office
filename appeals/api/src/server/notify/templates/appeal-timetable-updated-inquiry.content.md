@@ -22,15 +22,15 @@ We will let you know when you can submit your statement of common ground.
 
 {%- if planning_obligation_due_date %}
 ## Planning obligation
-Due by {{planning_obligation_due_date}}.
-[Find out more about planning obligation]({{planning_obligation_url}}).
+Send to {{team_email_address}} by {{planning_obligation_due_date}}.
+[Find out more about planning obligations]({{planning_obligation_url}}).
 {% endif %}
 ## Proof of evidence and witnesses
 Due by {{proof_of_evidence_and_witnesses_due_date}}.
 
 ## Case management conference
 {% if case_management_conference_due_date -%}
-Due by {{case_management_conference_due_date}}.
+Date: {{case_management_conference_due_date}}.
 {% else -%}
 We will contact you when we set up your case management conference.
 {% endif %}
