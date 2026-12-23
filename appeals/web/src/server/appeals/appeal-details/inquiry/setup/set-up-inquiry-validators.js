@@ -82,13 +82,13 @@ export const runDueDateDaysValidator = async (req, res, next) => {
 	}
 	const appellantCase = await addAppellantCaseToLocals(req);
 	const hasStatementOfCommonGroundDueDate = Boolean(
-		req.body['statement-of-common-ground-due-date-day'] &&
-		req.body['statement-of-common-ground-due-date-month'] &&
+		req.body['statement-of-common-ground-due-date-day'] ||
+		req.body['statement-of-common-ground-due-date-month'] ||
 		req.body['statement-of-common-ground-due-date-year']
 	);
 	const hasCaseManagementConferenceDueDate = Boolean(
-		req.body['case-management-conference-due-date-day'] &&
-		req.body['case-management-conference-due-date-month'] &&
+		req.body['case-management-conference-due-date-day'] ||
+		req.body['case-management-conference-due-date-month'] ||
 		req.body['case-management-conference-due-date-year']
 	);
 	const validators = dueDateDaysInputValidator(
