@@ -13,11 +13,11 @@ import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 export function appealProcedureNameToLabelText(procedureTypeName) {
 	switch (procedureTypeName) {
 		case PROCEDURE_TYPE_NAME.WRITTEN_PART_2:
-			return 'Written representations (part 2)';
+			return PROCEDURE_TYPE_LABEL.WRITTEN_PART_2;
 		case PROCEDURE_TYPE_NAME.WRITTEN_PART_1:
-			return 'Written representations (part 1)';
+			return PROCEDURE_TYPE_LABEL.WRITTEN_PART_1;
 		case PROCEDURE_TYPE_NAME.WRITTEN:
-			return 'Written representations';
+			return PROCEDURE_TYPE_LABEL.WRITTEN;
 		case PROCEDURE_TYPE_NAME.HEARING:
 		case PROCEDURE_TYPE_NAME.INQUIRY:
 			return procedureTypeName;
