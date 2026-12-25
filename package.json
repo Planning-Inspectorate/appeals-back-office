@@ -53,7 +53,7 @@
 		"cypress": "15.3.0",
 		"cz-conventional-changelog": "^3.3.0",
 		"dotenv-cli": "^8.0.0",
-		"eslint": "^10.9.1",
+		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-jest": "^29.16.6",
 		"globals": "^17.12.0",

@@ -85,7 +85,7 @@
 		"@types/prettier": "^3.0.0",
 		"@types/swagger-ui-express": "^4.1.8",
 		"cross-env": "^10.1.0",
-		"eslint": "8.18.0",
+		"eslint": "10.16.0",
 		"jest": "^30.5.2",
 		"jest-environment-jsdom": "^30.5.2",
 		"jest-mock-extended": "^4.0.0",
