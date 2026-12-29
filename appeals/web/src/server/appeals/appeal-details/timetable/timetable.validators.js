@@ -7,6 +7,7 @@ import {
 	extractAndProcessDateErrors
 } from '#lib/validators/date-input.validator.js';
 import { isGenericAppealType } from '@pins/appeals/utils/appeal-type-checks.js';
+import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 import { getIdText } from './timetable.mapper.js';
 
 /**
@@ -39,6 +40,9 @@ export const selectTimetableValidators = (req, timetableTypes, session) => {
 	const originalTimetable = currentAppeal.appealTimetable || {};
 	session.appealTimetable = session.appealTimetable || {};
 
+	const isInquiryProcedure =
+		currentAppeal.procedureType?.toLowerCase() === APPEAL_CASE_PROCEDURE.INQUIRY;
+
 	timetableTypes.forEach((timetableType) => {
 		const idText = getIdText(timetableType);
 		const hasDateInput = [
@@ -49,9 +53,15 @@ export const selectTimetableValidators = (req, timetableTypes, session) => {
 		const sessionDate = buildSessionDate(req, idText);
 		const originalDatePart = (originalTimetable[timetableType] || '').slice(0, 10);
 		const isChangeOfProcedure = session?.appealProcedure !== session?.existingAppealProcedure;
-		const shouldValidate = isChangeOfProcedure
-			? !originalDatePart || sessionDate !== originalDatePart
-			: (!originalDatePart && hasDateInput) || sessionDate !== originalDatePart;
+		const isOptionalInquiryField =
+			isInquiryProcedure &&
+			(idText === 'case-management-conference' || idText === 'statement-of-common-ground');
+		const shouldValidate =
+			isOptionalInquiryField && !hasDateInput
+				? false
+				: isChangeOfProcedure
+					? !originalDatePart || sessionDate !== originalDatePart
+					: (!originalDatePart && hasDateInput) || sessionDate !== originalDatePart;
 
 		if (shouldValidate) {
 			const validatorConfig = validatorsMap[timetableType];

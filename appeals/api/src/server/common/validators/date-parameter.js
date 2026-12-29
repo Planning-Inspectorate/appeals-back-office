@@ -18,6 +18,7 @@ import { body } from 'express-validator';
  *  mustBeNotBeFutureDate?: boolean,
  *  mustBeBusinessDay?: boolean,
  *  isRequired?: boolean,
+ *  allowNull?: boolean,
  *  customFn?: (value: any, other: {req: any}) => Error | boolean
  * }} param0
  * @returns {ValidationChain}
@@ -28,11 +29,12 @@ const validateDateParameter = ({
 	mustBeBusinessDay = false,
 	mustBeNotBeFutureDate = false,
 	isRequired = false,
+	allowNull = false,
 	customFn = () => true
 }) => {
 	const validator = body(parameterName);
 
-	!isRequired && validator.optional();
+	!isRequired && validator.optional(allowNull ? { values: 'null' } : {});
 	const isoUtcRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 	return validator

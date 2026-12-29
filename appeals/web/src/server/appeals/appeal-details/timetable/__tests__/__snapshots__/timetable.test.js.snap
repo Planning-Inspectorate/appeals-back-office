@@ -2826,6 +2826,61 @@ exports[`Timetable GET /edit/check S78 and S20 should render correct "Timetable 
 </main>"
 `;
 
+exports[`Timetable GET /edit/check should render "Timetable CYA" page for S78 appeal appeal type with inquiry procedure type that has no Case management conference due date and no Statement of common ground due date 1`] = `
+"<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds"><span class="govuk-caption-l">Appeal APP/Q9999/D/21/351062</span>
+            <h1 class="govuk-heading-l">Check details and update timetable due dates</h1>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> LPA questionnaire due</dt>
+                    <dd class="govuk-summary-list__value">13 October 2030</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">LPA questionnaire due date</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Statements due</dt>
+                    <dd class="govuk-summary-list__value">14 October 2030</dd>
+                    <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">Statements due date</span></a>
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Interested party comments due</dt>
+                    <dd                     class="govuk-summary-list__value">15 October 2030</dd>
+                        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">Interested party comments due date</span></a>
+                        </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Statement of common ground due</dt>
+                    <dd                     class="govuk-summary-list__value">Not provided</dd>
+                        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">Statement of common ground due date</span></a>
+                        </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Proof of evidence and witnesses due</dt>
+                    <dd                     class="govuk-summary-list__value">16 October 2030</dd>
+                        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">Proof of evidence and witnesses due date</span></a>
+                        </dd>
+                </div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key"> Case management conference due</dt>
+                    <dd                     class="govuk-summary-list__value">Not provided</dd>
+                        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change <span class="govuk-visually-hidden">Case management conference due date</span></a>
+                        </dd>
+                </div>
+            </dl>
+            <p class="govuk-body">We’ll send an email to the appellant and LPA to tell them about the new
+                timetable</p>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-full">
+                    <form method="post" novalidate="novalidate">
+                        <button type="submit" class="govuk-button" data-module="govuk-button">Update timetable due dates</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>"
+`;
+
 exports[`Timetable GET /edit/check should render "Timetable CYA" page for householder appeal type: Month as a number 1`] = `
 "<main class="govuk-main-wrapper" id="main-content">
     <div class="govuk-grid-row">

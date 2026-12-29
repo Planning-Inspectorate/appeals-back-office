@@ -7,6 +7,7 @@ import { objectContainsAllKeys } from '#lib/object-utilities.js';
 import { addNotificationBannerToSession } from '#lib/session-utilities.js';
 import { padNumberWithZero } from '#lib/string-utilities.js';
 import { DEFAULT_TIMEZONE } from '@pins/appeals/constants/dates.js';
+import { APPEAL_CASE_PROCEDURE } from '@planning-inspectorate/data-model';
 import { zonedTimeToUtc } from 'date-fns-tz';
 import {
 	getAppealTimetableTypes,
@@ -116,6 +117,14 @@ export const renderCheckYourAnswers = async (request, response) => {
 		};
 	});
 
+	if (currentAppeal.procedureType?.toLowerCase() === APPEAL_CASE_PROCEDURE.INQUIRY) {
+		if (responses['Case management conference due']) {
+			responses['Case management conference due'].value ||= 'Not provided';
+		}
+		if (responses['Statement of common ground due']) {
+			responses['Statement of common ground due'].value ||= 'Not provided';
+		}
+	}
 	return renderCheckYourAnswersComponent(
 		{
 			title: 'Check details and update timetable due dates',
@@ -165,7 +174,7 @@ export const postAppealTimetables = async (request, response) => {
 		const transformedTimetable = Object.fromEntries(
 			Object.entries(sessionTimetable).map(([key, value]) => [
 				key,
-				zonedTimeToUtc(`${value} ${timeStr}`, DEFAULT_TIMEZONE).toISOString()
+				value ? zonedTimeToUtc(`${value} ${timeStr}`, DEFAULT_TIMEZONE).toISOString() : null
 			])
 		);
 		const setAppealTimetableResponse = await setAppealTimetables(
