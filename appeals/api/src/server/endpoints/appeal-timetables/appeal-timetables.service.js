@@ -671,7 +671,7 @@ const updateAppealTimetable = async (
 	const processedBody = Object.fromEntries(
 		Object.entries(body).map(([item, value]) => [
 			item,
-			setTimeInTimeZone(value, DEADLINE_HOUR, DEADLINE_MINUTE).toISOString()
+			value === null ? null : setTimeInTimeZone(value, DEADLINE_HOUR, DEADLINE_MINUTE).toISOString()
 		])
 	);
 
@@ -703,7 +703,7 @@ const updateAppealTimetable = async (
 					stringTokenReplacement(AUDIT_TRAIL_TIMETABLE_DUE_DATE_CHANGED, [
 						// @ts-ignore
 						dueDateToAppealTimetableTextMapper[key],
-						dateISOStringToDisplayDate(processedBody[key])
+						processedBody[key] ? dateISOStringToDisplayDate(processedBody[key]) : 'Not provided'
 					]);
 			});
 
@@ -786,6 +786,7 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 			(processedBody['planningObligationDueDate'] ||
 				appeal.appealTimetable?.planningObligationDueDate)
 	);
+
 	const personalisation = {
 		appeal_reference_number: appeal.reference,
 		lpa_reference: appeal.applicationReference || '',
@@ -826,8 +827,10 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 		// @ts-ignore
 		statement_of_common_ground_due_date: optionalDate(
 			// @ts-ignore
-			processedBody['statementOfCommonGroundDueDate'] ||
-				appeal.appealTimetable?.statementOfCommonGroundDueDate
+			processedBody['statementOfCommonGroundDueDate'] === undefined
+				? appeal.appealTimetable?.statementOfCommonGroundDueDate
+				: // @ts-ignore
+					processedBody['statementOfCommonGroundDueDate']
 		),
 		// @ts-ignore
 		proof_of_evidence_and_witnesses_due_date: optionalDate(
@@ -843,8 +846,10 @@ const sendTimetableUpdateNotify = async (appeal, processedBody, notifyClient, az
 		// @ts-ignore
 		case_management_conference_due_date: optionalDate(
 			// @ts-ignore
-			processedBody['caseManagementConferenceDueDate'] ||
-				appeal.appealTimetable?.caseManagementConferenceDueDate
+			processedBody['caseManagementConferenceDueDate'] === undefined
+				? appeal.appealTimetable?.caseManagementConferenceDueDate
+				: // @ts-ignore
+					processedBody['caseManagementConferenceDueDate']
 		),
 		team_email_address: await getTeamEmailFromAppealId(appeal.id),
 		...(enforcementReference && { enforcement_reference: enforcementReference })

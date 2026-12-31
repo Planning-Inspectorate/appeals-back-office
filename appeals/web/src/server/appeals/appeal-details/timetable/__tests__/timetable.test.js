@@ -1460,6 +1460,65 @@ describe('Timetable', () => {
 			}
 		});
 
+		it('should render "Timetable CYA" page for S78 appeal appeal type with inquiry procedure type that has no Case management conference due date and no Statement of common ground due date', async () => {
+			const inquiryAppealData = {
+				...appealData,
+				appealType: APPEAL_TYPE.S78,
+				appealStatus: 'lpa_questionnaire',
+				procedureType: 'Inquiry'
+			};
+
+			nock.cleanAll();
+			nock('http://test/').get('/appeals/1?include=all').reply(200, inquiryAppealData).persist();
+			nock('http://test/')
+				.get('/appeals/1/appellant-cases/0')
+				.reply(200, { planningObligation: { hasObligation: false } })
+				.persist();
+
+			await request.post(`${baseUrl}/edit`).send({
+				'lpa-questionnaire-due-date-day': '13',
+				'lpa-questionnaire-due-date-month': '10',
+				'lpa-questionnaire-due-date-year': '2030',
+				'lpa-statement-due-date-day': '14',
+				'lpa-statement-due-date-month': '10',
+				'lpa-statement-due-date-year': '2030',
+				'ip-comments-due-date-day': '15',
+				'ip-comments-due-date-month': '10',
+				'ip-comments-due-date-year': '2030',
+				'proof-of-evidence-and-witnesses-due-date-day': '16',
+				'proof-of-evidence-and-witnesses-due-date-month': '10',
+				'proof-of-evidence-and-witnesses-due-date-year': '2030',
+				'planning-obligation-due-date-day': '17',
+				'planning-obligation-due-date-month': '10',
+				'planning-obligation-due-date-year': '2030',
+				'case-management-conference-due-date-day': '',
+				'case-management-conference-due-date-month': '',
+				'case-management-conference-due-date-year': '',
+				'statement-of-common-ground-due-date-day': '',
+				'statement-of-common-ground-due-date-month': '',
+				'statement-of-common-ground-due-date-year': ''
+			});
+			const response = await request.get(`${baseUrl}/edit/check`);
+			const element = parseHtml(response.text);
+
+			expect(element.innerHTML).toMatchSnapshot();
+			expect(element.innerHTML).toContain('LPA questionnaire due</dt>');
+			expect(element.innerHTML).toContain('13 October 2030</dd>');
+			expect(element.innerHTML).toContain(
+				'<a class="govuk-link" href="/appeals-service/appeal-details/1/timetable/edit">Change '
+			);
+			expect(element.innerHTML).toContain('Statement of common ground due</dt>');
+			expect(element.innerHTML).toContain('Not provided</dd>');
+
+			expect(element.innerHTML).toContain('Case management conference due</dt>');
+			expect(element.innerHTML).toContain('Not provided</dd>');
+
+			expect(element.innerHTML).toContain(
+				'We’ll send an email to the appellant and LPA to tell them about the new'
+			);
+			expect(element.innerHTML).toContain('Update timetable due dates</button>');
+		});
+
 		describe.each([APPEAL_TYPE.S78, APPEAL_TYPE.PLANNED_LISTED_BUILDING])(
 			'S78 and S20',
 			(appealType) => {
